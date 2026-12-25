@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=0&single=true&output=csv";
     tailwind.config = {
       theme: {
         extend: {
@@ -486,7 +485,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
               現在の名簿（全48名）を文字化けしないUTF-8 BOM付きCSVで出力します。Googleスプレッドシートにインポート後、<strong>「ファイル &gt; 共有 &gt; ウェブに公開 &gt; カンマ区切り形式(.csv)」</strong>で公開URLを発行してください。
             </p>
             <div class="text-[11px] font-mono bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 overflow-x-auto">
-              列構成：地域ブロック,都道府県,自治体,区分,氏名,年齢,Xアカウント,備考
+              列構成：氏名,年齢,区分,地域ブロック,都道府県,自治体,Xアカウント,備考
             </div>
             <button onclick="downloadTemplateCsv()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
               <i class="fa-solid fa-file-arrow-down"></i>
@@ -494,11 +493,17 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
             </button>
           </div>
 
-          <!-- ステップ2：公開URLのテスト接続 -->
+          <!-- ステップ2：公開URLのテスト接続・手動再同期 -->
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
-              <h4 class="text-xs sm:text-sm font-bold text-navy-900">公開CSV URLを入力してテスト読み込み</h4>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <h4 class="text-xs sm:text-sm font-bold text-navy-900">公開CSV URLの確認・テスト読み込み</h4>
+              </div>
+              <button onclick="syncFromSheet(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition shrink-0">
+                <i class="fa-solid fa-rotate"></i>
+                <span>今すぐ再同期</span>
+              </button>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <input
@@ -631,10 +636,8 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
   <script>
     // ==========================================
     // ★ Googleスプレッドシート連携設定 ★
-    // スプレッドシートを「ファイル > 共有 > ウェブに公開 > カンマ区切り形式(.csv)」で公開し、
-    // 発行されたURLを下の "" の中に貼り付けて保存してください。
     // ==========================================
-    const SHEET_CSV_URL = "";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=0&single=true&output=csv";
 
     // =========================================================
     // 1. 全48名マスタデータ＆初期タイムラインデータ（フォールバック＆CSV出力元）
@@ -1019,25 +1022,40 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
 
     /**
      * CSV行配列をメンバーオブジェクト配列に変換
-     * 列構成：地域ブロック,都道府県,自治体,区分,氏名,年齢,Xアカウント,備考
+     * 列構成：氏名,年齢,区分,地域ブロック,都道府県,自治体,Xアカウント,備考
      */
     function convertCsvToMembers(csvText) {
       const rows = parseCsvText(csvText);
       if (rows.length < 2) {
         throw new Error('CSVにデータ行が見つかりません（1行目はヘッダー、2行目以降にデータが必要です）。');
       }
+      const header = rows[0].map(h => h.trim());
+      const findCol = (names, fallbackIdx) => {
+        const idx = header.findIndex(h => names.some(n => h.includes(n)));
+        return idx >= 0 ? idx : fallbackIdx;
+      };
+
+      const idxName = findCol(['氏名', '名前'], 0);
+      const idxAge = findCol(['年齢'], 1);
+      const idxRole = findCol(['区分', '役職'], 2);
+      const idxRegion = findCol(['地域ブロック', '地域', 'ブロック'], 3);
+      const idxPref = findCol(['都道府県'], 4);
+      const idxCity = findCol(['自治体', '市区町村'], 5);
+      const idxX = findCol(['Xアカウント', 'X', 'Twitter'], 6);
+      const idxBio = findCol(['備考', 'プロフィール'], 7);
+
       const dataRows = rows.slice(1);
       const members = [];
 
       dataRows.forEach((cols, idx) => {
-        const regionStr = (cols[0] || '').trim();
-        const pref = (cols[1] || '').trim();
-        const city = (cols[2] || '').trim();
-        const role = (cols[3] || '政策委員').trim();
-        const name = (cols[4] || '').trim();
-        const ageRaw = (cols[5] || '').trim();
-        const xRaw = (cols[6] || '').trim();
-        const bio = (cols[7] || '').trim();
+        const name = (cols[idxName] || '').trim();
+        const ageRaw = (cols[idxAge] || '').trim();
+        const role = (cols[idxRole] || '政策委員').trim();
+        const regionStr = (cols[idxRegion] || '').trim();
+        const pref = (cols[idxPref] || '').trim();
+        const city = (cols[idxCity] || '').trim();
+        const xRaw = (cols[idxX] || '').trim();
+        const bio = (cols[idxBio] || '').trim();
 
         if (!name) return;
 
@@ -1058,7 +1076,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
       });
 
       if (members.length === 0) {
-        throw new Error('有効なメンバー行が0件でした。「氏名」列（5列目）が入力されているか確認してください。');
+        throw new Error('有効なメンバー行が0件でした。「氏名」列が入力されているか確認してください。');
       }
       return members;
     }
@@ -1115,7 +1133,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
         }
         updateStats();
         const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-        updateSheetStatusBadge('connected', `スプレッドシート連携中（${members.length}名・${nowStr}）`);
+        updateSheetStatusBadge('connected', `スプレッドシート同期済み（${members.length}名・${nowStr}）`);
         switchTab(currentTab);
         if (!silent) showToast(`スプレッドシートから${members.length}名を再同期しました`);
       } catch (err) {
@@ -1126,7 +1144,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
     }
 
     function downloadTemplateCsv() {
-      const header = ['地域ブロック', '都道府県', '自治体', '区分', '氏名', '年齢', 'Xアカウント', '備考'];
+      const header = ['氏名', '年齢', '区分', '地域ブロック', '都道府県', '自治体', 'Xアカウント', '備考'];
       const escapeCsv = (val) => {
         const s = val == null ? '' : String(val);
         return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -1134,12 +1152,12 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
       const lines = [header.join(',')];
       appData.members.forEach(m => {
         const row = [
+          m.name || '',
+          m.age != null ? m.age : '',
+          m.role || '',
           (m.regions || []).join('/'),
           m.pref || '',
           m.city || '',
-          m.role || '',
-          m.name || '',
-          m.age != null ? m.age : '',
           m.xHandle ? `@${m.xHandle.replace(/^@/, '')}` : '',
           m.bio || ''
         ];
@@ -1183,7 +1201,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrh
         }
         updateStats();
         const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-        updateSheetStatusBadge('connected', `スプレッドシート連携中（${members.length}名・${nowStr}）`);
+        updateSheetStatusBadge('connected', `スプレッドシート同期済み（${members.length}名・${nowStr}）`);
         switchTab(currentTab);
 
         snippetInput.value = `const SHEET_CSV_URL = "${url}";`;
