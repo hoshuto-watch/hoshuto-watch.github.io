@@ -714,13 +714,6 @@
       word-break: break-word;
     }
 
-    .bio-text.clamped {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
     /* キーワードウォッチ */
     .kw-pill {
       display: inline-flex;
@@ -1430,7 +1423,6 @@
     let selectedTheme = 'all';
     let selectedAreaBlock = '北関東';
     let expandedMemberIds = new Set();
-    let expandedBioIds = new Set();
 
     function loadKeywords() {
       try {
@@ -2013,7 +2005,12 @@
                       <div style="font-size:11.5px; color:#64748b;">${escapeHtml(m.city)}</div>
                     </div>
                   </div>
-                  ${m.selfIntro ? `<div class="area-bio-excerpt" title="${escapeHtml(m.selfIntro)}">${escapeHtml(m.selfIntro)}</div>` : ''}
+                  ${m.selfIntro ? `
+                    <div class="bio-box">
+                      <div class="bio-label">💬 プロフィール自己紹介</div>
+                      <div class="bio-text">${escapeHtml(m.selfIntro)}</div>
+                    </div>
+                  ` : ''}
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-top:1px solid #f1f5f9; padding-top:8px;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="jumpToMemberCard('${escapeHtml(m.name)}')">カルテ</button>
                     <a href="${getMemberXSearchLink(m)}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
@@ -2042,48 +2039,6 @@
       renderMembers();
     }
 
-    function toggleMemberBio(memberId) {
-      if (expandedBioIds.has(memberId)) {
-        expandedBioIds.delete(memberId);
-      } else {
-        expandedBioIds.add(memberId);
-      }
-      updateBioToggleButtons();
-    }
-
-    /**
-     * 自己紹介テキストの実際の描画高さを計測し、
-     * 2行を超えてあふれている場合のみ「▼ 続きを読む / ▲ 折りたたむ」を表示する
-     */
-    function updateBioToggleButtons() {
-      const bioEls = document.querySelectorAll('.bio-text[data-member-id]');
-      bioEls.forEach(el => {
-        const id = el.getAttribute('data-member-id');
-        const btn = document.querySelector(`.bio-toggle-btn[data-bio-btn="${id}"]`);
-        if (!btn) return;
-
-        const isExpanded = expandedBioIds.has(id);
-
-        // 一時的に2行クランプを適用して実際のあふれを計測
-        el.classList.add('clamped');
-        const isOverflowing = el.scrollHeight > el.clientHeight + 2;
-
-        if (!isOverflowing) {
-          el.classList.remove('clamped');
-          btn.style.display = 'none';
-          expandedBioIds.delete(id);
-        } else if (isExpanded) {
-          el.classList.remove('clamped');
-          btn.style.display = 'inline-flex';
-          btn.textContent = '▲ 折りたたむ';
-        } else {
-          el.classList.add('clamped');
-          btn.style.display = 'inline-flex';
-          btn.textContent = '▼ 続きを読む';
-        }
-      });
-    }
-
     function renderMembers() {
       const q = (document.getElementById('mb-search').value || '').trim().toLowerCase();
       const role = document.getElementById('mb-role').value;
@@ -2110,7 +2065,6 @@
         const cleanName = m.name.replace(/（.*?）/g, '').replace(/\s+/g, '');
         const mPosts = getPostsForMember(m);
         const isOpen = expandedMemberIds.has(m.id);
-        const isBioExpanded = expandedBioIds.has(m.id);
 
         const launcherHtml = handle ? `
           <div class="launcher-grid">
@@ -2168,10 +2122,7 @@
             ${m.selfIntro ? `
               <div class="bio-box">
                 <div class="bio-label">💬 プロフィール自己紹介</div>
-                <div class="bio-text ${isBioExpanded ? '' : 'clamped'}" data-member-id="${m.id}">${escapeHtml(m.selfIntro)}</div>
-                <button type="button" class="bio-toggle-btn" data-bio-btn="${m.id}" style="display:none;" onclick="toggleMemberBio('${m.id}')">
-                  ▼ 続きを読む
-                </button>
+                <div class="bio-text">${escapeHtml(m.selfIntro)}</div>
               </div>
             ` : ''}
 
@@ -2192,11 +2143,6 @@
           </div>
         `;
       }).join('') || '<div class="empty-box" style="grid-column:1/-1;">該当するメンバーが見つかりませんでした。</div>';
-
-      // DOM描画直後に実際の高さを計測して折りたたみボタンの表示を適正化
-      requestAnimationFrame(() => {
-        updateBioToggleButtons();
-      });
     }
 
     // =========================================================
@@ -2432,15 +2378,6 @@
     // =========================================================
     // 初期化
     // =========================================================
-    let resizeBioTimer = null;
-    window.addEventListener('resize', () => {
-      if (currentTab !== 'members') return;
-      clearTimeout(resizeBioTimer);
-      resizeBioTimer = setTimeout(() => {
-        updateBioToggleButtons();
-      }, 150);
-    });
-
     window.addEventListener('DOMContentLoaded', () => {
       updateHeaderSyncBadge();
       updateCounts();
