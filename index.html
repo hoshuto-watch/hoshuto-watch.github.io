@@ -1,309 +1,4 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>保守党 活動可視化ダッシュボード（Hoshuto Watch）</title>
-  <style>
-    /* =========================================================
-       完全自己完結型 CSS（外部CDN一切不使用）
-       カラー: ネイビー #0f2342 × ロイヤルブルー #1d4ed8 × 白基調
-    ========================================================= */
-    :root {
-      --navy: #0f2342;
-      --navy-dark: #09172d;
-      --navy-light: #1e3a68;
-      --blue: #1d4ed8;
-      --blue-hover: #1e40af;
-      --blue-soft: #eff6ff;
-      --blue-border: #bfdbfe;
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-sub: #475569;
-      --text-muted: #64748b;
-      --green-bg: #dcfce7;
-      --green-text: #166534;
-      --green-dot: #22c55e;
-      --amber-bg: #fef3c7;
-      --amber-text: #92400e;
-      --purple-bg: #f3e8ff;
-      --purple-text: #6b21a8;
-      --rose-bg: #ffe4e6;
-      --rose-text: #9f1239;
-      --teal-bg: #ccfbf1;
-      --teal-text: #115e59;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(15, 35, 66, 0.08);
-      --shadow-md: 0 4px 14px rgba(15, 35, 66, 0.12);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.6;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button, input, select, textarea { font-family: inherit; }
-    button { cursor: pointer; }
-
-    /* ヘッダー */
-    .app-header {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--blue) 100%);
-      color: #ffffff;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 10px rgba(15, 35, 66, 0.22);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 11px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.25; }
-    .brand-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
-
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-
-    .sync-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: rgba(255, 255, 255, 0.13);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 4px 10px 4px 11px;
-      font-size: 11.5px; font-weight: 600;
-    }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
-    .sync-dot.ok { background: var(--green-dot); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28); }
-    .sync-dot.err { background: #f59e0b; }
-
-    .btn-header-ghost {
-      background: rgba(255, 255, 255, 0.18); color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700;
-    }
-    .btn-header-ghost:hover { background: rgba(255, 255, 255, 0.3); }
-
-    .btn-header-accent {
-      background: #ffffff; color: var(--navy); border: none;
-      border-radius: 9px; padding: 7px 11px; font-size: 11.5px; font-weight: 800;
-      box-shadow: var(--shadow-sm);
-    }
-    .btn-header-accent:hover { background: #f8fafc; }
-
-    .btn-header-outline {
-      background: rgba(255, 255, 255, 0.12); color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700;
-    }
-    .btn-header-outline:hover { background: rgba(255, 255, 255, 0.24); }
-
-    /* ナビゲーションタブ（6タブ） */
-    .nav-bar {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 60px;
-      z-index: 30;
-    }
-    .nav-inner {
-      max-width: 1280px; margin: 0 auto; padding: 0 12px;
-      display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    }
-    .nav-tab {
-      background: transparent; border: none; border-bottom: 3px solid transparent;
-      padding: 12px 13px; font-size: 12.5px; font-weight: 700; color: var(--text-muted);
-      white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .nav-tab:hover { color: var(--navy); }
-    .nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
-    .nav-count {
-      font-size: 10.5px; background: var(--bg-page); color: var(--text-sub);
-      padding: 1px 6px; border-radius: 999px; font-weight: 700;
-    }
-    .nav-tab.active .nav-count { background: var(--blue-soft); color: var(--blue); }
-    .nav-count.warn { background: var(--rose-bg); color: var(--rose-text); }
-
-    /* メインコンテナ＆確実なタブ切替 */
-    .main-container { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* 共通レイアウト */
-    .stack-md { display: flex; flex-direction: column; gap: 16px; }
-    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm);
-    }
-    .section-head {
-      display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 10px;
-    }
-    .section-title { font-size: 16px; font-weight: 800; color: var(--navy); }
-    .section-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    /* スマホ用 絞り込み折りたたみ */
-    .mobile-filter-toggle {
-      display: none; width: 100%; justify-content: space-between; align-items: center;
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
-      padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: var(--navy);
-    }
-    .filter-collapsible { display: flex; flex-direction: column; gap: 10px; }
-
-    /* フォーム部品 */
-    .input, .select, .textarea {
-      border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 11px;
-      font-size: 12.5px; color: var(--text-main); background: #f8fafc; outline: none;
-    }
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--blue); background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-    .input-search { min-width: 190px; flex: 1; }
-    .full-width { width: 100%; }
-
-    /* チップ・バッジ */
-    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
-    .chip {
-      border: 1px solid var(--border); background: #ffffff; color: var(--text-sub);
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
-    }
-    .chip:hover { border-color: var(--blue); color: var(--blue); }
-    .chip.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-    .chip-badge {
-      font-size: 10px; padding: 1px 6px; border-radius: 999px;
-      background: rgba(15, 35, 66, 0.08);
-    }
-    .chip.active .chip-badge { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
-
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; white-space: nowrap;
-    }
-    .badge-navy { background: var(--navy); color: #ffffff; }
-    .badge-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
-    .badge-green { background: var(--green-bg); color: var(--green-text); }
-    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
-    .badge-purple { background: var(--purple-bg); color: var(--purple-text); }
-    .badge-gray { background: #e2e8f0; color: #334155; }
-    .badge-rose { background: var(--rose-bg); color: var(--rose-text); }
-    .badge-new {
-      background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 900;
-      padding: 2px 7px; letter-spacing: 0.04em;
-    }
-    .badge-case-multi {
-      background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #ffffff;
-      border: none; padding: 3px 10px; font-size: 11px; font-weight: 800;
-      border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      box-shadow: 0 1px 4px rgba(29, 78, 216, 0.28);
-    }
-    .badge-case-multi:hover { filter: brightness(1.1); }
-    .badge-case-single {
-      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
-      padding: 2px 8px; font-size: 10.5px; font-weight: 700; border-radius: 999px;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
-    }
-    .badge-case-single:hover { background: #dbeafe; }
-
-    /* ボタン */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 700;
-      border: 1px solid transparent; transition: all 0.15s; white-space: nowrap;
-    }
-    .btn-primary { background: var(--blue); color: #ffffff; }
-    .btn-primary:hover { background: var(--blue-hover); }
-    .btn-navy { background: var(--navy); color: #ffffff; }
-    .btn-navy:hover { background: var(--navy-light); }
-    .btn-green { background: #15803d; color: #ffffff; }
-    .btn-green:hover { background: #166534; }
-    .btn-outline { background: #ffffff; color: var(--navy); border-color: #cbd5e1; }
-    .btn-outline:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
-    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
-
-    /* グリッド */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-
-    /* アバター */
-    .avatar-wrap {
-      width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      color: #ffffff; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 16px; border: 2px solid #e2e8f0;
-    }
-    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    /* 活動カード */
-    .post-card {
-      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 16px; box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 11px;
-    }
-    .post-card:hover { border-color: #93c5fd; }
-    .post-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .post-author-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .post-author-name {
-      font-size: 14px; font-weight: 800; color: var(--navy);
-      background: none; border: none; padding: 0; text-align: left;
-    }
-    .post-author-name:hover { color: var(--blue); text-decoration: underline; }
-    .post-date { font-size: 11.5px; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
-    .post-title { font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.45; }
-    .post-summary-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);
-      padding: 10px 13px; font-size: 12.5px; color: #334155;
-    }
-    .post-summary-box ul { padding-left: 17px; display: flex; flex-direction: column; gap: 3px; }
-    .kw-tag {
-      display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
-      padding: 2px 8px; border-radius: 999px; background: #f1f5f9;
-      color: #475569; border: 1px solid #e2e8f0;
-    }
-    .kw-tag.matched { background: var(--amber-bg); color: var(--amber-text); border-color: #fcd34d; }
-    .post-footer {
-      border-top: 1px solid #f1f5f9; padding-top: 9px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
-
-    /* 関東圏・広域連携パネル */
-    .kanto-panel {
-      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
-      border: 1px solid var(--blue-border); border-left: 5px solid var(--blue);
-      border-radius: var(--radius-lg); padding: 15px 17px;
-    }
-    .kanto-panel h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 5px; }
-    .kanto-panel p { font-size: 12.5px; color: #334155; }
-
+<!-- ... existing code ... -->
     .pref-group-title {
       font-size: 13.5px; font-weight: 800; color: var(--navy);
       padding: 6px 12px; background: #f1f5f9; border-left: 4px solid var(--blue);
@@ -311,276 +6,21 @@
       display: flex; align-items: center; justify-content: space-between;
     }
 
-    /* 人物カルテカード */
-    .member-card {
-      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 15px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+    /* 地域×区分 自動集計テーブル */
+    .summary-table-wrap { width: 100%; overflow-x: auto; }
+    .summary-table {
+      width: 100%; border-collapse: collapse; font-size: 12px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
     }
-    .member-card-top { display: flex; align-items: flex-start; gap: 11px; }
-
-    /* 自己紹介ボックス（折りたたみなし・全文表示） */
-    .bio-box {
-      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
-      border: 1px solid #dbeafe; border-left: 4px solid var(--blue);
-      border-radius: 10px; padding: 9px 11px; font-size: 12.5px;
-      color: #1e293b; line-height: 1.6;
+    .summary-table th, .summary-table td {
+      border: 1px solid var(--border); padding: 8px 10px; text-align: center; white-space: nowrap;
     }
-    .bio-label {
-      font-size: 10.5px; font-weight: 800; color: var(--blue);
-      letter-spacing: 0.03em; margin-bottom: 3px;
-    }
-    .bio-text { white-space: pre-wrap; word-break: break-word; }
-
-    /* 人物カルテ：活動見える化ミニバー＆直近3件 */
-    .member-stats-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
-    }
-    .mini-stacked-bar {
-      height: 8px; border-radius: 999px; overflow: hidden;
-      background: #e2e8f0; display: flex; width: 100%;
-    }
-    .mini-bar-seg { height: 100%; }
-    .mini-legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: var(--text-sub); }
-    .mini-legend-item { display: inline-flex; align-items: center; gap: 3px; }
-    .mini-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-
-    .recent-posts-list { display: flex; flex-direction: column; gap: 5px; }
-    .recent-post-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 11.5px; background: #ffffff; border: 1px solid #e2e8f0;
-      border-radius: 7px; padding: 5px 8px;
-    }
-    .recent-post-link {
-      color: var(--navy); font-weight: 600; flex: 1; min-width: 0;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .recent-post-link:hover { color: var(--blue); text-decoration: underline; }
-
-    /* 停滞検知（90日以上記録なし） */
-    .stagnant-panel {
-      background: #fffbeb; border: 1px solid #fde68a; border-left: 5px solid #d97706;
-      border-radius: var(--radius-lg); padding: 14px 16px;
-    }
-    .stagnant-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: #ffffff; border: 1px solid #fcd34d; border-radius: 8px;
-      padding: 4px 9px; font-size: 11.5px; font-weight: 700; color: var(--navy);
-    }
-    .stagnant-chip:hover { border-color: var(--blue); color: var(--blue); }
-
-    /* ランチャー */
-    .launcher-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .launcher-btn {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 10px; border-radius: 8px; background: var(--navy); color: #ffffff;
-      font-size: 11.5px; font-weight: 700;
-    }
-    .launcher-btn:hover { background: var(--blue); }
-    .launcher-btn.sub { background: #f8fafc; color: var(--navy); border: 1px solid #cbd5e1; }
-    .launcher-btn.sub:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
-
-    .member-logs-drawer { border-top: 1px dashed #cbd5e1; padding-top: 11px; margin-top: 4px; display: none; }
-    .member-logs-drawer.open { display: block; }
-
-    /* 統計グラフ＆SVG日本地図 */
-    .bar-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .bar-label-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--navy); }
-    .bar-track { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
-
-    .jp-map-wrap { width: 100%; overflow-x: auto; }
-    .jp-map-svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; }
-    .pref-tile { cursor: pointer; transition: opacity 0.15s; }
-    .pref-tile:hover { opacity: 0.85; }
-    .pref-tile.selected rect { stroke: #0f2342; stroke-width: 2.5; }
-
-    /* データ品質チェック */
-    .qc-card {
-      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md);
-      padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .qc-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
-    .qc-item {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px;
-      padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-
-    /* キーワードウォッチ＆発信素材 */
-    .kw-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--amber-bg); color: var(--amber-text); border: 1px solid #fcd34d;
-      border-radius: 999px; padding: 4px 10px 4px 11px; font-size: 12px; font-weight: 700;
-    }
-    .kw-action-btn {
-      background: rgba(255, 255, 255, 0.75); border: 1px solid #f59e0b; color: #92400e;
-      border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 700;
-    }
-    .kw-del { background: none; border: none; color: #b45309; font-weight: 900; font-size: 14px; }
-
-    .ig-preview-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-    }
-    #ig-canvas {
-      width: 100%; max-width: 320px; height: auto;
-      border-radius: 10px; box-shadow: var(--shadow-md); border: 1px solid #cbd5e1;
-    }
-
-    /* 案件経過モーダル タイムライン */
-    .case-timeline {
-      position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .case-timeline::before {
-      content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px;
-      width: 3px; background: #bfdbfe; border-radius: 999px;
-    }
-    .case-step {
-      position: relative; background: #f8fafc; border: 1px solid #e2e8f0;
-      border-radius: 12px; padding: 12px 14px;
-    }
-    .case-step::before {
-      content: ""; position: absolute; left: -20px; top: 16px;
-      width: 11px; height: 11px; border-radius: 50%;
-      background: var(--blue); border: 2px solid #ffffff; box-shadow: 0 0 0 2px #93c5fd;
-    }
-
-    /* モーダル */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 35, 66, 0.65);
-      z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #ffffff; border-radius: var(--radius-lg); width: 100%; max-width: 720px;
-      max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 20px 44px rgba(15, 35, 66, 0.35);
-    }
-    .modal-head {
-      background: var(--navy); color: #ffffff; padding: 13px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .modal-head h3 { font-size: 14.5px; font-weight: 800; }
-    .modal-close {
-      background: rgba(255, 255, 255, 0.16); border: none; color: #ffffff;
-      width: 30px; height: 30px; border-radius: 8px; font-size: 18px; font-weight: 700;
-    }
-    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
-    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
-    .auto-info-box {
-      background: var(--blue-soft); border: 1px solid var(--blue-border); border-radius: 10px;
-      padding: 8px 12px; font-size: 12px; color: var(--navy); display: flex; flex-wrap: wrap; gap: 12px;
-    }
-
-    .empty-box {
-      text-align: center; padding: 24px 16px; color: var(--text-muted); font-size: 13px;
-      background: #ffffff; border: 1px dashed #cbd5e1; border-radius: var(--radius-lg);
-    }
-
-    /* トースト通知 */
-    .toast {
-      position: fixed; right: 16px; bottom: 16px; z-index: 200;
-      background: var(--navy); color: #ffffff; padding: 10px 16px; border-radius: 11px;
-      font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 25px rgba(15, 35, 66, 0.32);
-      display: none; max-width: 90vw;
-    }
-    .toast.show { display: block; }
-    .toast.error { background: #9f1239; }
-
-    @media (max-width: 960px) {
-      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 680px) {
-      .grid-2, .grid-3, .form-grid, .launcher-grid { grid-template-columns: 1fr; }
-      .app-header, .nav-bar { position: static; }
-      .mobile-filter-toggle { display: flex; }
-      .filter-collapsible.collapsed { display: none; }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- =========================================================
-       ヘッダー（最終更新日・活動件数・再同期・URL共有・モーダル）
-  ========================================================= -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">保守党 活動可視化ダッシュボード</div>
-          <div class="brand-sub" id="header-last-update">Hoshuto Watch &bull; 最終更新：確認中...</div>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="sync-pill">
-          <span class="sync-dot" id="sync-dot"></span>
-          <span id="sync-status-text">同期確認中...</span>
-          <button type="button" class="btn-header-ghost" onclick="syncAllSheets(false)">↻ 再同期</button>
-        </div>
-        <button type="button" class="btn-header-outline" onclick="copyCurrentViewUrl()">🔗 リンクコピー</button>
-        <button type="button" class="btn-header-accent" onclick="openMemoModal()">＋ 活動メモ（TSV）</button>
-        <button type="button" class="btn-header-outline" onclick="openSheetModal()">⚙ シート管理</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- =========================================================
-       6つのメインタブ
-  ========================================================= -->
-  <nav class="nav-bar" aria-label="メインナビゲーション">
-    <div class="nav-inner">
-      <button type="button" class="nav-tab active" id="nav-timeline" onclick="switchTab('timeline')">
-        📰 タイムライン <span class="nav-count" id="count-posts">7</span>
-      </button>
-      <button type="button" class="nav-tab" id="nav-area" onclick="switchTab('area')">
-        🗺 エリア・地域別 <span class="nav-count">8地域</span>
-      </button>
-      <button type="button" class="nav-tab" id="nav-members" onclick="switchTab('members')">
-        👤 人物カルテ＆検索 <span class="nav-count" id="count-members">48</span>
-      </button>
-      <button type="button" class="nav-tab" id="nav-stats" onclick="switchTab('stats')">
-        📊 統計・日本地図
-      </button>
-      <button type="button" class="nav-tab" id="nav-watch" onclick="switchTab('watch')">
-        🔔 監視＆発信素材
-      </button>
-      <button type="button" class="nav-tab" id="nav-qc" onclick="switchTab('qc')">
-        🩺 データチェック <span class="nav-count" id="count-qc">0</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- =========================================================
-       メインコンテンツ
-  ========================================================= -->
-  <main class="main-container">
-
-    <!-- 1. テーマ別タイムライン -->
-    <section id="panel-timeline" class="tab-panel active">
-      <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">テーマ別活動タイムライン</h2>
-              <p class="section-desc">続報バッジから案件の経過を古い順に確認できます。直近7日以内の記録にはNEWバッジが表示されます。</p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyCurrentViewUrl()">🔗 この表示のリンクをコピー</button>
-          </div>
-
-          <button type="button" class="mobile-filter-toggle" onclick="toggleMobileFilter('tl-filters', this)">
-            <span>🔍 絞り込み条件を開く / 閉じる</span><span>▼</span>
-          </button>
-
+    .summary-table th { background: #f1f5f9; color: var(--navy); font-weight: 800; }
+    .summary-table tr.total-row td { background: #eff6ff; font-weight: 800; color: var(--navy); }
+<!-- ... existing code ... -->
           <div id="tl-filters" class="filter-collapsible">
             <div class="controls-row">
-              <select id="tl-region" class="select" onchange="onTimelineFilterChange()">
+              <select id="tl-region" class="select" onchange="onTimelineFilterChange('region')">
                 <option value="all">すべての地域ブロック</option>
                 <option value="全国">全国</option>
                 <option value="東北">東北</option>
@@ -591,48 +31,32 @@
                 <option value="中国・四国">中国・四国</option>
                 <option value="九州">九州</option>
               </select>
-              <input type="text" id="tl-search" class="input input-search" placeholder="キーワード・氏名・自治体・案件IDで検索..." oninput="onTimelineFilterChange()" />
+              <select id="tl-role" class="select" onchange="onTimelineFilterChange('role')">
+                <option value="all">区分：すべて</option>
+                <option value="党公式">党公式</option>
+                <option value="国会議員・党幹部">国会議員・党幹部</option>
+                <option value="支部長・組織運動部長">支部長・組織運動部長</option>
+                <option value="地方議員">地方議員</option>
+                <option value="公認予定者">公認予定者</option>
+                <option value="政策委員">政策委員</option>
+              </select>
+              <div class="search-box-wrap">
+                <input type="text" id="tl-search" class="input" placeholder="キーワード・氏名・自治体・案件IDで検索..." oninput="onTimelineFilterChange('search')" />
+                <button type="button" id="tl-search-clear" class="search-clear-btn" title="検索語をクリア" onclick="clearTimelineSearch()">×</button>
+              </div>
             </div>
             <div class="chip-row" id="tl-theme-chips"></div>
           </div>
-        </div>
-
-        <div id="tl-list" class="grid-2"></div>
-      </div>
-    </section>
-
-    <!-- 2. エリア・地域別ビュー -->
-    <section id="panel-area" class="tab-panel">
-      <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">エリア・地域別ビュー（全8地域ブロック）</h2>
-              <p class="section-desc">地域ブロックを選ぶと、蓄積活動ログと都道府県別メンバー一覧が表示されます。</p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyCurrentViewUrl()">🔗 この表示のリンクをコピー</button>
-          </div>
-          <div class="chip-row" id="area-block-chips"></div>
-        </div>
-
-        <div id="kanto-panel" class="kanto-panel" style="display:none;">
-          <h3>🤝 関東圏・広域連携パネル（群馬 × 埼玉 × 千葉）</h3>
-          <p>
-            <strong>群馬県</strong>（伊藤純子 伊勢崎市議・神谷大輔 太田市議・伊藤節子 高崎市政策委員）×
-            <strong>埼玉県</strong>（政策委員6名：所沢・狭山・川口・久喜・さいたま・浦和）×
-            <strong>千葉県</strong>（三村こづえ 松戸市議・大川令奈 市川市政策委員）が連携し、関東圏の外国人・移民問題や生活ルール課題に取り組んでいます。
-          </p>
-        </div>
-
-        <div class="card stack-sm">
-          <div class="section-head">
-            <h3 class="section-title" id="area-posts-title">このエリアの蓄積された活動ログ</h3>
-            <div class="controls-row">
-              <span class="badge badge-green" id="area-posts-count">0件</span>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openMemoModal()">＋ 活動を追加</button>
-            </div>
-          </div>
+<!-- ... existing code ... -->
           <div id="area-posts-list" class="grid-2"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="section-head">
+            <h3 class="section-title">📊 地域ブロック × 区分 自動集計テーブル</h3>
+            <span class="badge badge-blue" id="area-summary-total">総計 0名</span>
+          </div>
+          <div class="summary-table-wrap" id="area-summary-table"></div>
         </div>
 
         <div class="card stack-md">
@@ -648,7 +72,7 @@
     <!-- 3. 人物カルテ＆X高度検索ランチャー -->
     <section id="panel-members" class="tab-panel">
       <div class="stack-md">
-        <!-- 90日以上活動記録なしセクション（停滞検知・拾い漏れ検知） -->
+        <!-- 90日以上活動記録なしセクション -->
         <div class="stagnant-panel stack-sm">
           <div class="section-head">
             <div>
@@ -665,8 +89,9 @@
                 <option value="all">区分：すべて</option>
                 <option value="党公式">党公式</option>
                 <option value="国会議員・党幹部">国会議員・党幹部</option>
-                <option value="所属地方議員">所属地方議員</option>
-                <option value="公認予定者（現職）">公認予定者（現職）</option>
+                <option value="支部長・組織運動部長">支部長・組織運動部長</option>
+                <option value="地方議員">地方議員</option>
+                <option value="公認予定者">公認予定者</option>
                 <option value="政策委員">政策委員</option>
               </select>
               <button type="button" class="btn btn-outline btn-sm" id="stagnant-toggle-btn" onclick="toggleStagnantList()">一覧を表示 ▼</button>
@@ -696,706 +121,117 @@
 
           <div id="mb-filters" class="filter-collapsible">
             <div class="controls-row">
-              <input type="text" id="mb-search" class="input input-search" placeholder="氏名・自治体・@Xアカウント・自己紹介で検索..." oninput="onMemberFilterChange()" />
-              <select id="mb-role" class="select" onchange="onMemberFilterChange()">
+              <div class="search-box-wrap">
+                <input type="text" id="mb-search" class="input" placeholder="氏名・自治体・@Xアカウント・自己紹介で検索..." oninput="onMemberFilterChange('search')" />
+                <button type="button" id="mb-search-clear" class="search-clear-btn" title="検索語をクリア" onclick="clearMemberSearch()">×</button>
+              </div>
+              <select id="mb-role" class="select" onchange="onMemberFilterChange('role')">
                 <option value="all">区分：すべて</option>
                 <option value="党公式">党公式</option>
                 <option value="国会議員・党幹部">国会議員・党幹部</option>
-                <option value="所属地方議員">所属地方議員</option>
-                <option value="公認予定者（現職）">公認予定者（現職）</option>
+                <option value="支部長・組織運動部長">支部長・組織運動部長</option>
+                <option value="地方議員">地方議員</option>
+                <option value="公認予定者">公認予定者</option>
                 <option value="政策委員">政策委員</option>
               </select>
-              <select id="mb-region" class="select" onchange="onMemberFilterChange()">
-                <option value="all">地域：すべて</option>
-                <option value="全国">全国</option>
-                <option value="東北">東北</option>
-                <option value="北関東">北関東</option>
-                <option value="南関東">南関東</option>
-                <option value="中部">中部</option>
-                <option value="近畿">近畿</option>
-                <option value="中国・四国">中国・四国</option>
-                <option value="九州">九州</option>
-              </select>
-              <select id="mb-xfilter" class="select" onchange="onMemberFilterChange()">
-                <option value="all">Xアカウント：すべて</option>
-                <option value="has">Xありのみ</option>
-                <option value="none">X未記載のみ</option>
-              </select>
-              <select id="mb-sort" class="select" onchange="onMemberFilterChange()">
-                <option value="default">並び替え：名簿順</option>
-                <option value="recent">並び替え：直近活動日順</option>
-                <option value="count">並び替え：活動件数順</option>
-                <option value="election">並び替え：次回選挙が近い順</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div id="mb-grid" class="grid-2"></div>
-      </div>
-    </section>
-
-    <!-- 4. 統計グラフ＆都道府県ヒートマップ -->
-    <section id="panel-stats" class="tab-panel">
-      <div class="stack-md">
-        <!-- 月別活動件数（直近12か月） -->
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">📈 月別活動件数（直近12か月）</h2>
-              <p class="section-desc">活動ログCSVから直接集計しています。</p>
-            </div>
-            <span class="badge badge-blue" id="stats-total-badge">総計 0件</span>
-          </div>
-          <div id="stats-monthly-chart" style="width:100%; overflow-x:auto;"></div>
-        </div>
-
-        <!-- テーマ別＆地域ブロック別 -->
-        <div class="grid-2">
-          <div class="card stack-sm">
-            <h3 class="section-title">🏷 テーマ別活動件数（構成比）</h3>
-            <div id="stats-theme-bars"></div>
-          </div>
-          <div class="card stack-sm">
-            <h3 class="section-title">🗺 地域ブロック別（活動件数 / 名簿人数）</h3>
-            <div id="stats-region-bars"></div>
-          </div>
-        </div>
-
-        <!-- 47都道府県ヒートマップ＆空白地帯 -->
-        <div class="card stack-md">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">🗾 47都道府県ヒートマップ＆空白地帯</h2>
-              <p class="section-desc">タイルをクリックすると、その都道府県のメンバー一覧と活動件数を下に表示します。</p>
-            </div>
-            <div class="controls-row">
-              <button type="button" class="chip active" id="map-mode-members" onclick="setMapMode('members')">名簿人数で表示</button>
-              <button type="button" class="chip" id="map-mode-posts" onclick="setMapMode('posts')">活動件数で表示</button>
-            </div>
-          </div>
-
-          <div class="jp-map-wrap" id="jp-map-container"></div>
-
-          <div id="pref-detail-box" style="display:none; background:#f8fafc; border:1px solid #bfdbfe; border-radius:12px; padding:14px;"></div>
-
-          <div style="background:#fff1f2; border:1px solid #fecdd3; border-left:4px solid #e11d48; border-radius:12px; padding:13px 15px;">
-            <div class="section-head" style="margin-bottom:6px;">
-              <strong style="font-size:13.5px; color:#9f1239;">⚠ 空白地帯（名簿0名の都道府県）</strong>
-              <span class="badge badge-rose" id="blank-pref-count">0県</span>
-            </div>
-            <div class="chip-row" id="blank-pref-list"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 監視キーワード＆発信素材（Markdown / X / Instagram PNG） -->
-    <section id="panel-watch" class="tab-panel">
-      <div class="stack-md">
-        <!-- 監視キーワード -->
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">🔔 監視キーワードウォッチ</h2>
-              <p class="section-desc">登録ワードが活動ログに含まれると自動ハイライトされます。</p>
-            </div>
-          </div>
-          <form class="controls-row" onsubmit="handleAddKeyword(event)">
-            <input type="text" id="kw-input" class="input input-search" placeholder="監視キーワードを追加（例：土葬、特定技能）" />
-            <button type="submit" class="btn btn-primary">＋ 追加</button>
-            <a id="kw-x-all-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-navy">𝕏 監視ワードを一括横断検索</a>
-          </form>
-          <div class="chip-row" id="kw-list"></div>
-        </div>
-
-        <!-- 共通フィルタ -->
-        <div class="card stack-md">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">📣 ダイジェスト＆発信素材生成（ブラウザ内完結）</h2>
-              <p class="section-desc">期間とエリアを選ぶと、Markdown・X投稿用テキスト・Instagram用カード画像（1080×1350）を自動生成します。</p>
-            </div>
-            <div class="controls-row">
-              <select id="digest-period" class="select" onchange="renderAllDigests()">
-                <option value="all">期間：全期間</option>
-                <option value="7">期間：直近7日</option>
-                <option value="30">期間：直近30日</option>
-              </select>
-              <select id="digest-area" class="select" onchange="renderAllDigests()">
-                <option value="all">エリア：全国</option>
-                <option value="kanto">エリア：関東圏（北関東＋南関東）</option>
-                <option value="九州">エリア：九州</option>
-                <option value="北関東">エリア：北関東</option>
-                <option value="南関東">エリア：南関東</option>
-                <option value="中部">エリア：中部</option>
-                <option value="近畿">エリア：近畿</option>
-                <option value="中国・四国">エリア：中国・四国</option>
-                <option value="東北">エリア：東北</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- ① X投稿用 & ③ Instagramカード -->
-          <div class="grid-2">
-            <div class="stack-sm">
-              <div class="section-head">
-                <strong style="font-size:13.5px; color:var(--navy);">𝕏 投稿用テキスト（280字以内）</strong>
-                <div class="controls-row">
-                  <span class="badge badge-blue" id="x-char-count">0 / 280字</span>
-                  <button type="button" class="btn btn-navy btn-sm" onclick="copyElementValue('digest-x', 'X投稿用テキストをコピーしました')">📋 コピー</button>
-                </div>
-              </div>
-              <textarea id="digest-x" class="textarea full-width" rows="11" oninput="updateXCharCount()"></textarea>
-            </div>
-
-            <div class="stack-sm">
-              <div class="section-head">
-                <strong style="font-size:13.5px; color:var(--navy);">📸 Instagram用カード画像（1080×1350）</strong>
-                <button type="button" class="btn btn-green btn-sm" onclick="downloadInstagramPng()">⬇ PNGダウンロード</button>
-              </div>
-              <div class="ig-preview-wrap">
-                <canvas id="ig-canvas" width="1080" height="1350"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <!-- ② Markdownダイジェスト -->
-          <div class="stack-sm">
-            <div class="section-head">
-              <strong style="font-size:13.5px; color:var(--navy);">📝 Markdownダイジェスト（note・報告用）</strong>
-              <button type="button" class="btn btn-primary btn-sm" onclick="copyElementValue('digest-md', 'Markdownレポートをコピーしました')">📋 ワンクリックコピー</button>
-            </div>
-            <textarea id="digest-md" class="textarea full-width" rows="10" readonly></textarea>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. データ品質チェック画面 -->
-    <section id="panel-qc" class="tab-panel">
-      <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">🩺 データ品質チェック</h2>
-              <p class="section-desc">名簿マスタ・活動ログの空欄や形式ミス、重複行を自動検出します。0件なら「問題なし」と表示されます。</p>
-            </div>
-            <button type="button" class="btn btn-green btn-sm" onclick="syncAllSheets(false)">↻ 最新シートで再チェック</button>
-          </div>
-        </div>
-        <div id="qc-container" class="stack-md"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- =========================================================
-       モーダル1：案件経過ビュー（続報タイムライン・古い順）
-  ========================================================= -->
-  <div class="modal-backdrop" id="case-modal" onclick="if(event.target===this) closeCaseModal()">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="case-modal-title">📌 案件経過ビュー</h3>
-        <button type="button" class="modal-close" onclick="closeCaseModal()">×</button>
-      </div>
-      <div class="modal-body stack-md">
-        <div class="section-head">
-          <span class="badge badge-blue" id="case-modal-meta">0件（古い順）</span>
-          <button type="button" class="btn btn-primary btn-sm" onclick="copyCaseShareUrl()">🔗 この案件のリンクをコピー</button>
-        </div>
-        <div id="case-modal-timeline" class="case-timeline"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       モーダル2：活動メモ追加（11列TSVコピー・K列案件ID対応）
-  ========================================================= -->
-  <div class="modal-backdrop" id="memo-modal" onclick="if(event.target===this) closeMemoModal()">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>✏️ 活動メモ追加（スプレッドシート貼付用 11列TSV）</h3>
-        <button type="button" class="modal-close" onclick="closeMemoModal()">×</button>
-      </div>
-      <div class="modal-body">
-        <form id="memo-form" class="stack-sm" onsubmit="handleCopyTsvAndPreview(event)">
-          <div class="form-grid">
-            <div>
-              <label class="form-label" for="memo-date">日付 *</label>
-              <input type="date" id="memo-date" class="input full-width" required />
-            </div>
-            <div>
-              <label class="form-label" for="memo-member">氏名（名簿マスタから選択）*</label>
-              <select id="memo-member" class="select full-width" required onchange="updateMemoMemberAutoInfo()"></select>
-            </div>
-          </div>
-
-          <div class="auto-info-box">
-            <span><strong>区分：</strong><span id="memo-auto-role">-</span></span>
-            <span><strong>地域ブロック：</strong><span id="memo-auto-region">-</span></span>
-            <span><strong>自治体：</strong><span id="memo-auto-city">-</span></span>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label class="form-label" for="memo-theme">テーマ *</label>
-              <select id="memo-theme" class="select full-width" required>
-                <option value="外国人・移民問題">外国人・移民問題</option>
-                <option value="モスク・宗教施設関連">モスク・宗教施設関連</option>
-                <option value="議会・行政への働きかけ">議会・行政への働きかけ</option>
-                <option value="組織・選挙・街宣">組織・選挙・街宣</option>
-                <option value="その他">その他</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label" for="memo-case-id">K列：案件ID（任意・続報連携用）</label>
-              <input type="text" id="memo-case-id" class="input full-width" placeholder="例：goyu-mosque, kuki-mosque" />
-            </div>
-          </div>
-
-          <div>
-            <label class="form-label" for="memo-title">タイトル *</label>
-            <input type="text" id="memo-title" class="input full-width" required placeholder="活動報告の見出しを入力" />
-          </div>
-
-          <div>
-            <label class="form-label" for="memo-summary">3行要約（改行で箇条書き）*</label>
-            <textarea id="memo-summary" class="textarea full-width" rows="3" required placeholder="1行目の要点&#10;2行目の要点&#10;3行目の要点"></textarea>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label class="form-label" for="memo-keywords">キーワード（カンマ区切り）</label>
-              <input type="text" id="memo-keywords" class="input full-width" placeholder="例：外国人問題,市役所,ヒアリング" />
-            </div>
-            <div>
-              <label class="form-label" for="memo-url">元URL（個別ポストURL推奨）</label>
-              <input type="url" id="memo-url" class="input full-width" placeholder="https://x.com/.../status/..." />
-            </div>
-          </div>
-
-          <div style="font-size:11.5px; color:#475569; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
-            A〜K列（日付・氏名・区分・地域ブロック・自治体・テーマ・タイトル・3行要約・キーワード・元URL・案件ID）の11列タブ区切りをコピーし、タイムラインへ一時反映します。
-          </div>
-
-          <div class="controls-row" style="justify-content:flex-end; padding-top:4px;">
-            <button type="button" class="btn btn-outline" onclick="closeMemoModal()">キャンセル</button>
-            <button type="submit" class="btn btn-green">📋 11列TSVをコピー＆反映</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       モーダル3：スプレッドシート連携 / 管理
-  ========================================================= -->
-  <div class="modal-backdrop" id="sheet-modal" onclick="if(event.target===this) closeSheetModal()">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>⚙ スプレッドシート連携 / 管理</h3>
-        <button type="button" class="modal-close" onclick="closeSheetModal()">×</button>
-      </div>
-      <div class="modal-body stack-md">
-        <div class="card stack-sm" style="background:#f8fafc;">
-          <div class="section-head">
-            <strong style="font-size:13.5px; color:var(--navy);">現在の同期ステータス</strong>
-            <button type="button" class="btn btn-green btn-sm" onclick="syncAllSheets(false)">↻ 今すぐ再同期</button>
-          </div>
-          <div id="modal-sync-detail" style="font-size:12.5px; color:#334155;"></div>
-        </div>
-
-        <div class="card stack-sm">
-          <strong style="font-size:13.5px; color:var(--navy);">CSV URL 設定・一時差し替えテスト</strong>
-          <div>
-            <label class="form-label" for="cfg-sheet-url">名簿マスタCSV URL</label>
-            <input type="url" id="cfg-sheet-url" class="input full-width" style="font-size:11.5px;" />
-          </div>
-          <div>
-            <label class="form-label" for="cfg-act-url">活動ログCSV URL</label>
-            <input type="url" id="cfg-act-url" class="input full-width" style="font-size:11.5px;" />
-          </div>
-          <div class="controls-row" style="justify-content:flex-end;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="resetSheetUrls()">初期URLに戻す</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="saveAndTestSheetUrls()">テスト保存＆再同期</button>
-          </div>
-        </div>
-
-        <div class="card stack-sm" style="background:#eff6ff; border-color:#bfdbfe;">
-          <strong style="font-size:13.5px; color:var(--navy);">ひな形CSVダウンロード</strong>
-          <p style="font-size:11.5px; color:#334155;">名簿マスタ（10列＋次回選挙日対応）・活動ログ（11列：K列案件ID対応）をダウンロードできます。</p>
-          <div class="controls-row">
-            <button type="button" class="btn btn-navy btn-sm" onclick="downloadMembersCsv()">⬇ 名簿マスタCSV（10列）</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="downloadActivitiesCsv()">⬇ 活動ログCSV（11列）</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- トースト通知 -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    // =========================================================
-    // ★ 最重要設定：Googleスプレッドシート2シート公開CSV URL
-    // =========================================================
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=0&single=true&output=csv";
-    const ACTIVITY_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=629533020&single=true&output=csv";
-
+<!-- ... existing code ... -->
     // =========================================================
     // 定数定義
     // =========================================================
     const REGION_BLOCKS = ['全国', '東北', '北関東', '南関東', '中部', '近畿', '中国・四国', '九州'];
-    const VALID_THEMES = [
-      '外国人・移民問題',
-      'モスク・宗教施設関連',
-      '議会・行政への働きかけ',
-      '組織・選挙・街宣',
-      'その他'
-    ];
-    const THEME_COLORS = {
-      '外国人・移民問題': '#d97706',
-      'モスク・宗教施設関連': '#7e22ce',
-      '議会・行政への働きかけ': '#1d4ed8',
-      '組織・選挙・街宣': '#15803d',
-      'その他': '#64748b'
-    };
-    const THEMES = [{ id: 'all', label: 'すべて' }, ...VALID_THEMES.map(t => ({ id: t, label: t }))];
-
-    const DEFAULT_KEYWORDS = [
-      'モスク', '土葬', '多文化共生', 'クルド', 'パキスタン',
-      '特定技能', '受け入れ企業', '不法滞在', '外国人問題', '市役所', 'ヒアリング'
-    ];
-    const AVATAR_COLORS = ['#0f2342', '#1d4ed8', '#0369a1', '#0f766e', '#4338ca', '#1e40af', '#334155'];
-
-    // 47都道府県 タイルマップ座標（グリッド日本地図：列x, 行y）
-    const PREF_TILES = [
-      { name: '北海道', short: '北海', x: 13, y: 0 },
-      { name: '青森県', short: '青森', x: 13, y: 1 },
-      { name: '秋田県', short: '秋田', x: 12, y: 2 }, { name: '岩手県', short: '岩手', x: 13, y: 2 },
-      { name: '山形県', short: '山形', x: 12, y: 3 }, { name: '宮城県', short: '宮城', x: 13, y: 3 },
-      { name: '新潟県', short: '新潟', x: 11, y: 4 }, { name: '福島県', short: '福島', x: 12, y: 4 },
-      { name: '石川県', short: '石川', x: 9, y: 5 },  { name: '富山県', short: '富山', x: 10, y: 5 }, { name: '長野県', short: '長野', x: 11, y: 5 }, { name: '群馬県', short: '群馬', x: 12, y: 5 }, { name: '栃木県', short: '栃木', x: 13, y: 5 }, { name: '茨城県', short: '茨城', x: 14, y: 5 },
-      { name: '福井県', short: '福井', x: 9, y: 6 },  { name: '岐阜県', short: '岐阜', x: 10, y: 6 }, { name: '山梨県', short: '山梨', x: 11, y: 6 }, { name: '埼玉県', short: '埼玉', x: 12, y: 6 }, { name: '千葉県', short: '千葉', x: 13, y: 6 },
-      { name: '兵庫県', short: '兵庫', x: 7, y: 7 },  { name: '京都府', short: '京都', x: 8, y: 7 },  { name: '滋賀県', short: '滋賀', x: 9, y: 7 },  { name: '愛知県', short: '愛知', x: 10, y: 7 }, { name: '静岡県', short: '静岡', x: 11, y: 7 }, { name: '東京都', short: '東京', x: 12, y: 7 }, { name: '神奈川県', short: '神奈', x: 13, y: 7 },
-      { name: '鳥取県', short: '鳥取', x: 5, y: 7 },  { name: '島根県', short: '島根', x: 4, y: 7 },  { name: '山口県', short: '山口', x: 3, y: 7 },
-      { name: '広島県', short: '広島', x: 4, y: 8 },  { name: '岡山県', short: '岡山', x: 5, y: 8 },  { name: '大阪府', short: '大阪', x: 7, y: 8 },  { name: '奈良県', short: '奈良', x: 8, y: 8 },  { name: '三重県', short: '三重', x: 9, y: 8 },
-      { name: '和歌山県', short: '和歌', x: 8, y: 9 },
-      { name: '愛媛県', short: '愛媛', x: 4, y: 9 },  { name: '香川県', short: '香川', x: 5, y: 9 },
-      { name: '高知県', short: '高知', x: 4, y: 10 }, { name: '徳島県', short: '徳島', x: 5, y: 10 },
-      { name: '福岡県', short: '福岡', x: 1, y: 8 },  { name: '大分県', short: '大分', x: 2, y: 8 },
-      { name: '佐賀県', short: '佐賀', x: 0, y: 9 },  { name: '熊本県', short: '熊本', x: 1, y: 9 },  { name: '宮崎県', short: '宮崎', x: 2, y: 9 },
-      { name: '長崎県', short: '長崎', x: 0, y: 10 }, { name: '鹿児島県', short: '鹿児', x: 1, y: 10 },
-      { name: '沖縄県', short: '沖縄', x: 0, y: 11 }
+    const ROLE_OPTIONS = [
+      '党公式',
+      '国会議員・党幹部',
+      '支部長・組織運動部長',
+      '地方議員',
+      '公認予定者',
+      '政策委員'
     ];
 
-    // =========================================================
-    // フォールバック用初期データ（全48名・初期活動7件）
-    // =========================================================
-    const DEFAULT_MEMBERS = [
-      { id: 'm-1', name: '日本保守党（公式）', age: null, role: '党公式', regions: ['全国'], pref: '全国', city: '党本部', xHandle: 'hoshuto_jp', bio: '日本保守党の公式アカウント。', iconUrl: '', selfIntro: '【日本保守党 公式アカウント】\n日本の国体・伝統文化を守り、豊かで強い日本を次世代へつなぐために活動しています。', nextElection: '' },
-      { id: 'm-2', name: '百田 尚樹', age: null, role: '国会議員・党幹部', regions: ['全国'], pref: '全国', city: '参議院議員・代表', xHandle: 'Hoshuto_hyakuta', bio: '党代表・参議院議員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-3', name: '北村 晴男', age: null, role: '国会議員・党幹部', regions: ['全国'], pref: '全国', city: '参議院議員', xHandle: 'kitamuraharuo', bio: '参議院議員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-4', name: '有本 香', age: null, role: '国会議員・党幹部', regions: ['全国'], pref: '全国', city: '代表代行', xHandle: '', bio: '党代表代行。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-5', name: '森 健太郎', age: null, role: '国会議員・党幹部', regions: ['全国', '九州'], pref: '福岡県', city: '福岡市', xHandle: 'moriken0119', bio: '福岡支部長・情報システム部長。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-6', name: '伊藤 純子', age: null, role: '所属地方議員', regions: ['北関東'], pref: '群馬県', city: '伊勢崎市', xHandle: '', bio: '群馬県伊勢崎市議会議員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-7', name: '神谷 大輔', age: 54, role: '所属地方議員', regions: ['北関東'], pref: '群馬県', city: '太田市', xHandle: '', bio: '群馬県太田市議会議員（2期目・行政書士）。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-8', name: '三村 こづえ', age: null, role: '所属地方議員', regions: ['南関東'], pref: '千葉県', city: '松戸市', xHandle: '', bio: '千葉県松戸市議会議員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-9', name: '石本 たかし', age: null, role: '所属地方議員', regions: ['中国・四国'], pref: '山口県', city: '岩国市', xHandle: '', bio: '山口県岩国市議会議員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-10', name: '小林 剛', age: 70, role: '公認予定者（現職）', regions: ['北関東'], pref: '茨城県', city: '常総市', xHandle: 'shikishma8008', bio: '茨城県常総市・現職公認予定者。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-11', name: '首藤 よしたか', age: 69, role: '公認予定者（現職）', regions: ['近畿'], pref: '兵庫県', city: '太子町', xHandle: 'shutoyoshi', bio: '兵庫県太子町・現職公認予定者。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-12', name: '髙橋 利枝', age: 60, role: '政策委員', regions: ['東北'], pref: '秋田県', city: 'にかほ市', xHandle: '999tototo', bio: '秋田県にかほ市 政策委員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-13', name: '伊藤 節子', age: 57, role: '政策委員', regions: ['北関東'], pref: '群馬県', city: '高崎市', xHandle: '', bio: '群馬県高崎市 政策委員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-14', name: '田村 みょうけい', age: 41, role: '政策委員', regions: ['北関東'], pref: '群馬県', city: '富岡市', xHandle: 'tamuratera', bio: '群馬県富岡市 政策委員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-15', name: '西野 りえ', age: 52, role: '政策委員', regions: ['北関東'], pref: '茨城県', city: 'つくば市', xHandle: 'yaorinn', bio: '茨城県つくば市 政策委員。', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-16', name: '川野 大輔', age: 35, role: '政策委員', regions: ['南関東'], pref: '埼玉県', city: '所沢市', xHandle: 'dicek506', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-17', name: '中林 りょうこ', age: 34, role: '政策委員', regions: ['南関東'], pref: '埼玉県', city: '狭山市', xHandle: 'NakaRyo_Hoshuto', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-18', name: 'すがや ゆうき', age: 46, role: '政策委員', regions: ['南関東'], pref: '埼玉県', city: '川口市', xHandle: 'Yuki_Sugaya_', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-19', name: '望月 あや', age: 42, role: '政策委員', regions: ['南関東'], pref: '埼玉県', city: '久喜市', xHandle: 'snoopaya', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-20', name: '森 陽彦', age: 44, role: '政策委員', regions: ['南関東'], pref: '埼玉県', city: 'さいたま市', xHandle: 'akihiko_hoshuto', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-21', name: '池田 秀夫', age: 62, role: '政策委員', regions: ['南関東'], pref: '埼玉県', city: 'さいたま市浦和区', xHandle: 'hoshuurawa', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-22', name: '大川 令奈', age: 50, role: '政策委員', regions: ['南関東'], pref: '千葉県', city: '市川市', xHandle: 'hoshuto_okawa', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-23', name: '鈴木 のぶこ', age: 49, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '江東区', xHandle: 'petit_tama3', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-24', name: '石川 正成', age: 35, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '中央区', xHandle: 'Mishikawa_chuo', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-25', name: '瀧口 修央', age: 53, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '板橋区', xHandle: 'OldBlurman', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-26', name: '大和田 誠', age: 52, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '江戸川区', xHandle: 'sasuke_jumping', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-27', name: '鈴木 みつえ', age: 59, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '世田谷区', xHandle: 'Suzuki_mitsue_', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-28', name: '中野 元', age: 36, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '品川区', xHandle: 'A_ROD48', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-29', name: '福澤 直人', age: 63, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '文京区', xHandle: 'fukuzawa_naoto', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-30', name: '片岡 まりこ', age: 38, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '大田区', xHandle: 'kataokamariko', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-31', name: '大谷 しろう', age: 63, role: '政策委員', regions: ['南関東'], pref: '東京都', city: '杉並区', xHandle: 'ootani46', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-32', name: 'さとう ひろかず', age: 45, role: '政策委員', regions: ['南関東'], pref: '神奈川県', city: '藤沢市', xHandle: 'satoh_hirokazu_', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-33', name: 'ひやま ゆうすけ', age: 42, role: '政策委員', regions: ['南関東'], pref: '神奈川県', city: '平塚市', xHandle: 'yusuke__hiyama', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-34', name: '上條 学', age: 60, role: '政策委員', regions: ['中部'], pref: '長野県', city: '松本市', xHandle: 'manabukamijno', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-35', name: '酒井 ひより', age: 27, role: '政策委員', regions: ['中部'], pref: '静岡県', city: '浜松市', xHandle: 'soga__aoi', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-36', name: '鈴木 しんや', age: 59, role: '政策委員', regions: ['中部'], pref: '愛知県', city: '安城市', xHandle: 'hoshumetal', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-37', name: '高見 ゆきひろ', age: 50, role: '政策委員', regions: ['中部'], pref: '岐阜県', city: '岐阜市', xHandle: 'takamidesign1', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-38', name: '坂巻 明日香', age: 31, role: '政策委員', regions: ['近畿'], pref: '奈良県', city: '天理市', xHandle: 'sakamaki_asuka', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-39', name: '西野 智久', age: 55, role: '政策委員', regions: ['近畿'], pref: '大阪府', city: '羽曳野市', xHandle: 'ConureWilly', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-40', name: '横山 知行', age: 54, role: '政策委員', regions: ['近畿'], pref: '大阪府', city: '交野市', xHandle: 'yokoyama4610', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-41', name: '中岡 謙人', age: 42, role: '政策委員', regions: ['近畿'], pref: '大阪府', city: '吹田市', xHandle: 'kentonakaoka', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-42', name: '鈴木 ようだい', age: 48, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '福岡市東区', xHandle: 'suzuki_youdai', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-43', name: '濱田 康子', age: 68, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '福岡市南区', xHandle: '', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-44', name: '松尾 てらす', age: 49, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '福岡市早良区', xHandle: 'terasu_hoshu', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-45', name: '堀川 じょう', age: 60, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '大野城市', xHandle: 'joemanbb', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-46', name: '久保田 由紀', age: 59, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '福岡市西区', xHandle: 'yk_mikan30', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-47', name: 'かねざき 正勝', age: 50, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '北九州市若松区', xHandle: 'Kanesan1107', bio: '', iconUrl: '', selfIntro: '', nextElection: '' },
-      { id: 'm-48', name: '山本 やすひろ', age: 67, role: '政策委員', regions: ['九州'], pref: '福岡県', city: '北九州市八幡西区', xHandle: 'yasuhirosnkk', bio: '', iconUrl: '', selfIntro: '', nextElection: '' }
-    ];
+    function normalizeRole(raw) {
+      const v = String(raw || '').trim();
+      if (!v) return '政策委員';
+      if (v === '所属地方議員' || v === '地方議員') return '地方議員';
+      if (v === '公認予定者（現職）' || v === '公認予定者') return '公認予定者';
+      if (v.includes('支部長') || v.includes('組織運動部長')) return '支部長・組織運動部長';
+      if (v.includes('国会') || v.includes('党幹部')) return '国会議員・党幹部';
+      if (v.includes('党公式')) return '党公式';
+      if (v.includes('政策委員')) return '政策委員';
+      return v;
+    }
 
-    const DEFAULT_POSTS = [
-      { id: 'p-1', date: '2026-12-24', memberName: '日本保守党（公式）', role: '党公式', region: '北関東', city: '太田市・高崎市', theme: '組織・選挙・街宣', title: '群馬県の新所属議員（神谷大輔 太田市議）・新政策委員（伊藤節子 高崎市）を発表', summary: ['群馬県太田市議会議員（2期目）の神谷大輔氏が日本保守党の所属議員に加入。', '高崎市在住の伊藤節子氏が政策委員に新規就任。', '伊勢崎市の伊藤純子市議と合わせた群馬3名体制で地域活動を強化。'], keywords: ['群馬県', '太田市', '高崎市'], url: 'https://x.com/hoshuto_jp', caseId: '' },
-      { id: 'p-2', date: '2026-12-24', memberName: '神谷 大輔', role: '所属地方議員', region: '北関東', city: '太田市', theme: '外国人・移民問題', title: '神谷大輔 太田市議が党所属議員に加入、外国人受け入れ企業の不正追及・広域連携を強化', summary: ['行政書士として特定技能や外国人受け入れ企業の不正追及に精通。', '伊勢崎市の伊藤純子市議と長年共闘し、北関東の広域連携を深化。'], keywords: ['外国人問題', '受け入れ企業', '特定技能'], url: '', caseId: '' },
-      { id: 'p-3', date: '2026-12-24', memberName: '伊藤 純子', role: '所属地方議員', region: '北関東', city: '伊勢崎市', theme: '議会・行政への働きかけ', title: '伊勢崎市役所へのヒアリングと外国人集住エリアの生活ルール課題・広域連携報告', summary: ['外国人比率3割エリアの生活摩擦について現地調査を実施。', '太田市の神谷大輔市議と連携し、伊勢崎市役所へのヒアリングを推進。'], keywords: ['外国人問題', '市役所', 'ヒアリング', '多文化共生'], url: '', caseId: '' },
-      { id: 'p-4', date: '2026-12-14', memberName: '日本保守党（公式）', role: '党公式', region: '全国', city: '国会', theme: '議会・行政への働きかけ', title: '飲食料品の消費税減税法案が可決成立、国民生活の負担軽減へ前進', summary: ['飲食料品の消費税減税法案が国会で可決成立。', '国民本位の税制改革に向けた取り組みを継続。'], keywords: ['消費税減税', '国会'], url: 'https://x.com/hoshuto_jp', caseId: '' },
-      { id: 'p-5', date: '2026-11-27', memberName: '百田 尚樹', role: '国会議員・党幹部', region: '全国', city: '参議院', theme: '議会・行政への働きかけ', title: '百田尚樹代表が問責決議案採決後に囲み会見、国会活動の姿勢を表明', summary: ['参議院での問責決議案採決後に囲み会見を実施。', '「小さなところから日本の政治を国民本位に変えていく」と強調。'], keywords: ['参議院', '囲み会見'], url: 'https://x.com/Hoshuto_hyakuta', caseId: '' },
-      { id: 'p-6', date: '2026-10-17', memberName: '森 健太郎', role: '国会議員・党幹部', region: '九州', city: '福岡市', theme: '組織・選挙・街宣', title: '福岡市長選へ向けた事務所開きを実施、「福岡をゼロから」を掲げ出陣', summary: ['福岡支部にて福岡市長選に向けた事務所開きを開催。', '「腐敗ゼロ・交通課題ゼロ・移民拡大ゼロ」を掲げ出陣。'], keywords: ['福岡市長選', '事務所開き'], url: 'https://x.com/moriken0119', caseId: '' },
-      { id: 'p-7', date: '2026-10-10', memberName: '日本保守党（公式）', role: '党公式', region: '九州', city: '福岡市', theme: '組織・選挙・街宣', title: '党幹部揃っての福岡大街宣（JR博多駅・警固公園）を実施', summary: ['百田代表・北村議員・有本代行・森支部長が福岡市内で大街宣。', 'JR博多駅博多口と警固公園の2会場で演説会を実施。'], keywords: ['福岡大街宣', '街頭演説'], url: 'https://x.com/hoshuto_jp', caseId: '' }
-    ];
+    function normalizeRegion(raw) {
+      const v = String(raw || '').trim();
+      if (!v) return '全国';
+      if (v === '中国' || v === '四国' || v === '中国・四国') return '中国・四国';
+      return REGION_BLOCKS.includes(v) ? v : v;
+    }
 
-    // =========================================================
-    // 状態管理
-    // =========================================================
-    const KW_STORAGE_KEY = 'hoshuto_watch_keywords_v3';
-    const URL_OVERRIDE_KEY = 'hoshuto_watch_url_override_v3';
-
-    let members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
-    let posts = JSON.parse(JSON.stringify(DEFAULT_POSTS));
+    function parseRegionsField(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return ['全国'];
+      // 「中国・四国」の「・」では絶対に分割しない（/ ／ , 、 のみ区切り文字として扱う）
+      const list = s.split(/[\/／,、]/).map(v => normalizeRegion(v)).filter(Boolean);
+      const unique = Array.from(new Set(list));
+      return unique.length ? unique : ['全国'];
+    }
+<!-- ... existing code ... -->
+    let members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS)).map(m => ({
+      ...m,
+      role: normalizeRole(m.role),
+      regions: (m.regions || ['全国']).map(normalizeRegion)
+    }));
+    let posts = JSON.parse(JSON.stringify(DEFAULT_POSTS)).map(p => ({
+      ...p,
+      role: normalizeRole(p.role),
+      region: normalizeRegion(p.region)
+    }));
     let keywords = loadKeywords();
-    let syncMeta = { membersOk: false, postsOk: false, lastSync: '' };
-
-    let currentTab = 'timeline';
-    let selectedTheme = 'all';
-    let selectedAreaBlock = '北関東';
-    let mapMode = 'members';
-    let selectedPrefName = '';
-    let activeCaseId = '';
-    let expandedMemberIds = new Set();
-    let stagnantOpen = false;
-
-    function loadKeywords() {
-      try {
-        const raw = localStorage.getItem(KW_STORAGE_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length) return arr;
-        }
-      } catch (e) {}
-      return [...DEFAULT_KEYWORDS];
-    }
-
-    function saveKeywords() {
-      try { localStorage.setItem(KW_STORAGE_KEY, JSON.stringify(keywords)); } catch (e) {}
-    }
-
-    function getConfiguredUrls() {
-      try {
-        const raw = localStorage.getItem(URL_OVERRIDE_KEY);
-        if (raw) {
-          const obj = JSON.parse(raw);
-          return {
-            sheetUrl: (obj.sheetUrl || '').trim() || SHEET_CSV_URL,
-            actUrl: (obj.actUrl || '').trim() || ACTIVITY_CSV_URL
-          };
-        }
-      } catch (e) {}
-      return { sheetUrl: SHEET_CSV_URL, actUrl: ACTIVITY_CSV_URL };
-    }
-
-    // =========================================================
-    // ユーティリティ
-    // =========================================================
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = 'toast show' + (isError ? ' error' : '');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
-    }
-
-    function copyTextToClipboard(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (e) {
-        showToast('クリップボードへのコピーに失敗しました', true);
-      }
-      ta.remove();
-    }
-
-    function copyElementValue(elId, successMsg) {
-      const el = document.getElementById(elId);
-      if (el) copyTextToClipboard(el.value, successMsg);
-    }
-
-    function toggleMobileFilter(id, btn) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.toggle('collapsed');
-      const isClosed = el.classList.contains('collapsed');
-      btn.lastElementChild.textContent = isClosed ? '▼' : '▲';
-    }
-
+<!-- ... existing code ... -->
     function getRoleBadgeClass(role) {
-      if (role === '党公式') return 'badge-navy';
-      if (role === '国会議員・党幹部') return 'badge-blue';
-      if (role === '所属地方議員') return 'badge-green';
-      if (role === '公認予定者（現職）') return 'badge-amber';
+      const r = normalizeRole(role);
+      if (r === '党公式') return 'badge-navy';
+      if (r === '国会議員・党幹部') return 'badge-blue';
+      if (r === '支部長・組織運動部長') return 'badge-purple';
+      if (r === '地方議員') return 'badge-green';
+      if (r === '公認予定者') return 'badge-amber';
       return 'badge-gray';
     }
-
-    function getThemeBadgeClass(theme) {
-      if (theme === '外国人・移民問題') return 'badge-amber';
-      if (theme === 'モスク・宗教施設関連') return 'badge-purple';
-      if (theme === '議会・行政への働きかけ') return 'badge-blue';
-      if (theme === '組織・選挙・街宣') return 'badge-green';
-      return 'badge-gray';
-    }
-
-    function getAvatarBg(name) {
-      let hash = 0;
-      const s = String(name || '');
-      for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
-      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-    }
-
-    function renderAvatarHtml(member) {
-      const initial = (member.name || '?').trim().charAt(0);
-      const bg = getAvatarBg(member.name);
-      const handle = (member.xHandle || '').replace(/^@/, '').trim();
-      const src = (member.iconUrl && member.iconUrl.trim())
-        ? member.iconUrl.trim()
-        : (handle ? `https://unavatar.io/x/${encodeURIComponent(handle)}` : '');
-
-      if (!src) {
-        return `<div class="avatar-wrap" style="background:${bg};" aria-hidden="true">${escapeHtml(initial)}</div>`;
-      }
-      return `
-        <div class="avatar-wrap" style="background:${bg};">
-          <img src="${escapeHtml(src)}" alt="${escapeHtml(member.name)}" loading="lazy"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${escapeHtml(initial)}</span>
-        </div>
-      `;
-    }
-
-    function buildXSearchUrl(query) {
-      return `https://x.com/search?q=${encodeURIComponent(query)}&f=live`;
-    }
-
-    function getMemberXSearchLink(member) {
-      const handle = (member.xHandle || '').replace(/^@/, '').trim();
-      if (handle) return buildXSearchUrl(`from:${handle}`);
-      const cleanName = (member.name || '').replace(/（.*?）/g, '').replace(/\s+/g, '');
-      return buildXSearchUrl(`${cleanName} 日本保守党`);
-    }
-
-    function findMemberForPost(post) {
-      const clean = (post.memberName || '').replace(/\s+/g, '');
-      const hit = members.find(m => m.name.replace(/\s+/g, '') === clean);
-      if (hit) return hit;
-      return {
-        id: '', name: post.memberName || '不明', age: null,
-        role: post.role || '政策委員', regions: [post.region || '全国'],
-        pref: '', city: post.city || '', xHandle: '', bio: '', iconUrl: '', selfIntro: '', nextElection: ''
-      };
-    }
-
-    function getPostsForMember(member) {
-      const clean = member.name.replace(/\s+/g, '');
-      return posts.filter(p => (p.memberName || '').replace(/\s+/g, '') === clean)
-                  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    }
-
-    function getLatestPostDateStr() {
-      let maxD = '';
-      posts.forEach(p => {
-        if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.date > maxD) maxD = p.date;
-      });
-      return maxD || new Date().toISOString().slice(0, 10);
-    }
-
-    function getReferenceDate() {
-      const now = new Date();
-      const latest = new Date(getLatestPostDateStr() + 'T00:00:00');
-      if (isNaN(latest.getTime())) return now;
-      return now > latest ? now : latest;
-    }
-
-    function isNewPost(dateStr) {
-      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
-      const d = new Date(dateStr + 'T00:00:00');
-      if (isNaN(d.getTime())) return false;
-      const ref = getReferenceDate();
-      const diff = (ref - d) / (1000 * 60 * 60 * 24);
-      return diff >= -1 && diff <= 7;
-    }
-
-    function getCaseCountsMap() {
-      const map = {};
-      posts.forEach(p => {
-        const cid = (p.caseId || '').trim();
-        if (cid) map[cid] = (map[cid] || 0) + 1;
-      });
-      return map;
-    }
-
-    function getElectionCountdownBadge(dateStr) {
-      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
-      const target = new Date(dateStr + 'T00:00:00');
-      if (isNaN(target.getTime())) return '';
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-      if (diff > 0) return `<span class="badge badge-rose">🗳️ 選挙まであと${diff}日（${dateStr}）</span>`;
-      if (diff === 0) return `<span class="badge badge-new">🗳️ 本日選挙日（${dateStr}）</span>`;
-      return `<span class="badge badge-gray">🗳️ 選挙済（${dateStr}）</span>`;
-    }
-
-    // =========================================================
-    // 3. URLクエリ共有（反映＆復元）
-    // =========================================================
+<!-- ... existing code ... -->
     function syncUrlParams() {
       try {
         const params = new URLSearchParams();
         if (currentTab && currentTab !== 'timeline') params.set('tab', currentTab);
+
+        const tlRegion = document.getElementById('tl-region').value;
+        const tlRole = document.getElementById('tl-role').value;
+        const tlSearch = document.getElementById('tl-search').value.trim();
+        const mbSearch = document.getElementById('mb-search').value.trim();
+        const mbRole = document.getElementById('mb-role').value;
+        const mbRegion = document.getElementById('mb-region').value;
+        const mbX = document.getElementById('mb-xfilter').value;
+        const mbSort = document.getElementById('mb-sort').value;
+        const period = document.getElementById('digest-period').value;
+
         if (currentTab === 'timeline') {
-          const reg = document.getElementById('tl-region').value;
-          const q = document.getElementById('tl-search').value.trim();
-          if (reg && reg !== 'all') params.set('region', reg);
-          if (selectedTheme && selectedTheme !== 'all') params.set('theme', selectedTheme);
-          if (q) params.set('q', q);
+          setQueryParam(params, 'region', tlRegion);
+          setQueryParam(params, 'role', tlRole);
+          setQueryParam(params, 'theme', selectedTheme);
+          setQueryParam(params, 'q', tlSearch);
         } else if (currentTab === 'area') {
-          if (selectedAreaBlock) params.set('region', selectedAreaBlock);
+          setQueryParam(params, 'region', selectedAreaBlock);
         } else if (currentTab === 'members') {
-          const q = document.getElementById('mb-search').value.trim();
-          const role = document.getElementById('mb-role').value;
-          const reg = document.getElementById('mb-region').value;
-          const xf = document.getElementById('mb-xfilter').value;
-          const sort = document.getElementById('mb-sort').value;
-          if (q) params.set('q', q);
-          if (role !== 'all') params.set('role', role);
-          if (reg !== 'all') params.set('region', reg);
-          if (xf !== 'all') params.set('x', xf);
-          if (sort !== 'default') params.set('sort', sort);
+          setQueryParam(params, 'q', mbSearch);
+          setQueryParam(params, 'role', mbRole);
+          setQueryParam(params, 'region', mbRegion);
+          setQueryParam(params, 'x', mbX);
+          setQueryParam(params, 'sort', mbSort);
+        } else if (currentTab === 'watch') {
+          setQueryParam(params, 'period', period);
         }
-        if (activeCaseId) params.set('case', activeCaseId);
+
+        setQueryParam(params, 'caseId', activeCaseId);
+
         const qs = params.toString();
         const newUrl = window.location.pathname + (qs ? '?' + qs : '');
         window.history.replaceState(null, '', newUrl);
@@ -1406,105 +242,56 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const tab = params.get('tab');
-        const region = params.get('region');
+        const regionRaw = params.get('region');
+        const region = regionRaw ? normalizeRegion(regionRaw) : '';
         const theme = params.get('theme');
-        const q = params.get('q');
-        const role = params.get('role');
+        const q = params.get('q') || '';
+        const roleRaw = params.get('role');
+        const role = roleRaw && roleRaw !== 'all' ? normalizeRole(roleRaw) : roleRaw;
         const xf = params.get('x');
         const sort = params.get('sort');
-        const caseId = params.get('case');
+        const period = params.get('period');
+        const caseId = params.get('caseId') || params.get('case') || '';
 
         if (tab && ['timeline', 'area', 'members', 'stats', 'watch', 'qc'].includes(tab)) {
           currentTab = tab;
         }
-        if (region) {
-          if (REGION_BLOCKS.includes(region)) {
-            document.getElementById('tl-region').value = region;
-            document.getElementById('mb-region').value = region;
-            selectedAreaBlock = region;
-          }
+        if (region && REGION_BLOCKS.includes(region)) {
+          document.getElementById('tl-region').value = region;
+          document.getElementById('mb-region').value = region;
+          selectedAreaBlock = region;
         }
         if (theme && (theme === 'all' || VALID_THEMES.includes(theme))) {
           selectedTheme = theme;
         }
         if (q) {
-          document.getElementById('tl-search').value = q;
-          document.getElementById('mb-search').value = q;
+          if (currentTab === 'members') document.getElementById('mb-search').value = q;
+          else document.getElementById('tl-search').value = q;
         }
-        if (role) document.getElementById('mb-role').value = role;
-        if (xf) document.getElementById('mb-xfilter').value = xf;
-        if (sort) document.getElementById('mb-sort').value = sort;
+        if (role && (role === 'all' || ROLE_OPTIONS.includes(role))) {
+          document.getElementById('tl-role').value = role;
+          document.getElementById('mb-role').value = role;
+        }
+        if (xf && ['all', 'has', 'none'].includes(xf)) {
+          document.getElementById('mb-xfilter').value = xf;
+        }
+        if (sort && ['default', 'recent', 'count', 'election'].includes(sort)) {
+          document.getElementById('mb-sort').value = sort;
+        }
+        if (period && ['all', '7', '30'].includes(period)) {
+          document.getElementById('digest-period').value = period;
+        }
         if (caseId) activeCaseId = caseId;
+        updateClearButtonsVisibility();
       } catch (e) {}
     }
-
-    function copyCurrentViewUrl() {
-      syncUrlParams();
-      copyTextToClipboard(window.location.href, '現在の表示条件のリンクをコピーしました');
-    }
-
-    // =========================================================
-    // RFC4180準拠CSVパーサー＆2シート並列自動同期
-    // =========================================================
-    function parseCsvRfc4180(text) {
-      const rows = [];
-      let row = [];
-      let field = '';
-      let inQuotes = false;
-      const s = String(text || '').replace(/^\uFEFF/, '');
-
-      for (let i = 0; i < s.length; i++) {
-        const c = s[i];
-        if (inQuotes) {
-          if (c === '"' && s[i + 1] === '"') { field += '"'; i++; }
-          else if (c === '"') { inQuotes = false; }
-          else { field += c; }
-        } else {
-          if (c === '"') { inQuotes = true; }
-          else if (c === ',') { row.push(field); field = ''; }
-          else if (c === '\r' && s[i + 1] === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; }
-          else if (c === '\n' || c === '\r') { row.push(field); rows.push(row); row = []; field = ''; }
-          else { field += c; }
-        }
-      }
-      if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-      return rows;
-    }
-
-    async function fetchMembersFromCsv(url) {
-      const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`名簿CSV HTTP ${res.status}`);
-      const text = await res.text();
-      if (text.trim().startsWith('<')) throw new Error('名簿CSVがHTML形式です');
-      const rows = parseCsvRfc4180(text);
-      if (rows.length < 2) throw new Error('名簿データが空です');
-
-      const header = rows[0].map(h => h.trim());
-      const col = (keys, fb) => {
-        const idx = header.findIndex(h => keys.some(k => h.includes(k)));
-        return idx >= 0 ? idx : fb;
-      };
-
-      const iName = col(['氏名', '名前'], 0);
-      const iAge = col(['年齢'], 1);
-      const iRole = col(['区分', '役職'], 2);
-      const iReg = col(['地域ブロック', '地域'], 3);
-      const iPref = col(['都道府県'], 4);
-      const iCity = col(['自治体', '市区町村'], 5);
-      const iX = col(['Xアカウント', 'X', 'Twitter'], 6);
-      const iBio = col(['備考'], 7);
-      const iIcon = header.findIndex(h => h.includes('アイコン') || h.includes('画像'));
-      const iIntro = header.findIndex(h => h.includes('自己紹介') || h.includes('プロフィール'));
-      const iElec = header.findIndex(h => h.includes('選挙日') || h.includes('任期'));
-
+<!-- ... existing code ... -->
       const parsed = [];
       rows.slice(1).forEach((r, idx) => {
         const name = (r[iName] || '').trim();
         if (!name) return;
         const ageNum = parseInt((r[iAge] || '').replace(/[^0-9]/g, ''), 10);
-        const regRaw = (r[iReg] || '全国').trim();
-        const regions = regRaw.split(/[\/／・,、]/).map(v => v.trim()).filter(Boolean);
+        const regions = parseRegionsField(r[iReg]);
         const xRaw = (r[iX] || '').trim();
         const xHandle = (xRaw && !xRaw.includes('不明') && !xRaw.includes('未')) ? xRaw.replace(/^@/, '').trim() : '';
 
@@ -1512,8 +299,8 @@
           id: `sm-${idx + 1}`,
           name,
           age: isNaN(ageNum) ? null : ageNum,
-          role: (r[iRole] || '政策委員').trim(),
-          regions: regions.length ? regions : ['全国'],
+          role: normalizeRole(r[iRole]),
+          regions,
           pref: (r[iPref] || '').trim() || '全国',
           city: (r[iCity] || '').trim(),
           xHandle,
@@ -1527,53 +314,13 @@
       if (!parsed.length) throw new Error('有効な名簿行がありません');
       return parsed;
     }
-
-    async function fetchActivitiesFromCsv(url) {
-      const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`活動ログCSV HTTP ${res.status}`);
-      const text = await res.text();
-      if (text.trim().startsWith('<')) throw new Error('活動ログCSVがHTML形式です');
-      const rows = parseCsvRfc4180(text);
-      if (rows.length < 2) return [];
-
-      const header = rows[0].map(h => h.trim());
-      const col = (keys, fb) => {
-        const idx = header.findIndex(h => keys.some(k => h.includes(k)));
-        return idx >= 0 ? idx : fb;
-      };
-
-      const iDate = col(['日付'], 0);
-      const iName = col(['氏名', '名前'], 1);
-      const iRole = col(['区分'], 2);
-      const iReg = col(['地域ブロック', '地域'], 3);
-      const iCity = col(['自治体'], 4);
-      const iTheme = col(['テーマ'], 5);
-      const iTitle = col(['タイトル', '見出し'], 6);
-      const iSum = col(['3行要約', '要約', '内容'], 7);
-      const iKw = col(['キーワード', 'タグ'], 8);
-      const iUrl = col(['元URL', 'URL', 'リンク'], 9);
-      const iCase = header.findIndex(h => h.includes('案件ID') || h.includes('案件'));
-
-      const parsed = [];
-      rows.slice(1).forEach((r, idx) => {
-        const dateVal = (r[iDate] || '').trim();
-        const titleVal = (r[iTitle] || '').trim();
-        const sumVal = (r[iSum] || '').trim();
-        if (!dateVal && !titleVal && !sumVal) return;
-
-        const summaryArr = sumVal
-          ? sumVal.split(/\r?\n|\/|・/).map(s => s.trim()).filter(Boolean)
-          : (titleVal ? [titleVal] : []);
-        const kwRaw = (r[iKw] || '').trim();
-        const kwArr = kwRaw ? kwRaw.split(/[,、\s#＃]+/).map(s => s.trim()).filter(Boolean) : [];
-
+<!-- ... existing code ... -->
         parsed.push({
           id: `sa-${idx + 1}`,
           date: dateVal.replace(/\//g, '-'),
           memberName: (r[iName] || '').trim() || '不明',
-          role: (r[iRole] || '').trim(),
-          region: (r[iReg] || '').trim() || '全国',
+          role: normalizeRole(r[iRole]),
+          region: normalizeRegion(r[iReg]),
           city: (r[iCity] || '').trim(),
           theme: (r[iTheme] || '').trim() || 'その他',
           title: titleVal || (summaryArr[0] || '活動報告'),
@@ -1586,263 +333,73 @@
 
       return parsed;
     }
-
-    async function syncAllSheets(silent = true) {
-      const { sheetUrl, actUrl } = getConfiguredUrls();
-      const [mRes, aRes] = await Promise.allSettled([
-        fetchMembersFromCsv(sheetUrl),
-        fetchActivitiesFromCsv(actUrl)
-      ]);
-
-      let mOk = false, aOk = false;
-      if (mRes.status === 'fulfilled' && mRes.value.length > 0) { members = mRes.value; mOk = true; }
-      if (aRes.status === 'fulfilled' && aRes.value.length > 0) { posts = aRes.value; aOk = true; }
-
-      syncMeta = {
-        membersOk: mOk, postsOk: aOk,
-        lastSync: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
-      };
-
-      updateHeaderSyncBadge();
-      updateCounts();
-      renderCurrentTab();
-      if (activeCaseId) openCaseModal(activeCaseId, false);
-
-      if (!silent) {
-        if (mOk && aOk) showToast(`2シート同期完了（名簿${members.length}名・活動${posts.length}件）`);
-        else if (mOk || aOk) showToast(`一部シート同期完了（名簿:${mOk ? 'OK' : '内蔵'} / 活動:${aOk ? 'OK' : '内蔵'}）`);
-        else showToast('シート取得に失敗したため内蔵データで表示中です', true);
-      }
-    }
-
-    function updateHeaderSyncBadge() {
-      const dot = document.getElementById('sync-dot');
-      const txt = document.getElementById('sync-status-text');
-      const lastDate = getLatestPostDateStr();
-      document.getElementById('header-last-update').textContent =
-        `Hoshuto Watch • 最終更新：${lastDate}（活動 ${posts.length}件 / 名簿 ${members.length}名）`;
-
-      if (syncMeta.membersOk || syncMeta.postsOk) {
-        dot.className = 'sync-dot ok';
-        txt.textContent = `同期済み（${members.length}名・${posts.length}件）`;
-      } else {
-        dot.className = 'sync-dot err';
-        txt.textContent = `内蔵データ（${members.length}名・${posts.length}件）`;
-      }
-    }
-
-    function updateCounts() {
-      document.getElementById('count-posts').textContent = posts.length;
-      document.getElementById('count-members').textContent = members.length;
-      const qcIssues = computeQualityCheck().totalIssues;
-      const qcEl = document.getElementById('count-qc');
-      qcEl.textContent = qcIssues;
-      qcEl.className = 'nav-count' + (qcIssues > 0 ? ' warn' : '');
-    }
-
-    // =========================================================
-    // タブ切替
-    // =========================================================
-    function switchTab(tabId, updateUrl = true) {
-      currentTab = tabId;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-      document.getElementById(`panel-${tabId}`).classList.add('active');
-      document.getElementById(`nav-${tabId}`).classList.add('active');
-      if (updateUrl) syncUrlParams();
-      renderCurrentTab();
-    }
-
-    function renderCurrentTab() {
-      if (currentTab === 'timeline') renderTimeline();
-      if (currentTab === 'area') renderArea();
-      if (currentTab === 'members') { renderStagnantSection(); renderMembers(); }
-      if (currentTab === 'stats') renderStatsAndMap();
-      if (currentTab === 'watch') { renderKeywords(); renderAllDigests(); }
-      if (currentTab === 'qc') renderQualityCheck();
-    }
-
-    function jumpToTimelineKeyword(kw) {
-      document.getElementById('tl-search').value = kw;
-      selectedTheme = 'all';
-      document.getElementById('tl-region').value = 'all';
-      switchTab('timeline');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function jumpToMemberCard(memberName) {
-      document.getElementById('mb-search').value = memberName;
-      document.getElementById('mb-role').value = 'all';
-      document.getElementById('mb-region').value = 'all';
-      document.getElementById('mb-xfilter').value = 'all';
-      switchTab('members');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================
-    // 1. 案件経過ビュー（モーダル・古い順）
-    // =========================================================
-    function openCaseModal(caseId, updateUrl = true) {
-      const cid = (caseId || '').trim();
-      if (!cid) return;
-      const casePosts = posts
-        .filter(p => (p.caseId || '').trim() === cid)
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-      activeCaseId = cid;
-      if (updateUrl) syncUrlParams();
-
-      document.getElementById('case-modal-title').textContent = `📌 案件経過ビュー：${cid}`;
-      document.getElementById('case-modal-meta').textContent = `全 ${casePosts.length} 件（古い順・時系列）`;
-
-      document.getElementById('case-modal-timeline').innerHTML = casePosts.length
-        ? casePosts.map((p, idx) => `
-            <div class="case-step">
-              <div class="section-head" style="margin-bottom:6px;">
-                <div class="controls-row">
-                  <span class="badge badge-navy">#${idx + 1}</span>
-                  <span style="font-size:12px; font-weight:800; color:var(--blue);">${escapeHtml(p.date || '')}</span>
-                  <span class="badge ${getThemeBadgeClass(p.theme)}">${escapeHtml(p.theme)}</span>
-                </div>
-                <span style="font-size:11.5px; color:#475569; font-weight:700;">${escapeHtml(p.memberName)}（${escapeHtml(p.city || p.region)}）</span>
-              </div>
-              <div style="font-size:14px; font-weight:800; color:var(--navy); margin-bottom:6px;">${escapeHtml(p.title)}</div>
-              <ul style="padding-left:18px; font-size:12.5px; color:#334155; margin-bottom:8px;">
-                ${(p.summary || []).map(l => `<li>${escapeHtml(l)}</li>`).join('')}
-              </ul>
-              ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">𝕏 元ポストを開く ↗</a>` : ''}
-            </div>
-          `).join('')
-        : '<div class="empty-box">該当する案件IDの記録が見つかりませんでした。</div>';
-
-      document.getElementById('case-modal').classList.add('open');
-    }
-
-    function closeCaseModal() {
-      activeCaseId = '';
-      document.getElementById('case-modal').classList.remove('open');
-      syncUrlParams();
-    }
-
-    function copyCaseShareUrl() {
-      syncUrlParams();
-      copyTextToClipboard(window.location.href, `案件「${activeCaseId}」のリンクをコピーしました`);
-    }
-
-    function renderCaseBadgeHtml(post, caseCounts) {
-      const cid = (post.caseId || '').trim();
-      if (!cid) return '';
-      const cnt = caseCounts[cid] || 1;
-      if (cnt >= 2) {
-        return `<button type="button" class="badge-case-multi" onclick="openCaseModal('${escapeHtml(cid)}')">📌 続報 ${cnt}件（${escapeHtml(cid)}）</button>`;
-      }
-      return `<button type="button" class="badge-case-single" onclick="openCaseModal('${escapeHtml(cid)}')">📌 案件: ${escapeHtml(cid)}</button>`;
-    }
-
+<!-- ... existing code ... -->
     // =========================================================
     // 1 & 8. テーマ別タイムライン
     // =========================================================
-    function onTimelineFilterChange() {
+    function filterTimelineList({ region, role, theme, q }) {
+      const query = (q || '').trim().toLowerCase();
+      return posts.filter(p => {
+        if (theme && theme !== 'all' && p.theme !== theme) return false;
+        const m = findMemberForPost(p);
+        const postRole = normalizeRole(p.role || m.role);
+        if (role && role !== 'all' && postRole !== role) return false;
+        if (region && region !== 'all') {
+          const hit = (normalizeRegion(p.region) === region) || (Array.isArray(m.regions) && m.regions.includes(region));
+          if (!hit) return false;
+        }
+        if (query) {
+          const hay = `${p.title} ${(p.summary || []).join(' ')} ${(p.keywords || []).join(' ')} ${p.memberName} ${p.city} ${p.theme} ${p.caseId || ''} ${m.pref} ${m.city}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function onTimelineFilterChange(source = '') {
+      updateClearButtonsVisibility();
+      const reg = document.getElementById('tl-region').value;
+      const role = document.getElementById('tl-role').value;
+      const q = (document.getElementById('tl-search').value || '').trim();
+      const banner = document.getElementById('tl-reset-banner');
+
+      if (source !== 'search' && q) {
+        const hits = filterTimelineList({ region: reg, role, theme: selectedTheme, q });
+        if (hits.length === 0) {
+          const noFilterHits = filterTimelineList({ region: 'all', role: 'all', theme: 'all', q });
+          if (noFilterHits.length === 0) {
+            document.getElementById('tl-search').value = '';
+            updateClearButtonsVisibility();
+            banner.classList.remove('show');
+            showToast(`検索語「${q}」に一致する記録が0件のため解除しました`);
+          } else {
+            document.getElementById('tl-reset-msg').textContent =
+              `現在の絞り込み条件では「${q}」に一致する活動ログが0件です。`;
+            banner.classList.add('show');
+          }
+        } else {
+          banner.classList.remove('show');
+        }
+      } else {
+        banner.classList.remove('show');
+      }
+
       syncUrlParams();
       renderTimeline();
     }
-
-    function isKeywordWatched(kw) {
-      const lower = String(kw || '').toLowerCase();
-      return keywords.some(w => w && lower.includes(w.toLowerCase()));
-    }
-
-    function findMatchedWatchWords(post) {
-      const hay = `${post.title} ${(post.summary || []).join(' ')} ${(post.keywords || []).join(' ')}`.toLowerCase();
-      return keywords.filter(w => w && hay.includes(w.toLowerCase()));
-    }
-
-    function renderPostCardHtml(post, caseCounts) {
-      const m = findMemberForPost(post);
-      const role = post.role || m.role || '政策委員';
-      const city = post.city || `${m.pref || ''} ${m.city || ''}`.trim();
-      const matchedWatch = findMatchedWatchWords(post);
-      const allTags = Array.from(new Set([...(post.keywords || []), ...matchedWatch]));
-      const xSearchUrl = getMemberXSearchLink(m);
-      const isNew = isNewPost(post.date);
-
-      return `
-        <article class="post-card">
-          <div class="stack-sm">
-            <div class="post-header">
-              <div class="post-author-wrap">
-                ${renderAvatarHtml(m)}
-                <div style="min-width:0;">
-                  <button type="button" class="post-author-name" onclick="jumpToMemberCard('${escapeHtml(m.name)}')">${escapeHtml(post.memberName || m.name)}</button>
-                  <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:3px;">
-                    <span class="badge ${getRoleBadgeClass(role)}">${escapeHtml(role)}</span>
-                    ${city ? `<span class="badge badge-gray">${escapeHtml(city)}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-                <span class="post-date">${escapeHtml(post.date || '')}</span>
-                ${isNew ? '<span class="badge badge-new">NEW</span>' : ''}
-              </div>
-            </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
-              <span class="badge ${getThemeBadgeClass(post.theme)}">${escapeHtml(post.theme)}</span>
-              ${post.region ? `<span class="badge badge-blue">${escapeHtml(post.region)}</span>` : ''}
-              ${renderCaseBadgeHtml(post, caseCounts)}
-            </div>
-
-            <h3 class="post-title">${escapeHtml(post.title)}</h3>
-
-            <div class="post-summary-box">
-              <ul>
-                ${(post.summary || []).map(line => `<li>${escapeHtml(line)}</li>`).join('')}
-              </ul>
-            </div>
-
-            ${allTags.length ? `
-              <div style="display:flex; flex-wrap:wrap; gap:5px;">
-                ${allTags.map(t => `<span class="kw-tag ${isKeywordWatched(t) ? 'matched' : ''}">#${escapeHtml(t)}</span>`).join('')}
-              </div>
-            ` : ''}
-          </div>
-
-          <div class="post-footer">
-            <a href="${xSearchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔍 メンバーのX検索 ↗</a>
-            ${post.url ? `
-              <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">𝕏 元ポストを開く ↗</a>
-            ` : `
-              <a href="${xSearchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">𝕏 関連投稿を見る ↗</a>
-            `}
-          </div>
-        </article>
-      `;
-    }
-
+<!-- ... existing code ... -->
     function renderTimeline() {
       document.getElementById('tl-theme-chips').innerHTML = THEMES.map(t => `
-        <button type="button" class="chip ${selectedTheme === t.id ? 'active' : ''}" onclick="selectedTheme='${t.id}'; onTimelineFilterChange();">
+        <button type="button" class="chip ${selectedTheme === t.id ? 'active' : ''}" onclick="selectedTheme='${t.id}'; onTimelineFilterChange('theme');">
           ${escapeHtml(t.label)}
         </button>
       `).join('');
 
       const reg = document.getElementById('tl-region').value;
-      const q = (document.getElementById('tl-search').value || '').trim().toLowerCase();
+      const role = document.getElementById('tl-role').value;
+      const q = (document.getElementById('tl-search').value || '').trim();
       const caseCounts = getCaseCountsMap();
-
-      const filtered = posts.filter(p => {
-        if (selectedTheme !== 'all' && p.theme !== selectedTheme) return false;
-        const m = findMemberForPost(p);
-        if (reg !== 'all') {
-          const hit = (p.region === reg) || (Array.isArray(m.regions) && m.regions.includes(reg));
-          if (!hit) return false;
-        }
-        if (q) {
-          const hay = `${p.title} ${(p.summary || []).join(' ')} ${(p.keywords || []).join(' ')} ${p.memberName} ${p.city} ${p.theme} ${p.caseId || ''} ${m.pref} ${m.city}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const filtered = filterTimelineList({ region: reg, role, theme: selectedTheme, q });
 
       document.getElementById('tl-list').innerHTML = filtered.length
         ? filtered.map(p => renderPostCardHtml(p, caseCounts)).join('')
@@ -1852,6 +409,61 @@
     // =========================================================
     // 2. エリア・地域別ビュー
     // =========================================================
+    function renderAreaSummaryTable() {
+      const roles = [...ROLE_OPTIONS];
+      const counts = {};
+      REGION_BLOCKS.forEach(reg => {
+        counts[reg] = {};
+        roles.forEach(r => { counts[reg][r] = 0; });
+      });
+
+      members.forEach(m => {
+        const role = normalizeRole(m.role);
+        if (!roles.includes(role)) roles.push(role);
+        const regs = Array.isArray(m.regions) && m.regions.length ? m.regions : ['全国'];
+        regs.forEach(reg => {
+          const normReg = normalizeRegion(reg);
+          if (!counts[normReg]) counts[normReg] = {};
+          counts[normReg][role] = (counts[normReg][role] || 0) + 1;
+        });
+      });
+
+      const roleTotals = {};
+      roles.forEach(r => {
+        roleTotals[r] = REGION_BLOCKS.reduce((s, reg) => s + (counts[reg]?.[r] || 0), 0);
+      });
+      document.getElementById('area-summary-total').textContent = `名簿総計 ${members.length}名`;
+
+      document.getElementById('area-summary-table').innerHTML = `
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>地域ブロック</th>
+              ${roles.map(r => `<th>${escapeHtml(r)}</th>`).join('')}
+              <th>計</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${REGION_BLOCKS.map(reg => {
+              const rowSum = roles.reduce((s, r) => s + (counts[reg]?.[r] || 0), 0);
+              return `
+                <tr>
+                  <td style="font-weight:800; color:var(--navy);">${escapeHtml(reg)}</td>
+                  ${roles.map(r => `<td>${counts[reg]?.[r] || 0}</td>`).join('')}
+                  <td style="font-weight:800;">${rowSum}</td>
+                </tr>
+              `;
+            }).join('')}
+            <tr class="total-row">
+              <td>合計（延べ）</td>
+              ${roles.map(r => `<td>${roleTotals[r] || 0}</td>`).join('')}
+              <td>${Object.values(roleTotals).reduce((a, b) => a + b, 0)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
     function renderArea() {
       document.getElementById('area-block-chips').innerHTML = REGION_BLOCKS.map(block => {
         const cnt = members.filter(m => Array.isArray(m.regions) && m.regions.includes(block)).length;
@@ -1862,911 +474,5 @@
         `;
       }).join('');
 
-      const isKanto = selectedAreaBlock === '北関東' || selectedAreaBlock === '南関東';
-      document.getElementById('kanto-panel').style.display = isKanto ? 'block' : 'none';
-
-      const caseCounts = getCaseCountsMap();
-      const areaPosts = posts.filter(p => {
-        const m = findMemberForPost(p);
-        return p.region === selectedAreaBlock || (Array.isArray(m.regions) && m.regions.includes(selectedAreaBlock));
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-      document.getElementById('area-posts-title').textContent = `${selectedAreaBlock} エリアの蓄積された活動ログ`;
-      document.getElementById('area-posts-count').textContent = `${areaPosts.length}件`;
-      document.getElementById('area-posts-list').innerHTML = areaPosts.length
-        ? areaPosts.map(p => renderPostCardHtml(p, caseCounts)).join('')
-        : '<div class="empty-box" style="grid-column:1/-1;">このエリアの活動ログはまだ登録されていません。</div>';
-
-      const areaMembers = members.filter(m => Array.isArray(m.regions) && m.regions.includes(selectedAreaBlock));
-      document.getElementById('area-members-title').textContent = `${selectedAreaBlock} 所属メンバー一覧（都道府県別）`;
-      document.getElementById('area-members-count').textContent = `${areaMembers.length}名`;
-
-      const byPref = {};
-      areaMembers.forEach(m => {
-        const key = m.pref || 'その他';
-        if (!byPref[key]) byPref[key] = [];
-        byPref[key].push(m);
-      });
-
-      const groupedHtml = Object.keys(byPref).map(pref => `
-        <div>
-          <div class="pref-group-title">
-            <span>📍 ${escapeHtml(pref)}</span>
-            <span class="badge badge-blue">${byPref[pref].length}名</span>
-          </div>
-          <div class="grid-3">
-            ${byPref[pref].map(m => {
-              const pCnt = getPostsForMember(m).length;
-              return `
-                <div class="card" style="padding:13px; display:flex; flex-direction:column; justify-content:space-between; gap:9px;">
-                  <div style="display:flex; align-items:flex-start; gap:10px;">
-                    ${renderAvatarHtml(m)}
-                    <div style="min-width:0; flex:1;">
-                      <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                        <span class="badge ${getRoleBadgeClass(m.role)}">${escapeHtml(m.role)}</span>
-                        ${pCnt ? `<span class="badge badge-green">活動${pCnt}件</span>` : ''}
-                      </div>
-                      <div style="font-weight:800; font-size:13.5px; margin-top:4px; color:var(--navy);">
-                        ${escapeHtml(m.name)}${m.age ? ` <span style="font-size:11px; font-weight:500; color:#64748b;">(${m.age})</span>` : ''}
-                      </div>
-                      <div style="font-size:11.5px; color:#64748b;">${escapeHtml(m.city)}</div>
-                    </div>
-                  </div>
-                  ${m.selfIntro ? `
-                    <div class="bio-box">
-                      <div class="bio-label">💬 プロフィール自己紹介</div>
-                      <div class="bio-text">${escapeHtml(m.selfIntro)}</div>
-                    </div>
-                  ` : ''}
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-top:1px solid #f1f5f9; padding-top:8px;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="jumpToMemberCard('${escapeHtml(m.name)}')">カルテ</button>
-                    <a href="${getMemberXSearchLink(m)}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
-                      𝕏 ${m.xHandle ? '@' + escapeHtml(m.xHandle) : '言及検索'}
-                    </a>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('area-members-grouped').innerHTML = groupedHtml || '<div class="empty-box">該当するメンバーがいません。</div>';
-    }
-
-    // =========================================================
-    // 2 & 9. 人物カルテ（活動見える化・停滞検知・並び替え・選挙カウントダウン）
-    // =========================================================
-    function onMemberFilterChange() {
-      syncUrlParams();
-      renderMembers();
-    }
-
-    function toggleStagnantList() {
-      stagnantOpen = !stagnantOpen;
-      document.getElementById('stagnant-list-wrap').style.display = stagnantOpen ? 'block' : 'none';
-      document.getElementById('stagnant-toggle-btn').textContent = stagnantOpen ? '一覧を閉じる ▲' : '一覧を表示 ▼';
-    }
-
-    function renderStagnantSection() {
-      const roleFilter = document.getElementById('stagnant-role').value;
-      const ref = getReferenceDate();
-
-      const list = members.filter(m => {
-        if (roleFilter !== 'all' && m.role !== roleFilter) return false;
-        const mPosts = getPostsForMember(m);
-        if (!mPosts.length) return true;
-        const latestDate = mPosts[0].date;
-        if (!latestDate || !/^\d{4}-\d{2}-\d{2}$/.test(latestDate)) return true;
-        const d = new Date(latestDate + 'T00:00:00');
-        const diffDays = (ref - d) / (1000 * 60 * 60 * 24);
-        return diffDays >= 90;
-      });
-
-      document.getElementById('stagnant-count').textContent = `${list.length}名`;
-      document.getElementById('stagnant-list').innerHTML = list.length
-        ? list.map(m => {
-            const mPosts = getPostsForMember(m);
-            const lastStr = mPosts.length ? `最終: ${mPosts[0].date}` : '記録なし';
-            return `
-              <button type="button" class="stagnant-chip" onclick="jumpToMemberCard('${escapeHtml(m.name)}')">
-                <span>${escapeHtml(m.name)}</span>
-                <span style="font-size:10px; color:#64748b;">(${escapeHtml(m.city || m.pref)} / ${lastStr})</span>
-              </button>
-            `;
-          }).join('')
-        : '<span style="font-size:12px; color:#166534; font-weight:700;">該当メンバーはいません。</span>';
-    }
-
-    function toggleMemberLogs(memberId) {
-      if (expandedMemberIds.has(memberId)) expandedMemberIds.delete(memberId);
-      else expandedMemberIds.add(memberId);
-      renderMembers();
-    }
-
-    function renderMembers() {
-      const q = (document.getElementById('mb-search').value || '').trim().toLowerCase();
-      const role = document.getElementById('mb-role').value;
-      const reg = document.getElementById('mb-region').value;
-      const xf = document.getElementById('mb-xfilter').value;
-      const sortMode = document.getElementById('mb-sort').value;
-      const caseCounts = getCaseCountsMap();
-
-      const enriched = members.map((m, idx) => {
-        const mPosts = getPostsForMember(m);
-        const lastDate = mPosts.length ? (mPosts[0].date || '') : '';
-        return { m, idx, mPosts, lastDate };
-      });
-
-      let filtered = enriched.filter(({ m }) => {
-        if (role !== 'all' && m.role !== role) return false;
-        if (reg !== 'all' && (!Array.isArray(m.regions) || !m.regions.includes(reg))) return false;
-        const hasX = !!(m.xHandle && m.xHandle.trim());
-        if (xf === 'has' && !hasX) return false;
-        if (xf === 'none' && hasX) return false;
-        if (q) {
-          const hay = `${m.name} ${m.pref} ${m.city} ${m.xHandle} ${m.role} ${m.bio || ''} ${m.selfIntro || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      if (sortMode === 'recent') {
-        filtered.sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || '') || a.idx - b.idx);
-      } else if (sortMode === 'count') {
-        filtered.sort((a, b) => b.mPosts.length - a.mPosts.length || (b.lastDate || '').localeCompare(a.lastDate || '') || a.idx - b.idx);
-      } else if (sortMode === 'election') {
-        filtered.sort((a, b) => {
-          const ae = a.m.nextElection || '9999-99-99';
-          const be = b.m.nextElection || '9999-99-99';
-          return ae.localeCompare(be) || a.idx - b.idx;
-        });
-      }
-
-      document.getElementById('mb-filtered-count').textContent = `${filtered.length}名`;
-
-      document.getElementById('mb-grid').innerHTML = filtered.map(({ m, mPosts, lastDate }) => {
-        const handle = (m.xHandle || '').replace(/^@/, '').trim();
-        const cleanName = m.name.replace(/（.*?）/g, '').replace(/\s+/g, '');
-        const isOpen = expandedMemberIds.has(m.id);
-
-        // テーマ内訳横棒
-        const themeCounts = {};
-        mPosts.forEach(p => {
-          const t = VALID_THEMES.includes(p.theme) ? p.theme : 'その他';
-          themeCounts[t] = (themeCounts[t] || 0) + 1;
-        });
-        const total = mPosts.length;
-        const stackedBarHtml = total > 0 ? `
-          <div class="mini-stacked-bar" title="テーマ内訳">
-            ${VALID_THEMES.filter(t => themeCounts[t]).map(t => `
-              <div class="mini-bar-seg" style="width:${(themeCounts[t] / total) * 100}%; background:${THEME_COLORS[t]};" title="${escapeHtml(t)}: ${themeCounts[t]}件"></div>
-            `).join('')}
-          </div>
-          <div class="mini-legend">
-            ${VALID_THEMES.filter(t => themeCounts[t]).map(t => `
-              <span class="mini-legend-item"><span class="mini-dot" style="background:${THEME_COLORS[t]};"></span>${escapeHtml(t)} ${themeCounts[t]}</span>
-            `).join('')}
-          </div>
-        ` : '';
-
-        // 直近3件の活動タイトル
-        const recent3Html = mPosts.slice(0, 3).map(p => {
-          const href = p.url || getMemberXSearchLink(m);
-          const cBadge = p.caseId ? renderCaseBadgeHtml(p, caseCounts) : '';
-          return `
-            <div class="recent-post-row">
-              <span style="font-size:10.5px; color:#64748b; white-space:nowrap;">${escapeHtml(p.date || '')}</span>
-              <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="recent-post-link" title="${escapeHtml(p.title)}">
-                ${escapeHtml(p.title)}
-              </a>
-              ${cBadge}
-            </div>
-          `;
-        }).join('');
-
-        const launcherHtml = handle ? `
-          <div class="launcher-grid">
-            <a href="${buildXSearchUrl(`from:${handle}`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn"><span>𝕏 全投稿</span><span>↗</span></a>
-            <a href="${buildXSearchUrl(`from:${handle} (外国人 OR 移民 OR 特定技能 OR 不法滞在 OR クルド)`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn sub"><span>🛂 外国人・移民</span><span>↗</span></a>
-            <a href="${buildXSearchUrl(`from:${handle} (モスク OR イスラム OR 土葬 OR 宗教施設)`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn sub"><span>🕌 モスク・宗教</span><span>↗</span></a>
-            <a href="${buildXSearchUrl(`from:${handle} (議会 OR 市役所 OR ヒアリング OR 視察 OR 質問)`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn sub"><span>🏛 議会・視察</span><span>↗</span></a>
-          </div>
-        ` : `
-          <div class="launcher-grid">
-            <a href="${buildXSearchUrl(`from:hoshuto_jp ${cleanName}`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn"><span>𝕏 党公式で言及検索</span><span>↗</span></a>
-            <a href="${buildXSearchUrl(`${cleanName} 日本保守党`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn sub"><span>🔍 氏名＋保守党</span><span>↗</span></a>
-            <a href="${buildXSearchUrl(`${cleanName} ${m.city || m.pref}`)}" target="_blank" rel="noopener noreferrer" class="launcher-btn sub"><span>📍 氏名＋自治体名</span><span>↗</span></a>
-          </div>
-        `;
-
-        return `
-          <div class="member-card">
-            <div class="member-card-top">
-              ${renderAvatarHtml(m)}
-              <div style="min-width:0; flex:1;">
-                <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-                  <span class="badge ${getRoleBadgeClass(m.role)}">${escapeHtml(m.role)}</span>
-                  ${(m.regions || []).map(r => `<span class="badge badge-blue">${escapeHtml(r)}</span>`).join('')}
-                  <span class="badge ${total ? 'badge-green' : 'badge-gray'}">活動${total}件</span>
-                  ${getElectionCountdownBadge(m.nextElection)}
-                </div>
-                <div style="font-size:15.5px; font-weight:800; color:var(--navy); margin-top:4px;">
-                  ${escapeHtml(m.name)}${m.age ? ` <span style="font-size:12px; font-weight:600; color:#64748b;">（${m.age}歳）</span>` : ''}
-                </div>
-                <div style="font-size:12px; color:#475569;">
-                  📍 ${escapeHtml(m.pref)} ${escapeHtml(m.city)}
-                  ${handle
-                    ? ` &bull; <a href="https://x.com/${encodeURIComponent(handle)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:700;">@${escapeHtml(handle)} ↗</a>`
-                    : ' &bull; <span style="color:#94a3b8;">X未記載</span>'}
-                </div>
-              </div>
-            </div>
-
-            <!-- 活動見える化ボックス -->
-            <div class="member-stats-box">
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:700; color:var(--navy);">
-                <span>📊 活動状況</span>
-                <span style="color:${lastDate ? '#15803d' : '#64748b'};">${lastDate ? `直近活動: ${lastDate}` : '記録なし'}</span>
-              </div>
-              ${stackedBarHtml}
-              ${recent3Html ? `<div class="recent-posts-list">${recent3Html}</div>` : ''}
-            </div>
-
-            ${m.bio ? `<div style="font-size:12px; color:#334155; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">${escapeHtml(m.bio)}</div>` : ''}
-
-            ${m.selfIntro ? `
-              <div class="bio-box">
-                <div class="bio-label">💬 プロフィール自己紹介</div>
-                <div class="bio-text">${escapeHtml(m.selfIntro)}</div>
-              </div>
-            ` : ''}
-
-            ${launcherHtml}
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="toggleMemberLogs('${m.id}')">
-                ${isOpen ? '▲ 活動ログを閉じる' : `▼ 蓄積活動ログを展開（${total}件）`}
-              </button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openMemoModal('${escapeHtml(m.name)}')">＋ 活動メモ</button>
-            </div>
-
-            <div class="member-logs-drawer ${isOpen ? 'open' : ''}">
-              ${total
-                ? `<div class="stack-sm">${mPosts.map(p => renderPostCardHtml(p, caseCounts)).join('')}</div>`
-                : '<div class="empty-box" style="padding:14px;">このメンバーの活動ログはまだ登録されていません。</div>'}
-            </div>
-          </div>
-        `;
-      }).join('') || '<div class="empty-box" style="grid-column:1/-1;">該当するメンバーが見つかりませんでした。</div>';
-    }
-
-    // =========================================================
-    // 6 & 7. 統計グラフ＆47都道府県SVGヒートマップ
-    // =========================================================
-    function setMapMode(mode) {
-      mapMode = mode;
-      document.getElementById('map-mode-members').classList.toggle('active', mode === 'members');
-      document.getElementById('map-mode-posts').classList.toggle('active', mode === 'posts');
-      renderJapanMap();
-    }
-
-    function renderStatsAndMap() {
-      document.getElementById('stats-total-badge').textContent = `総計 ${posts.length}件`;
-
-      // 1. 月別活動件数（直近12か月 SVG棒グラフ）
-      const ref = getReferenceDate();
-      const months = [];
-      for (let i = 11; i >= 0; i--) {
-        const d = new Date(ref.getFullYear(), ref.getMonth() - i, 1);
-        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        months.push({ ym, label: `${d.getMonth() + 1}月`, count: 0 });
-      }
-      posts.forEach(p => {
-        if (!p.date || p.date.length < 7) return;
-        const ym = p.date.slice(0, 7);
-        const hit = months.find(m => m.ym === ym);
-        if (hit) hit.count++;
-      });
-
-      const maxM = Math.max(1, ...months.map(m => m.count));
-      const svgW = 720, svgH = 190, barW = 36, gap = 20, baseLine = 152, maxBarH = 115;
-      const barsSvg = months.map((m, idx) => {
-        const x = 28 + idx * (barW + gap);
-        const h = Math.round((m.count / maxM) * maxBarH);
-        const y = baseLine - h;
-        return `
-          <g>
-            <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, 2)}" rx="5" fill="${m.count > 0 ? '#1d4ed8' : '#e2e8f0'}" />
-            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2342">${m.count}</text>
-            <text x="${x + barW / 2}" y="${baseLine + 16}" text-anchor="middle" font-size="11" fill="#475569">${m.label}</text>
-            <text x="${x + barW / 2}" y="${baseLine + 30}" text-anchor="middle" font-size="9" fill="#94a3b8">${m.ym.slice(2, 4)}年</text>
-          </g>
-        `;
-      }).join('');
-
-      document.getElementById('stats-monthly-chart').innerHTML = `
-        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; min-width:560px; height:auto; display:block;">
-          <line x1="20" y1="${baseLine}" x2="${svgW - 10}" y2="${baseLine}" stroke="#cbd5e1" stroke-width="1" />
-          ${barsSvg}
-        </svg>
-      `;
-
-      // 2. テーマ別件数
-      const totalP = Math.max(1, posts.length);
-      document.getElementById('stats-theme-bars').innerHTML = VALID_THEMES.map(t => {
-        const cnt = posts.filter(p => p.theme === t).length;
-        const pct = Math.round((cnt / totalP) * 100);
-        return `
-          <div class="bar-row">
-            <div class="bar-label-row">
-              <span>${escapeHtml(t)}</span>
-              <span>${cnt}件（${pct}%）</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct}%; background:${THEME_COLORS[t]};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 3. 地域ブロック別件数
-      const maxRegP = Math.max(1, ...REGION_BLOCKS.map(r => posts.filter(p => p.region === r).length));
-      document.getElementById('stats-region-bars').innerHTML = REGION_BLOCKS.map(r => {
-        const pCnt = posts.filter(p => p.region === r).length;
-        const mCnt = members.filter(m => Array.isArray(m.regions) && m.regions.includes(r)).length;
-        const pct = Math.round((pCnt / maxRegP) * 100);
-        return `
-          <div class="bar-row">
-            <div class="bar-label-row">
-              <span>${escapeHtml(r)}</span>
-              <span>活動 ${pCnt}件 ／ 名簿 ${mCnt}名</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct}%; background:#0f2342;"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 4. 47都道府県マップ
-      renderJapanMap();
-    }
-
-    function getPrefStats() {
-      const mMap = {}, pMap = {};
-      PREF_TILES.forEach(t => { mMap[t.name] = 0; pMap[t.name] = 0; });
-      members.forEach(m => {
-        if (mMap[m.pref] !== undefined) mMap[m.pref]++;
-      });
-      posts.forEach(p => {
-        const m = findMemberForPost(p);
-        if (m.pref && pMap[m.pref] !== undefined) pMap[m.pref]++;
-      });
-      return { mMap, pMap };
-    }
-
-    function getHeatColor(val, maxVal) {
-      if (!val) return '#f1f5f9';
-      const ratio = val / Math.max(1, maxVal);
-      if (ratio <= 0.25) return '#dbeafe';
-      if (ratio <= 0.5) return '#93c5fd';
-      if (ratio <= 0.75) return '#3b82f6';
-      return '#1d4ed8';
-    }
-
-    function renderJapanMap() {
-      const { mMap, pMap } = getPrefStats();
-      const targetMap = mapMode === 'members' ? mMap : pMap;
-      const maxVal = Math.max(1, ...Object.values(targetMap));
-      const size = 44, pad = 4;
-
-      const tilesSvg = PREF_TILES.map(t => {
-        const val = targetMap[t.name] || 0;
-        const fill = getHeatColor(val, maxVal);
-        const textColor = val > 0 && (val / maxVal) > 0.5 ? '#ffffff' : '#0f2342';
-        const px = t.x * (size + pad) + 10;
-        const py = t.y * (size + pad) + 10;
-        const sel = selectedPrefName === t.name ? 'selected' : '';
-        return `
-          <g class="pref-tile ${sel}" onclick="selectPrefTile('${t.name}')">
-            <rect x="${px}" y="${py}" width="${size}" height="${size}" rx="7" fill="${fill}" stroke="#cbd5e1" stroke-width="1" />
-            <text x="${px + size / 2}" y="${py + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="${textColor}">${t.short}</text>
-            <text x="${px + size / 2}" y="${py + 34}" text-anchor="middle" font-size="11" font-weight="800" fill="${textColor}">${val}</text>
-          </g>
-        `;
-      }).join('');
-
-      document.getElementById('jp-map-container').innerHTML = `
-        <svg class="jp-map-svg" viewBox="0 0 740 595" role="img" aria-label="47都道府県ヒートマップ">
-          ${tilesSvg}
-        </svg>
-      `;
-
-      // 空白地帯（名簿0名の都道府県）
-      const blanks = PREF_TILES.filter(t => (mMap[t.name] || 0) === 0).map(t => t.name);
-      document.getElementById('blank-pref-count').textContent = `${blanks.length}都道府県`;
-      document.getElementById('blank-pref-list').innerHTML = blanks.map(name =>
-        `<span class="badge badge-rose">${escapeHtml(name)}</span>`
-      ).join('');
-
-      if (selectedPrefName) renderPrefDetail(selectedPrefName, mMap, pMap);
-    }
-
-    function selectPrefTile(prefName) {
-      selectedPrefName = prefName;
-      renderJapanMap();
-    }
-
-    function renderPrefDetail(prefName, mMap, pMap) {
-      const box = document.getElementById('pref-detail-box');
-      const pMembers = members.filter(m => m.pref === prefName);
-      box.style.display = 'block';
-      box.innerHTML = `
-        <div class="section-head" style="margin-bottom:8px;">
-          <strong style="font-size:14px; color:var(--navy);">📍 ${escapeHtml(prefName)}（名簿 ${mMap[prefName] || 0}名 ／ 活動 ${pMap[prefName] || 0}件）</strong>
-          <div class="controls-row">
-            <button type="button" class="btn btn-outline btn-sm" onclick="jumpToMemberCard('${escapeHtml(prefName)}')">名簿で絞り込む</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="jumpToTimelineKeyword('${escapeHtml(prefName)}')">タイムラインで検索</button>
-          </div>
-        </div>
-        ${pMembers.length ? `
-          <div class="chip-row">
-            ${pMembers.map(m => `
-              <button type="button" class="chip" onclick="jumpToMemberCard('${escapeHtml(m.name)}')">
-                ${escapeHtml(m.name)}（${escapeHtml(m.city)}）
-              </button>
-            `).join('')}
-          </div>
-        ` : '<p style="font-size:12px; color:#9f1239;">現在、この都道府県に登録されているメンバーは0名（空白地帯）です。</p>'}
-      `;
-    }
-
-    // =========================================================
-    // 4. 監視キーワード＆発信素材（Markdown / X / Instagram PNG）
-    // =========================================================
-    function renderKeywords() {
-      document.getElementById('kw-list').innerHTML = keywords.map((kw, idx) => `
-        <span class="kw-pill">
-          <span>#${escapeHtml(kw)}</span>
-          <a href="${buildXSearchUrl(`(${kw}) 日本保守党`)}" target="_blank" rel="noopener noreferrer" class="kw-action-btn">𝕏検索</a>
-          <button type="button" class="kw-action-btn" onclick="jumpToTimelineKeyword('${escapeHtml(kw)}')">絞込</button>
-          <button type="button" class="kw-del" onclick="removeKeyword(${idx})">×</button>
-        </span>
-      `).join('');
-
-      const combined = keywords.slice(0, 6).join(' OR ');
-      document.getElementById('kw-x-all-link').href = buildXSearchUrl(`(${combined || '外国人 OR モスク'}) 日本保守党`);
-    }
-
-    function handleAddKeyword(e) {
-      e.preventDefault();
-      const input = document.getElementById('kw-input');
-      const val = input.value.trim();
-      if (!val) return;
-      if (!keywords.includes(val)) {
-        keywords.push(val);
-        saveKeywords();
-        renderKeywords();
-        showToast(`監視キーワード「${val}」を追加しました`);
-      }
-      input.value = '';
-    }
-
-    function removeKeyword(idx) {
-      keywords.splice(idx, 1);
-      saveKeywords();
-      renderKeywords();
-    }
-
-    function getFilteredDigestPosts() {
-      const period = document.getElementById('digest-period').value;
-      const area = document.getElementById('digest-area').value;
-      const ref = getReferenceDate();
-
-      const filtered = posts.filter(p => {
-        if (period !== 'all' && p.date) {
-          const d = new Date(p.date + 'T00:00:00');
-          if (!isNaN(d.getTime())) {
-            const diffDays = (ref - d) / (1000 * 60 * 60 * 24);
-            if (diffDays > Number(period)) return false;
-          }
-        }
-        if (area === 'all') return true;
-        const m = findMemberForPost(p);
-        if (area === 'kanto') {
-          return p.region === '北関東' || p.region === '南関東' ||
-            (Array.isArray(m.regions) && (m.regions.includes('北関東') || m.regions.includes('南関東')));
-        }
-        return p.region === area || (Array.isArray(m.regions) && m.regions.includes(area));
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-      const periodLabel = period === 'all' ? '全期間' : `直近${period}日`;
-      const areaLabel = area === 'all' ? '全国' : (area === 'kanto' ? '関東圏' : area);
-      return { filtered, periodLabel, areaLabel };
-    }
-
-    function renderAllDigests() {
-      const { filtered, periodLabel, areaLabel } = getFilteredDigestPosts();
-      const appUrl = window.location.origin + window.location.pathname;
-
-      // ① Markdown
-      let md = `# 日本保守党 活動ダイジェスト（${areaLabel} / ${periodLabel}）\n`;
-      md += `生成日：${new Date().toISOString().slice(0, 10)} ／ 対象件数：${filtered.length}件\n\n`;
-      if (!filtered.length) {
-        md += '※該当期間・エリアの活動ログはありません。\n';
-      } else {
-        const grouped = {};
-        filtered.forEach(p => {
-          const key = p.theme || 'その他';
-          if (!grouped[key]) grouped[key] = [];
-          grouped[key].push(p);
-        });
-        Object.keys(grouped).forEach(theme => {
-          md += `## 【${theme}】\n`;
-          grouped[theme].forEach(p => {
-            md += `### ${p.title}（${p.memberName} / ${p.city || p.region} / ${p.date}）\n`;
-            (p.summary || []).forEach(line => { md += `- ${line}\n`; });
-            if (p.url) md += `- 元URL: ${p.url}\n`;
-            md += '\n';
-          });
-        });
-      }
-      document.getElementById('digest-md').value = md;
-
-      // ② X投稿用テキスト（280字以内）
-      const header = `【日本保守党 活動まとめ】${areaLabel}・${periodLabel}（${filtered.length}件）\n`;
-      const footer = `\n詳細・検索はこちら👇\n${appUrl}\n#日本保守党`;
-      const budget = 280 - header.length - footer.length;
-      let body = '';
-      for (const p of filtered.slice(0, 5)) {
-        const line = `・${p.title}（${p.memberName}）\n`;
-        if ((body + line).length <= budget) body += line;
-        else break;
-      }
-      if (!body) body = '・最新の活動記録をダッシュボードで公開中\n';
-      const xText = (header + body.trimEnd() + footer).slice(0, 280);
-      document.getElementById('digest-x').value = xText;
-      updateXCharCount();
-
-      // ③ Instagram用カード画像（1080×1350）
-      drawInstagramCard(filtered, periodLabel, areaLabel, appUrl);
-    }
-
-    function updateXCharCount() {
-      const len = (document.getElementById('digest-x').value || '').length;
-      const badge = document.getElementById('x-char-count');
-      badge.textContent = `${len} / 280字`;
-      badge.className = 'badge ' + (len > 280 ? 'badge-rose' : 'badge-blue');
-    }
-
-    function wrapCanvasText(ctx, text, maxWidth, maxLines) {
-      const chars = Array.from(String(text || ''));
-      const lines = [];
-      let cur = '';
-      for (const ch of chars) {
-        const test = cur + ch;
-        if (ctx.measureText(test).width > maxWidth && cur) {
-          lines.push(cur);
-          cur = ch;
-          if (lines.length >= maxLines) break;
-        } else {
-          cur = test;
-        }
-      }
-      if (cur && lines.length < maxLines) lines.push(cur);
-      if (lines.length === maxLines && chars.length > lines.join('').length) {
-        lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
-      }
-      return lines;
-    }
-
-    function drawInstagramCard(filtered, periodLabel, areaLabel, appUrl) {
-      const canvas = document.getElementById('ig-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = 1080, H = 1350;
-
-      // 背景グラデーション
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#09172d');
-      grad.addColorStop(0.55, '#0f2342');
-      grad.addColorStop(1, '#1d4ed8');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // ヘッダー装飾
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(64, 70, 952, 190);
-      ctx.fillStyle = '#93c5fd';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('HOSHUTO WATCH • 活動ダイジェスト', 96, 128);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 48px sans-serif';
-      ctx.fillText(`${areaLabel} / ${periodLabel}`, 96, 196);
-
-      // 件数バッジ
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(760, 115, 220, 92);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('活動記録', 822, 150);
-      ctx.font = 'bold 44px sans-serif';
-      ctx.fillText(`${filtered.length}件`, 826, 194);
-
-      // 見出し最大5件
-      let y = 310;
-      const items = filtered.slice(0, 5);
-      if (!items.length) {
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 34px sans-serif';
-        ctx.fillText('該当期間の活動記録はありません', 96, 400);
-      } else {
-        items.forEach(p => {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(64, y, 952, 162);
-
-          // テーマラベル
-          ctx.fillStyle = THEME_COLORS[p.theme] || '#1d4ed8';
-          ctx.fillRect(64, y, 12, 162);
-
-          ctx.fillStyle = '#1d4ed8';
-          ctx.font = 'bold 22px sans-serif';
-          ctx.fillText(`${p.date || ''}  |  ${p.memberName}（${p.city || p.region}）  |  ${p.theme}`, 98, y + 40);
-
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 30px sans-serif';
-          const lines = wrapCanvasText(ctx, p.title, 890, 2);
-          lines.forEach((line, li) => {
-            ctx.fillText(line, 98, y + 88 + li * 42);
-          });
-
-          y += 182;
-        });
-      }
-
-      // フッター
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.fillRect(64, 1225, 952, 74);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText(`詳細・検索：${appUrl}`, 96, 1271);
-    }
-
-    function downloadInstagramPng() {
-      const canvas = document.getElementById('ig-canvas');
-      if (!canvas) return;
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = `hoshuto_watch_${new Date().toISOString().slice(0, 10)}.png`;
-      a.click();
-      showToast('Instagram用PNG画像（1080×1350）をダウンロードしました');
-    }
-
-    // =========================================================
-    // 5. データ品質チェック画面
-    // =========================================================
-    function computeQualityCheck() {
-      const memberNameSet = new Set(members.map(m => m.name.replace(/\s+/g, '')));
-
-      const mNoX = members.filter(m => !m.xHandle);
-      const mNoIcon = members.filter(m => !m.iconUrl);
-      const mNoIntro = members.filter(m => !m.selfIntro);
-      const mNoAge = members.filter(m => !m.age);
-
-      const pBadUrl = posts.filter(p => !p.url || !p.url.includes('/status/'));
-      const pBadTheme = posts.filter(p => !VALID_THEMES.includes(p.theme));
-      const pBadDate = posts.filter(p => !/^\d{4}-\d{2}-\d{2}$/.test(p.date || ''));
-      const pUnknownMember = posts.filter(p => !memberNameSet.has((p.memberName || '').replace(/\s+/g, '')));
-
-      // 重複チェック
-      const urlMap = {};
-      posts.forEach(p => {
-        const u = (p.url || '').trim();
-        if (u) { if (!urlMap[u]) urlMap[u] = []; urlMap[u].push(p); }
-      });
-      const dupUrl = Object.values(urlMap).filter(arr => arr.length >= 2).flat();
-
-      const keyMap = {};
-      posts.forEach(p => {
-        const k = `${p.date}|${p.memberName}|${p.title}`;
-        if (!keyMap[k]) keyMap[k] = [];
-        keyMap[k].push(p);
-      });
-      const dupRow = Object.values(keyMap).filter(arr => arr.length >= 2).flat();
-
-      const totalIssues = mNoX.length + mNoIcon.length + mNoIntro.length + mNoAge.length +
-        pBadUrl.length + pBadTheme.length + pBadDate.length + pUnknownMember.length +
-        dupUrl.length + dupRow.length;
-
-      return { mNoX, mNoIcon, mNoIntro, mNoAge, pBadUrl, pBadTheme, pBadDate, pUnknownMember, dupUrl, dupRow, totalIssues };
-    }
-
-    function renderQcSectionCard(title, items, renderItem) {
-      const ok = items.length === 0;
-      return `
-        <div class="qc-card">
-          <div class="section-head">
-            <strong style="font-size:13.5px; color:var(--navy);">${escapeHtml(title)}</strong>
-            <span class="badge ${ok ? 'badge-green' : 'badge-rose'}">${ok ? '問題なし（0件）' : `要確認：${items.length}件`}</span>
-          </div>
-          ${ok ? '' : `<ul class="qc-list">${items.map(renderItem).join('')}</ul>`}
-        </div>
-      `;
-    }
-
-    function renderQualityCheck() {
-      const qc = computeQualityCheck();
-      const memberItem = m => `
-        <li class="qc-item">
-          <span><strong>${escapeHtml(m.name)}</strong>（${escapeHtml(m.role)} / ${escapeHtml(m.pref)} ${escapeHtml(m.city)}）</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="jumpToMemberCard('${escapeHtml(m.name)}')">カルテ</button>
-        </li>
-      `;
-      const postItem = p => `
-        <li class="qc-item">
-          <span><strong>${escapeHtml(p.date || '日付なし')}</strong> ${escapeHtml(p.memberName)}：${escapeHtml(p.title)}</span>
-          <span style="font-size:11px; color:#64748b;">${escapeHtml(p.url || 'URL空欄')}</span>
-        </li>
-      `;
-
-      document.getElementById('qc-container').innerHTML = `
-        <div class="grid-2">
-          ${renderQcSectionCard('名簿：Xアカウント空欄', qc.mNoX, memberItem)}
-          ${renderQcSectionCard('名簿：アイコンURL空欄', qc.mNoIcon, memberItem)}
-          ${renderQcSectionCard('名簿：自己紹介空欄', qc.mNoIntro, memberItem)}
-          ${renderQcSectionCard('名簿：年齢空欄', qc.mNoAge, memberItem)}
-          ${renderQcSectionCard('活動ログ：元URLが個別ポストでない（/status/なし）', qc.pBadUrl, postItem)}
-          ${renderQcSectionCard('活動ログ：テーマが5分類外', qc.pBadTheme, postItem)}
-          ${renderQcSectionCard('活動ログ：日付形式がYYYY-MM-DDでない', qc.pBadDate, postItem)}
-          ${renderQcSectionCard('活動ログ：名簿に存在しない氏名', qc.pUnknownMember, postItem)}
-          ${renderQcSectionCard('重複：同じ元URLの行', qc.dupUrl, postItem)}
-          ${renderQcSectionCard('重複：同じ日付＋氏名＋タイトルの行', qc.dupRow, postItem)}
-        </div>
-      `;
-    }
-
-    // =========================================================
-    // モーダル2：活動メモ追加（11列TSVコピー）
-    // =========================================================
-    function openMemoModal(preselectName = '') {
-      const sel = document.getElementById('memo-member');
-      sel.innerHTML = members.map(m =>
-        `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}（${escapeHtml(m.pref)} ${escapeHtml(m.city)}）</option>`
-      ).join('');
-      if (preselectName) {
-        const match = members.find(m => m.name === preselectName);
-        if (match) sel.value = match.name;
-      }
-      document.getElementById('memo-date').value = new Date().toISOString().slice(0, 10);
-      updateMemoMemberAutoInfo();
-      document.getElementById('memo-modal').classList.add('open');
-    }
-
-    function closeMemoModal() { document.getElementById('memo-modal').classList.remove('open'); }
-
-    function updateMemoMemberAutoInfo() {
-      const name = document.getElementById('memo-member').value;
-      const m = members.find(x => x.name === name) || members[0];
-      if (!m) return;
-      document.getElementById('memo-auto-role').textContent = m.role || '';
-      document.getElementById('memo-auto-region').textContent = (m.regions && m.regions[0]) || '全国';
-      document.getElementById('memo-auto-city').textContent = `${m.pref || ''} ${m.city || ''}`.trim();
-    }
-
-    function handleCopyTsvAndPreview(e) {
-      e.preventDefault();
-      const date = document.getElementById('memo-date').value;
-      const memberName = document.getElementById('memo-member').value;
-      const m = members.find(x => x.name === memberName) || members[0];
-      const role = m ? m.role : '';
-      const region = m && m.regions && m.regions[0] ? m.regions[0] : '全国';
-      const city = m ? `${m.pref || ''} ${m.city || ''}`.trim() : '';
-      const theme = document.getElementById('memo-theme').value;
-      const title = document.getElementById('memo-title').value.trim();
-      const summaryRaw = document.getElementById('memo-summary').value.trim();
-      const summaryLines = summaryRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      const summaryForTsv = summaryLines.join(' / ');
-      const kwRaw = document.getElementById('memo-keywords').value.trim();
-      const url = document.getElementById('memo-url').value.trim();
-      const caseId = document.getElementById('memo-case-id').value.trim();
-
-      // A〜K列の11列タブ区切りデータ
-      const cols = [date, memberName, role, region, city, theme, title, summaryForTsv, kwRaw, url, caseId];
-      const tsv = cols.map(c => String(c).replace(/\t/g, ' ').replace(/\r?\n/g, ' ')).join('\t');
-      copyTextToClipboard(tsv, 'TSV（11列）をコピーし、タイムラインへ一時反映しました');
-
-      posts.unshift({
-        id: 'local-' + Date.now(), date, memberName, role, region, city, theme, title,
-        summary: summaryLines.length ? summaryLines : [title],
-        keywords: kwRaw ? kwRaw.split(/[,、\s#＃]+/).map(s => s.trim()).filter(Boolean) : [],
-        url, caseId
-      });
-
-      updateHeaderSyncBadge();
-      updateCounts();
-      e.target.reset();
-      closeMemoModal();
-      switchTab('timeline');
-    }
-
-    // =========================================================
-    // モーダル3：スプレッドシート連携 / 管理
-    // =========================================================
-    function openSheetModal() {
-      const { sheetUrl, actUrl } = getConfiguredUrls();
-      document.getElementById('cfg-sheet-url').value = sheetUrl;
-      document.getElementById('cfg-act-url').value = actUrl;
-      document.getElementById('modal-sync-detail').innerHTML = `
-        名簿マスタ：<strong>${syncMeta.membersOk ? 'スプレッドシート同期済み' : '内蔵データ'}</strong>（${members.length}名）<br />
-        活動ログ：<strong>${syncMeta.postsOk ? 'スプレッドシート同期済み' : '内蔵データ'}</strong>（${posts.length}件）
-        ${syncMeta.lastSync ? `<br />最終確認：${syncMeta.lastSync}` : ''}
-      `;
-      document.getElementById('sheet-modal').classList.add('open');
-    }
-
-    function closeSheetModal() { document.getElementById('sheet-modal').classList.remove('open'); }
-
-    function saveAndTestSheetUrls() {
-      const sheetUrl = document.getElementById('cfg-sheet-url').value.trim();
-      const actUrl = document.getElementById('cfg-act-url').value.trim();
-      try { localStorage.setItem(URL_OVERRIDE_KEY, JSON.stringify({ sheetUrl, actUrl })); } catch (e) {}
-      syncAllSheets(false).then(() => openSheetModal());
-    }
-
-    function resetSheetUrls() {
-      try { localStorage.removeItem(URL_OVERRIDE_KEY); } catch (e) {}
-      syncAllSheets(false).then(() => openSheetModal());
-      showToast('初期の公開CSV URLに戻しました');
-    }
-
-    function downloadMembersCsv() {
-      const header = ['氏名', '年齢', '区分', '地域ブロック', '都道府県', '自治体', 'Xアカウント', '備考', 'アイコンURL', '自己紹介'];
-      const lines = [header.join(',')];
-      members.forEach(m => {
-        const row = [
-          m.name, m.age || '', m.role, (m.regions || []).join('/'), m.pref, m.city,
-          m.xHandle ? '@' + m.xHandle : '', m.bio || '', m.iconUrl || '', m.selfIntro || ''
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
-        lines.push(row.join(','));
-      });
-      triggerCsvDownload(lines.join('\r\n'), 'hoshuto_members_template.csv');
-      showToast('名簿マスタCSV（10列）をダウンロードしました');
-    }
-
-    function downloadActivitiesCsv() {
-      const header = ['日付', '氏名', '区分', '地域ブロック', '自治体', 'テーマ', 'タイトル', '3行要約', 'キーワード', '元URL', '案件ID'];
-      const lines = [header.join(',')];
-      posts.forEach(p => {
-        const row = [
-          p.date, p.memberName, p.role, p.region, p.city, p.theme,
-          p.title, (p.summary || []).join(' / '), (p.keywords || []).join(','), p.url || '', p.caseId || ''
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
-        lines.push(row.join(','));
-      });
-      triggerCsvDownload(lines.join('\r\n'), 'hoshuto_activities_template.csv');
-      showToast('活動ログCSV（11列）をダウンロードしました');
-    }
-
-    function triggerCsvDownload(content, filename) {
-      const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    // =========================================================
-    // 初期化
-    // =========================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      applyUrlParamsOnLoad();
-      updateHeaderSyncBadge();
-      updateCounts();
-      switchTab(currentTab, false);
-      syncAllSheets(true);
-    });
-  </script>
-</body>
-</html>
+      renderAreaSummaryTable();
+<!-- ... existing code ... -->
