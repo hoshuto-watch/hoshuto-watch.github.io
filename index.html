@@ -78,6 +78,19 @@
 
         <!-- 右側アクション -->
         <div class="flex items-center gap-2 shrink-0">
+          <!-- スプレッドシート連携ステータスバッジ＆再同期ボタン -->
+          <div id="sheet-status-area" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[11px] font-semibold">
+            <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="sheet-status-text" class="text-slate-200">内蔵データ（48名）</span>
+            <button
+              id="sheet-resync-btn"
+              onclick="syncFromSheet(false)"
+              title="スプレッドシートから再読み込み"
+              class="hidden ml-1 px-1.5 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white transition"
+            >
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
           <button
             onclick="openDataModal('post')"
             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition border border-white/20"
@@ -86,12 +99,12 @@
             <span>投稿を追加</span>
           </button>
           <button
-            onclick="openDataModal('json')"
+            onclick="openDataModal('sheet')"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-navy-800 hover:bg-slate-100 text-xs font-bold shadow-sm transition"
           >
-            <i class="fa-solid fa-database"></i>
-            <span class="hidden sm:inline">データ管理 / JSON</span>
-            <span class="sm:hidden">JSON</span>
+            <i class="fa-solid fa-table"></i>
+            <span class="hidden sm:inline">スプレッドシート連携 / 管理</span>
+            <span class="sm:hidden">連携</span>
           </button>
         </div>
       </div>
@@ -108,7 +121,7 @@
         </button>
         <button onclick="switchTab('members')" id="tab-btn-members" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition flex items-center gap-2">
           <i class="fa-solid fa-id-card"></i>
-          <span>人物カルテ（48名）</span>
+          <span>人物カルテ（<span id="tab-member-count">48</span>名）</span>
         </button>
         <button onclick="switchTab('watch')" id="tab-btn-watch" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition flex items-center gap-2">
           <i class="fa-solid fa-bell"></i>
@@ -206,7 +219,7 @@
         <div>
           <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
             <i class="fa-solid fa-map-pin text-navy-600"></i>
-            エリア・地域別ビュー（7地域ブロック＆都道府県別）
+            エリア・地域別ビュー（地域ブロック＆都道府県別）
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">
             地域ブロックと都道府県で絞り込み、各メンバーのX検索へワンクリックでアクセスできます。
@@ -302,8 +315,8 @@
               メンバー名簿
               <span id="member-filtered-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-navy-50 text-navy-700">48名</span>
             </h2>
-            <button onclick="openDataModal('member')" class="text-xs font-bold text-navy-600 hover:text-navy-900 flex items-center gap-1">
-              <i class="fa-solid fa-user-plus"></i> 追加
+            <button onclick="openDataModal('sheet')" class="text-xs font-bold text-navy-600 hover:text-navy-900 flex items-center gap-1">
+              <i class="fa-solid fa-table"></i> シート連携
             </button>
           </div>
 
@@ -331,12 +344,13 @@
             </select>
             <select id="member-filter-region" onchange="renderMembersList()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500">
               <option value="all">すべての地域ブロック</option>
-              <option value="全国（党本部・国会議員）">全国（党本部・国会議員）</option>
-              <option value="東北・北関東">東北・北関東</option>
+              <option value="全国">全国</option>
+              <option value="東北">東北</option>
+              <option value="北関東">北関東</option>
               <option value="南関東">南関東</option>
               <option value="中部">中部</option>
               <option value="近畿">近畿</option>
-              <option value="中国">中国</option>
+              <option value="中国・四国">中国・四国</option>
               <option value="九州">九州</option>
             </select>
           </div>
@@ -426,69 +440,100 @@
   ========================================================== -->
   <footer class="bg-white border-t border-slate-200 mt-10 py-5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>保守党 活動可視化ダッシュボード（Activity Watch） &mdash; 全48名収録・GitHub Pages対応</p>
-      <p>※X API不要（公式高度検索URL自動生成＋JSONデータ管理）</p>
+      <p>保守党 活動可視化ダッシュボード（Activity Watch） &mdash; Googleスプレッドシート自動連携対応</p>
+      <p>※X API不要（公式高度検索URL自動生成＋公開CSV / JSONデータ管理）</p>
     </div>
   </footer>
 
   <!-- =========================================================
-       データ管理 / GitHub JSON モーダル
+       スプレッドシート連携 / データ管理モーダル
   ========================================================== -->
   <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-base font-bold text-navy-900 flex items-center gap-2">
-          <i class="fa-solid fa-database text-navy-600"></i>
-          データ管理 &amp; GitHub連携（data.json）
+          <i class="fa-solid fa-table text-emerald-600"></i>
+          スプレッドシート連携 &amp; データ管理
         </h3>
         <button onclick="closeDataModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="flex border-b border-slate-200 px-5 bg-white">
-        <button onclick="switchModalTab('json')" id="mtab-json" class="mtab-btn px-4 py-2.5 text-xs font-bold border-b-2 transition">
-          JSON エクスポート / インポート
+      <div class="flex border-b border-slate-200 px-5 bg-white overflow-x-auto">
+        <button onclick="switchModalTab('sheet')" id="mtab-sheet" class="mtab-btn whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 transition">
+          <i class="fa-solid fa-file-csv mr-1"></i>スプレッドシート連携
         </button>
-        <button onclick="switchModalTab('post')" id="mtab-post" class="mtab-btn px-4 py-2.5 text-xs font-bold border-b-2 transition">
-          新規投稿を追加
+        <button onclick="switchModalTab('post')" id="mtab-post" class="mtab-btn whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 transition">
+          <i class="fa-solid fa-plus mr-1"></i>投稿を追加
         </button>
-        <button onclick="switchModalTab('member')" id="mtab-member" class="mtab-btn px-4 py-2.5 text-xs font-bold border-b-2 transition">
-          新規メンバーを追加
+        <button onclick="switchModalTab('json')" id="mtab-json" class="mtab-btn whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 transition">
+          <i class="fa-solid fa-database mr-1"></i>JSONバックアップ / 復元
         </button>
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 space-y-5">
-        <!-- タブ1: JSON管理 -->
-        <div id="mview-json" class="mview space-y-4">
-          <div class="bg-navy-50 border border-navy-200 rounded-xl p-4 text-xs text-navy-900 leading-relaxed">
-            <p class="font-bold mb-1"><i class="fa-brands fa-github mr-1"></i>GitHub Pages 運用ガイド</p>
-            <p>追加・編集したデータはブラウザの <code class="bg-white px-1 rounded">localStorage</code> に自動保存されます。バックアップや他端末への移行には <code class="bg-white px-1 rounded">data.json</code> のエクスポート／インポートをご利用ください。</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button onclick="exportDataJson()" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
-              <i class="fa-solid fa-download"></i>
-              <span>data.json をダウンロード</span>
-            </button>
-            <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 cursor-pointer transition">
-              <i class="fa-solid fa-upload"></i>
-              <span>data.json を読み込む</span>
-              <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" />
-            </label>
-          </div>
-
-          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs text-slate-500">ローカルの変更を破棄し、全48名の初期マスタデータに戻します。</div>
+        <!-- タブ1: Googleスプレッドシート連携 -->
+        <div id="mview-sheet" class="mview space-y-5">
+          <!-- ステップ1：ひな形CSVダウンロード -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
             <div class="flex items-center gap-2">
-              <button onclick="toggleResetConfirm(true)" id="btn-reset-init" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
-                初期データにリセット
+              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <h4 class="text-xs sm:text-sm font-bold text-navy-900">ひな形CSVをダウンロードしてスプレッドシートに貼り付け</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              現在の名簿（全48名）を文字化けしないUTF-8 BOM付きCSVで出力します。Googleスプレッドシートにインポート後、<strong>「ファイル &gt; 共有 &gt; ウェブに公開 &gt; カンマ区切り形式(.csv)」</strong>で公開URLを発行してください。
+            </p>
+            <div class="text-[11px] font-mono bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 overflow-x-auto">
+              列構成：地域ブロック,都道府県,自治体,区分,氏名,年齢,Xアカウント,備考
+            </div>
+            <button onclick="downloadTemplateCsv()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              <i class="fa-solid fa-file-arrow-down"></i>
+              <span>ひな形CSVをダウンロード（hoshuto_members.csv）</span>
+            </button>
+          </div>
+
+          <!-- ステップ2：公開URLのテスト接続 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <h4 class="text-xs sm:text-sm font-bold text-navy-900">公開CSV URLを入力してテスト読み込み</h4>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                id="sheet-url-input"
+                placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+                class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none"
+              />
+              <button onclick="testSheetConnection()" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition shrink-0">
+                <i class="fa-solid fa-plug mr-1"></i>テスト読み込み
               </button>
-              <div id="reset-confirm-actions" class="hidden items-center gap-2">
-                <span class="text-xs font-bold text-rose-600">本当にリセットしますか？</span>
-                <button onclick="resetAllData()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">実行</button>
-                <button onclick="toggleResetConfirm(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">キャンセル</button>
-              </div>
+            </div>
+            <!-- テスト結果プレビュー -->
+            <div id="sheet-test-result" class="hidden rounded-xl p-3 text-xs space-y-2"></div>
+          </div>
+
+          <!-- ステップ3：GitHub反映用の1行コード生成 -->
+          <div class="bg-navy-50 rounded-xl p-4 border border-navy-200 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <h4 class="text-xs sm:text-sm font-bold text-navy-900">GitHub（index.html）へ反映する1行コード</h4>
+            </div>
+            <p class="text-xs text-navy-800 leading-relaxed">
+              テストに成功したら、下の1行をコピーしてGitHub上の <code class="bg-white px-1 rounded">index.html</code> 内（<code class="bg-white px-1 rounded">&lt;script&gt;</code> の最上部）に貼り付けて保存すると、全員のブラウザで自動的にスプレッドシートと同期されます。
+            </p>
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                id="sheet-code-snippet"
+                readonly
+                value='const SHEET_CSV_URL = "";'
+                class="flex-1 font-mono text-xs bg-navy-900 text-emerald-300 px-3 py-2 rounded-xl border border-navy-700 focus:outline-none"
+              />
+              <button onclick="copySheetSnippet()" class="px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold transition shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i>コピー
+              </button>
             </div>
           </div>
         </div>
@@ -539,66 +584,39 @@
           </div>
         </form>
 
-        <!-- タブ3: 新規メンバー追加 -->
-        <form id="mview-member" class="mview hidden space-y-3.5" onsubmit="handleAddMember(event)">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">氏名 *</label>
-              <input type="text" id="mem-name" required placeholder="例：山田 太郎" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">年齢（任意）</label>
-              <input type="number" id="mem-age" placeholder="例：45" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none" />
-            </div>
+        <!-- タブ3: JSON管理 -->
+        <div id="mview-json" class="mview hidden space-y-4">
+          <div class="bg-navy-50 border border-navy-200 rounded-xl p-4 text-xs text-navy-900 leading-relaxed">
+            <p class="font-bold mb-1"><i class="fa-brands fa-github mr-1"></i>JSON バックアップ / 復元</p>
+            <p>投稿データ・監視キーワード・名簿を含む全データを <code class="bg-white px-1 rounded">data.json</code> として保存・復元できます。</p>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">区分 *</label>
-              <select id="mem-role" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none">
-                <option value="政策委員">政策委員</option>
-                <option value="所属地方議員">所属地方議員</option>
-                <option value="公認予定者（現職）">公認予定者（現職）</option>
-                <option value="国会議員・党幹部">国会議員・党幹部</option>
-                <option value="党公式">党公式</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">地域ブロック *</label>
-              <select id="mem-region" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none">
-                <option value="東北・北関東">東北・北関東</option>
-                <option value="南関東">南関東</option>
-                <option value="中部">中部</option>
-                <option value="近畿">近畿</option>
-                <option value="中国">中国</option>
-                <option value="九州">九州</option>
-                <option value="全国（党本部・国会議員）">全国（党本部・国会議員）</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">都道府県 *</label>
-              <input type="text" id="mem-pref" required placeholder="例：埼玉県" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">自治体 *</label>
-              <input type="text" id="mem-city" required placeholder="例：川口市" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Xアカウント（@なし・不明は空欄）</label>
-            <input type="text" id="mem-x" placeholder="例：hoshuto_jp" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">備考 *</label>
-            <textarea id="mem-bio" rows="3" required placeholder="役職・経歴・活動内容など" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-navy-500 focus:outline-none"></textarea>
-          </div>
-          <div class="pt-2 flex justify-end">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
-              <i class="fa-solid fa-user-plus mr-1"></i>名簿に追加
+            <button onclick="exportDataJson()" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
+              <i class="fa-solid fa-download"></i>
+              <span>data.json をダウンロード</span>
             </button>
+            <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 cursor-pointer transition">
+              <i class="fa-solid fa-upload"></i>
+              <span>data.json を読み込む</span>
+              <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" />
+            </label>
           </div>
-        </form>
+
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-500">ローカルの変更・一時保存URLを破棄し、全48名の初期データに戻します。</div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleResetConfirm(true)" id="btn-reset-init" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                初期データにリセット
+              </button>
+              <div id="reset-confirm-actions" class="hidden items-center gap-2">
+                <span class="text-xs font-bold text-rose-600">本当にリセットしますか？</span>
+                <button onclick="resetAllData()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">実行</button>
+                <button onclick="toggleResetConfirm(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">キャンセル</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -610,17 +628,25 @@
        JavaScript ロジック
   ========================================================== -->
   <script>
+    // ==========================================
+    // ★ Googleスプレッドシート連携設定 ★
+    // スプレッドシートを「ファイル > 共有 > ウェブに公開 > カンマ区切り形式(.csv)」で公開し、
+    // 発行されたURLを下の "" の中に貼り付けて保存してください。
+    // ==========================================
+    const SHEET_CSV_URL = "";
+
     // =========================================================
-    // 1. 全48名マスタデータ＆初期タイムラインデータ
+    // 1. 全48名マスタデータ＆初期タイムラインデータ（フォールバック＆CSV出力元）
     // =========================================================
     const REGION_BLOCKS = [
       'すべて',
-      '全国（党本部・国会議員）',
-      '東北・北関東',
+      '全国',
+      '東北',
+      '北関東',
       '南関東',
       '中部',
       '近畿',
-      '中国',
+      '中国・四国',
       '九州'
     ];
 
@@ -635,27 +661,29 @@
     // 全48名マスタ（森健太郎氏は全国・九州の両方に表示するため regions 配列で保持）
     const DEFAULT_MEMBERS = [
       // ■党公式・国会議員・党幹部（5名）
-      { id: 'm-1', name: '日本保守党（公式）', age: null, pref: '全国', city: '全国', regions: ['全国（党本部・国会議員）'], role: '党公式', xHandle: 'hoshuto_jp', bio: '党公式アカウント' },
-      { id: 'm-2', name: '百田 尚樹', age: null, pref: '全国', city: '参議院', regions: ['全国（党本部・国会議員）'], role: '国会議員・党幹部', xHandle: 'Hoshuto_hyakuta', bio: '代表・参議院議員。資源エネルギー・持続可能社会に関する調査会委員' },
-      { id: 'm-3', name: '北村 晴男', age: null, pref: '全国', city: '参議院', regions: ['全国（党本部・国会議員）'], role: '国会議員・党幹部', xHandle: 'kitamuraharuo', bio: '参議院議員。国会活動・街頭演説' },
-      { id: 'm-4', name: '有本 香', age: null, pref: '全国', city: '党本部', regions: ['全国（党本部・国会議員）'], role: '国会議員・党幹部', xHandle: 'arimoto_kaori', bio: '代表代行' },
-      { id: 'm-5', name: '森 健太郎', age: null, pref: '福岡県', city: '福岡市', regions: ['全国（党本部・国会議員）', '九州'], role: '国会議員・党幹部', xHandle: 'moriken0119', bio: '福岡支部長・情報システム部長。2026年11月福岡市長選出馬（九州ブロックにも表示）' },
+      { id: 'm-1', name: '日本保守党（公式）', age: null, pref: '全国', city: '全国', regions: ['全国'], role: '党公式', xHandle: 'hoshuto_jp', bio: '党公式アカウント' },
+      { id: 'm-2', name: '百田 尚樹', age: null, pref: '全国', city: '参議院', regions: ['全国'], role: '国会議員・党幹部', xHandle: 'Hoshuto_hyakuta', bio: '代表・参議院議員。資源エネルギー・持続可能社会に関する調査会委員' },
+      { id: 'm-3', name: '北村 晴男', age: null, pref: '全国', city: '参議院', regions: ['全国'], role: '国会議員・党幹部', xHandle: 'kitamuraharuo', bio: '参議院議員。国会活動・街頭演説' },
+      { id: 'm-4', name: '有本 香', age: null, pref: '全国', city: '党本部', regions: ['全国'], role: '国会議員・党幹部', xHandle: 'arimoto_kaori', bio: '代表代行' },
+      { id: 'm-5', name: '森 健太郎', age: null, pref: '福岡県', city: '福岡市', regions: ['全国', '九州'], role: '国会議員・党幹部', xHandle: 'moriken0119', bio: '福岡支部長・情報システム部長。2026年11月福岡市長選出馬' },
 
       // ■所属地方議員（現職・4名）
-      { id: 'm-6', name: '伊藤 純子', age: null, pref: '群馬県', city: '伊勢崎市', regions: ['東北・北関東'], role: '所属地方議員', xHandle: '', bio: '伊勢崎市議会議員。外国人問題などで神谷市議や党本部と連携' },
-      { id: 'm-7', name: '神谷 大輔', age: 54, pref: '群馬県', city: '太田市', regions: ['東北・北関東'], role: '所属地方議員', xHandle: '', bio: '太田市議会議員（2期目）。行政書士。外国人問題・受け入れ企業の不正追及に精通（12/24新規所属発表）' },
-      { id: 'm-8', name: '三村 こづえ', age: null, pref: '千葉県', city: '松戸市', regions: ['南関東'], role: '所属地方議員', xHandle: '', bio: '松戸市議会議員。2026/11/15千葉県初の保守党議員として当選' },
-      { id: 'm-9', name: '石本 たかし（石本 崇）', age: null, pref: '山口県', city: '岩国市', regions: ['中国'], role: '所属地方議員', xHandle: '', bio: '岩国市議会議員。2026/10/25公認候補として当選' },
+      { id: 'm-6', name: '伊藤 純子', age: null, pref: '群馬県', city: '伊勢崎市', regions: ['北関東'], role: '所属地方議員', xHandle: '', bio: '伊勢崎市議会議員。外国人問題などで神谷市議や党本部と連携' },
+      { id: 'm-7', name: '神谷 大輔', age: 54, pref: '群馬県', city: '太田市', regions: ['北関東'], role: '所属地方議員', xHandle: '', bio: '行政書士・2期目。外国人問題・受け入れ企業の不正追及に精通、12/24発表' },
+      { id: 'm-8', name: '三村 こづえ', age: null, pref: '千葉県', city: '松戸市', regions: ['南関東'], role: '所属地方議員', xHandle: '', bio: '2026年11月15日当選、千葉県初の保守党議員' },
+      { id: 'm-9', name: '石本 たかし', age: null, pref: '山口県', city: '岩国市', regions: ['中国・四国'], role: '所属地方議員', xHandle: '', bio: '石本崇、2026年10月25日公認当選' },
 
       // ■公認予定者（現職・2名）
-      { id: 'm-10', name: '小林 剛', age: 70, pref: '茨城県', city: '常総市', regions: ['東北・北関東'], role: '公認予定者（現職）', xHandle: 'shikishma8008', bio: '現職・12/24現在公認予定者' },
+      { id: 'm-10', name: '小林 剛', age: 70, pref: '茨城県', city: '常総市', regions: ['北関東'], role: '公認予定者（現職）', xHandle: 'shikishma8008', bio: '現職・12/24現在公認予定者' },
       { id: 'm-11', name: '首藤 よしたか', age: 69, pref: '兵庫県', city: '太子町', regions: ['近畿'], role: '公認予定者（現職）', xHandle: 'shutoyoshi', bio: '現職・12/24現在公認予定者' },
 
-      // ■政策委員：東北・北関東（4名）
-      { id: 'm-12', name: '髙橋 利枝', age: 60, pref: '秋田県', city: 'にかほ市', regions: ['東北・北関東'], role: '政策委員', xHandle: '999tototo', bio: '政策委員' },
-      { id: 'm-13', name: '伊藤 節子', age: 57, pref: '群馬県', city: '高崎市', regions: ['東北・北関東'], role: '政策委員', xHandle: '', bio: '図書館司書・小学校勤務（12/24新規就任発表）' },
-      { id: 'm-14', name: '田村 みょうけい', age: 41, pref: '群馬県', city: '富岡市', regions: ['東北・北関東'], role: '政策委員', xHandle: 'tamuratera', bio: '政策委員' },
-      { id: 'm-15', name: '西野 りえ', age: 52, pref: '茨城県', city: 'つくば市', regions: ['東北・北関東'], role: '政策委員', xHandle: 'yaorinn', bio: '政策委員' },
+      // ■政策委員：東北（1名）
+      { id: 'm-12', name: '髙橋 利枝', age: 60, pref: '秋田県', city: 'にかほ市', regions: ['東北'], role: '政策委員', xHandle: '999tototo', bio: '政策委員' },
+
+      // ■政策委員：北関東（3名）
+      { id: 'm-13', name: '伊藤 節子', age: 57, pref: '群馬県', city: '高崎市', regions: ['北関東'], role: '政策委員', xHandle: '', bio: '図書館司書・小学校勤務、12/24新規就任' },
+      { id: 'm-14', name: '田村 みょうけい', age: 41, pref: '群馬県', city: '富岡市', regions: ['北関東'], role: '政策委員', xHandle: 'tamuratera', bio: '政策委員' },
+      { id: 'm-15', name: '西野 りえ', age: 52, pref: '茨城県', city: 'つくば市', regions: ['北関東'], role: '政策委員', xHandle: 'yaorinn', bio: '政策委員' },
 
       // ■政策委員：南関東（18名）
       { id: 'm-16', name: '川野 大輔', age: 35, pref: '埼玉県', city: '所沢市', regions: ['南関東'], role: '政策委員', xHandle: 'dicek506', bio: '政策委員' },
@@ -787,8 +815,8 @@
         }
       ]
     };
-
-    const STORAGE_KEY = 'hoshuto_activity_watch_v2_48members';
+    const STORAGE_KEY = 'hoshuto_activity_watch_v3_sheet';
+    const SHEET_URL_STORAGE_KEY = 'hoshuto_sheet_csv_url_override';
 
     let appData = loadData();
     let currentTab = 'timeline';
@@ -921,9 +949,276 @@
     function updateStats() {
       document.getElementById('stat-posts').textContent = appData.posts.length;
       document.getElementById('stat-members').textContent = `${appData.members.length}名`;
+      const tabCount = document.getElementById('tab-member-count');
+      if (tabCount) tabCount.textContent = appData.members.length;
       const linked = appData.members.filter(m => m.xHandle && m.xHandle.trim() !== '').length;
       document.getElementById('stat-x-linked').textContent = `${linked} / ${appData.members.length}`;
       document.getElementById('stat-keywords').textContent = appData.keywords.length;
+    }
+
+    // =========================================================
+    // 4.5 Googleスプレッドシート（公開CSV）自動連携エンジン
+    // =========================================================
+    function getActiveSheetUrl() {
+      const savedUrl = (localStorage.getItem(SHEET_URL_STORAGE_KEY) || '').trim();
+      return (SHEET_CSV_URL || '').trim() || savedUrl;
+    }
+
+    /**
+     * 堅牢なCSVパーサー（ダブルクォーテーション・カンマ・セル内改行対応）
+     */
+    function parseCsvText(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell.trim());
+            cell = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(c => c !== ''));
+    }
+
+    /**
+     * CSV行配列をメンバーオブジェクト配列に変換
+     * 列構成：地域ブロック,都道府県,自治体,区分,氏名,年齢,Xアカウント,備考
+     */
+    function convertCsvToMembers(csvText) {
+      const rows = parseCsvText(csvText);
+      if (rows.length < 2) {
+        throw new Error('CSVにデータ行が見つかりません（1行目はヘッダー、2行目以降にデータが必要です）。');
+      }
+      const dataRows = rows.slice(1);
+      const members = [];
+
+      dataRows.forEach((cols, idx) => {
+        const regionStr = (cols[0] || '').trim();
+        const pref = (cols[1] || '').trim();
+        const city = (cols[2] || '').trim();
+        const role = (cols[3] || '政策委員').trim();
+        const name = (cols[4] || '').trim();
+        const ageRaw = (cols[5] || '').trim();
+        const xRaw = (cols[6] || '').trim();
+        const bio = (cols[7] || '').trim();
+
+        if (!name) return;
+
+        // 複数ブロックは「全国/九州」のようにスラッシュ区切り対応
+        const regions = regionStr
+          ? regionStr.split(/[\/／、,]/).map(s => s.trim()).filter(Boolean)
+          : ['全国'];
+
+        const ageNum = parseInt(ageRaw, 10);
+        const age = Number.isFinite(ageNum) ? ageNum : null;
+        const xHandle = xRaw.replace(/^@/, '').replace(/^https?:\/\/(x|twitter)\.com\//i, '').split(/[/?]/)[0];
+
+        // 既存初期メンバーと同名ならIDを引き継いでタイムライン紐付けを維持
+        const matchedDefault = DEFAULT_MEMBERS.find(dm => dm.name.replace(/\s+/g, '') === name.replace(/\s+/g, ''));
+        const id = matchedDefault ? matchedDefault.id : `sheet-${idx + 1}`;
+
+        members.push({ id, name, age, pref: pref || '全国', city: city || pref || '全国', regions, role, xHandle, bio });
+      });
+
+      if (members.length === 0) {
+        throw new Error('有効なメンバー行が0件でした。「氏名」列（5列目）が入力されているか確認してください。');
+      }
+      return members;
+    }
+
+    function updateSheetStatusBadge(state, detailText) {
+      const dot = document.getElementById('sheet-status-dot');
+      const text = document.getElementById('sheet-status-text');
+      const btn = document.getElementById('sheet-resync-btn');
+      if (!dot || !text || !btn) return;
+
+      if (state === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.className = 'text-emerald-200';
+        text.textContent = detailText;
+        btn.classList.remove('hidden');
+      } else if (state === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.className = 'text-amber-200';
+        text.textContent = detailText;
+        btn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.className = 'text-slate-200';
+        text.textContent = `内蔵データ（${appData.members.length}名）`;
+        btn.classList.add('hidden');
+      }
+    }
+
+    async function fetchSheetMembers(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const fetchUrl = `${url}${sep}t=${Date.now()}`;
+      const res = await fetch(fetchUrl, { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error(`HTTPエラー (${res.status})：スプレッドシートが「ウェブに公開（CSV）」になっているか確認してください。`);
+      }
+      const csvText = await res.text();
+      if (csvText.trim().startsWith('<!DOCTYPE html') || csvText.trim().startsWith('<html')) {
+        throw new Error('HTMLページが返されました。「ウェブに公開」の形式が「カンマ区切り形式(.csv)」になっているか確認してください。');
+      }
+      return convertCsvToMembers(csvText);
+    }
+
+    async function syncFromSheet(silent = true) {
+      const url = getActiveSheetUrl();
+      if (!url) {
+        updateSheetStatusBadge('local');
+        return;
+      }
+      try {
+        const members = await fetchSheetMembers(url);
+        appData.members = members;
+        if (!appData.members.some(m => m.id === selectedMemberId)) {
+          selectedMemberId = appData.members[0]?.id || '';
+        }
+        updateStats();
+        const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+        updateSheetStatusBadge('connected', `スプレッドシート連携中（${members.length}名・${nowStr}）`);
+        switchTab(currentTab);
+        if (!silent) showToast(`スプレッドシートから${members.length}名を再同期しました`);
+      } catch (err) {
+        console.error('Sheet sync error:', err);
+        updateSheetStatusBadge('error', `連携エラー（内蔵${appData.members.length}名表示中）`);
+        if (!silent) showToast(`再同期に失敗しました：${err.message}`, 'error');
+      }
+    }
+
+    function downloadTemplateCsv() {
+      const header = ['地域ブロック', '都道府県', '自治体', '区分', '氏名', '年齢', 'Xアカウント', '備考'];
+      const escapeCsv = (val) => {
+        const s = val == null ? '' : String(val);
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [header.join(',')];
+      appData.members.forEach(m => {
+        const row = [
+          (m.regions || []).join('/'),
+          m.pref || '',
+          m.city || '',
+          m.role || '',
+          m.name || '',
+          m.age != null ? m.age : '',
+          m.xHandle ? `@${m.xHandle.replace(/^@/, '')}` : '',
+          m.bio || ''
+        ];
+        lines.push(row.map(escapeCsv).join(','));
+      });
+      // UTF-8 BOM付き（Excel / Googleスプレッドシート文字化け防止）
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hoshuto_members.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ひな形CSV（hoshuto_members.csv）をダウンロードしました');
+    }
+
+    async function testSheetConnection() {
+      const input = document.getElementById('sheet-url-input');
+      const resultBox = document.getElementById('sheet-test-result');
+      const snippetInput = document.getElementById('sheet-code-snippet');
+      const url = (input.value || '').trim();
+
+      if (!url) {
+        showToast('公開CSVのURLを入力してください', 'error');
+        return;
+      }
+
+      resultBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+      resultBox.classList.add('bg-slate-100', 'border', 'border-slate-300', 'text-slate-700');
+      resultBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>スプレッドシートから読み込み中...';
+
+      try {
+        const members = await fetchSheetMembers(url);
+        appData.members = members;
+        localStorage.setItem(SHEET_URL_STORAGE_KEY, url);
+        if (!appData.members.some(m => m.id === selectedMemberId)) {
+          selectedMemberId = appData.members[0]?.id || '';
+        }
+        updateStats();
+        const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+        updateSheetStatusBadge('connected', `スプレッドシート連携中（${members.length}名・${nowStr}）`);
+        switchTab(currentTab);
+
+        snippetInput.value = `const SHEET_CSV_URL = "${url}";`;
+
+        const previewRows = members.slice(0, 5).map(m =>
+          `<li class="truncate">・${escapeHtml(m.name)}（${escapeHtml(m.pref)} ${escapeHtml(m.city)} / ${escapeHtml(m.role)} / ${m.xHandle ? '@' + escapeHtml(m.xHandle) : 'X未記載'}）</li>`
+        ).join('');
+
+        resultBox.classList.remove('bg-slate-100', 'border-slate-300', 'text-slate-700');
+        resultBox.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-900');
+        resultBox.innerHTML = `
+          <div class="font-bold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>読み込み成功！全 ${members.length} 名をアプリに反映しました</div>
+          <ul class="text-[11px] space-y-0.5 text-emerald-800 pl-1">${previewRows}</ul>
+          ${members.length > 5 ? `<div class="text-[11px] text-emerald-700">…ほか ${members.length - 5} 名</div>` : ''}
+        `;
+        showToast(`スプレッドシート連携成功（${members.length}名）`);
+      } catch (err) {
+        resultBox.classList.remove('bg-slate-100', 'border-slate-300', 'text-slate-700');
+        resultBox.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-900');
+        resultBox.innerHTML = `
+          <div class="font-bold"><i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i>読み込みに失敗しました</div>
+          <p class="text-[11px]">${escapeHtml(err.message)}</p>
+        `;
+      }
+    }
+
+    function copySheetSnippet() {
+      const input = document.getElementById('sheet-code-snippet');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('GitHub反映用の1行コードをコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました', 'error');
+      }
     }
 
     // =========================================================
@@ -1086,7 +1381,7 @@
 
       // 2) 関東圏連携パネル表示制御
       const kantoPanel = document.getElementById('kanto-coop-panel');
-      const showKanto = ['すべて', '東北・北関東', '南関東'].includes(selectedAreaBlock);
+      const showKanto = ['すべて', '北関東', '南関東'].includes(selectedAreaBlock);
       kantoPanel.classList.toggle('hidden', !showKanto);
 
       // 3) 都道府県サブフィルタ
@@ -1400,7 +1695,7 @@
         .filter(p => {
           if (scope === 'all') return true;
           const m = getMemberById(p.memberId);
-          return Array.isArray(m.regions) && (m.regions.includes('東北・北関東') || m.regions.includes('南関東'));
+          return Array.isArray(m.regions) && (m.regions.includes('北関東') || m.regions.includes('南関東'));
         })
         .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -1464,9 +1759,9 @@
     }
 
     // =========================================================
-    // 9. データ管理モーダル（JSONエクスポート・インポート・追加）
+    // 9. データ管理モーダル（スプレッドシート連携・JSON・投稿追加）
     // =========================================================
-    function openDataModal(initialTab = 'json') {
+    function openDataModal(initialTab = 'sheet') {
       const modal = document.getElementById('data-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1476,6 +1771,10 @@
         `<option value="${m.id}">${escapeHtml(m.name)}（${escapeHtml(m.pref)} ${escapeHtml(m.city)}）</option>`
       ).join('');
       document.getElementById('post-date').value = new Date().toISOString().slice(0, 10);
+
+      const currentUrl = getActiveSheetUrl();
+      document.getElementById('sheet-url-input').value = currentUrl;
+      document.getElementById('sheet-code-snippet').value = `const SHEET_CSV_URL = "${currentUrl}";`;
 
       toggleResetConfirm(false);
       switchModalTab(initialTab);
@@ -1590,7 +1889,9 @@
 
     function resetAllData() {
       appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      localStorage.removeItem(SHEET_URL_STORAGE_KEY);
       saveData();
+      updateSheetStatusBadge('local');
       selectedMemberId = 'm-7';
       closeDataModal();
       switchTab('timeline');
@@ -1603,6 +1904,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateStats();
       switchTab('timeline');
+      syncFromSheet(true);
     });
   </script>
 </body>
