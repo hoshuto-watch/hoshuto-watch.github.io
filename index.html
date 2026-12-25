@@ -1672,15 +1672,17 @@
       if (m.xHandle) {
         const h = encodeURIComponent(m.xHandle);
         const qAll = encodeURIComponent(`from:${m.xHandle}`);
-        const qFor = encodeURIComponent(`from:${m.xHandle} (外国人 OR 移民 OR 特定技能 OR クルド)`);
-        const qMos = encodeURIComponent(`from:${m.xHandle} (モスク OR 土葬 OR 礼拝堂 OR ハラール)`);
-        const qAsm = encodeURIComponent(`from:${m.xHandle} (議会 OR 質問 OR 要望 OR 視察 OR ヒアリング)`);
+        const qImmig = encodeURIComponent(`from:${m.xHandle} (移民 OR 外国人 OR 不法滞在 OR 育成就労 OR 特定技能)`);
+        const qMuslim = encodeURIComponent(`from:${m.xHandle} (ムスリム OR イスラム OR モスク OR 土葬 OR ハラール)`);
+        const qAsm = encodeURIComponent(`from:${m.xHandle} (議会 OR 市議会 OR 質問 OR 視察 OR 要望 OR ヒアリング)`);
+        const qEcon = encodeURIComponent(`from:${m.xHandle} (経済 OR 減税 OR 消費税 OR 物価 OR 賃金 OR 税制)`);
         return `
           <a class="x-btn dark" href="https://x.com/${h}" target="_blank" rel="noopener">𝕏 @${escapeHtml(m.xHandle)}</a>
           <a class="x-btn" href="https://x.com/search?q=${qAll}&f=live" target="_blank" rel="noopener">全投稿</a>
-          <a class="x-btn" href="https://x.com/search?q=${qFor}&f=live" target="_blank" rel="noopener">外国人</a>
-          <a class="x-btn" href="https://x.com/search?q=${qMos}&f=live" target="_blank" rel="noopener">モスク</a>
+          <a class="x-btn" href="https://x.com/search?q=${qImmig}&f=live" target="_blank" rel="noopener">移民</a>
+          <a class="x-btn" href="https://x.com/search?q=${qMuslim}&f=live" target="_blank" rel="noopener">ムスリム</a>
           <a class="x-btn" href="https://x.com/search?q=${qAsm}&f=live" target="_blank" rel="noopener">議会</a>
+          <a class="x-btn" href="https://x.com/search?q=${qEcon}&f=live" target="_blank" rel="noopener">経済</a>
         `;
       } else {
         const q1 = encodeURIComponent(`from:hoshuto_jp "${m.name}"`);
