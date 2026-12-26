@@ -47,57 +47,86 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ヘッダー */
+    /* 固定ヘッダー＆タブナビゲーション（コンパクト設計） */
     .app-header {
       background: linear-gradient(135deg, var(--navy) 0%, #173461 100%);
       color: #ffffff;
-      padding: 14px 20px;
       position: sticky;
       top: 0;
       z-index: 40;
       box-shadow: 0 2px 10px rgba(15, 35, 66, 0.18);
     }
-    .header-inner {
+    .header-top {
       max-width: 1280px;
       margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
+      padding: 8px 16px 6px;
     }
     .brand-title {
-      font-size: 18px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: 0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      line-height: 1.25;
     }
     .brand-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #cbd5e1;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+    .brand-sub.err {
+      color: #fecaca;
     }
-    .sync-badge {
+
+    /* 固定3タブメニュー */
+    .tab-nav-wrap {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-nav {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
+      justify-content: center;
+      gap: 5px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      min-width: 0;
     }
-    .sync-badge.ok { background: rgba(22, 163, 74, 0.25); border: 1px solid rgba(134, 239, 172, 0.45); }
-    .sync-badge.err { background: rgba(220, 38, 38, 0.3); border: 1px solid rgba(252, 165, 165, 0.5); }
+    .tab-btn:hover { color: var(--navy); background: #f8fafc; }
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+      background: var(--blue-light);
+    }
+    .tab-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
 
     /* ボタン */
     .btn {
@@ -121,59 +150,13 @@
     .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--blue); color: #ffffff; border-color: var(--blue); }
     .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
-    .btn-header { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.28); }
-    .btn-header:hover { background: rgba(255, 255, 255, 0.22); }
     .btn-sm { padding: 5px 9px; font-size: 11.5px; }
-
-    /* タブナビゲーション */
-    .tab-nav-wrap {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .tab-nav {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 12px;
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 12px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .tab-btn:hover { color: var(--navy); }
-    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
-    .tab-count {
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .tab-btn.active .tab-count { background: var(--blue-light); color: var(--blue); }
 
     /* メインコンテナ */
     .app-main {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 16px 40px;
+      padding: 16px 16px 40px;
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -623,6 +606,7 @@
       padding: 16px;
       z-index: 100;
     }
+    .modal-backdrop.top-layer { z-index: 120; }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       background: #ffffff;
@@ -635,7 +619,7 @@
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
     .modal-box.wide {
-      max-width: 920px;
+      max-width: 980px;
     }
     .modal-head {
       display: flex;
@@ -644,11 +628,23 @@
       gap: 10px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    .admin-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
     .admin-subtabs {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
@@ -695,11 +691,23 @@
 
     @media (max-width: 820px) {
       .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
-      .app-header { padding: 12px 14px; }
-      .brand-title { font-size: 16px; }
     }
 
     @media (max-width: 640px) {
+      .header-top { padding: 7px 12px 5px; }
+      .brand-title { font-size: 14.5px; }
+      .brand-sub { font-size: 10.5px; }
+      .tab-nav { padding: 0 2px; }
+      .tab-btn {
+        font-size: 11.5px;
+        padding: 8px 2px;
+        gap: 3px;
+      }
+      .tab-count {
+        font-size: 9.5px;
+        padding: 1px 4px;
+      }
+      .app-main { padding: 12px 10px 36px; }
       .jp-map-wrap { padding: 6px; }
       .jp-tilemap { gap: 2px; }
       .pref-tile {
@@ -719,44 +727,28 @@
   </style>
 </head>
 <body>
-  <!-- ヘッダー -->
+  <!-- 最上部固定ヘッダー＆3タブメニュー -->
   <header class="app-header">
-    <div class="header-inner">
-      <div>
-        <div class="brand-title">🏛️ 保守党 活動可視化ダッシュボード</div>
-        <div class="brand-sub" id="header-sub">Hoshuto Watch・名簿マスタ＆活動ログ 2シート自動連携</div>
-      </div>
-      <div class="header-actions">
-        <span class="sync-badge" id="sync-badge">読み込み中...</span>
-        <button type="button" class="btn btn-header btn-sm" onclick="syncAll(true)">🔄 再同期</button>
-        <button type="button" class="btn btn-header btn-sm" onclick="openActivityModal()">＋ 活動メモ（TSV）</button>
-        <button type="button" class="btn btn-header btn-sm" onclick="copyShareUrl()">🔗 リンクコピー</button>
-      </div>
+    <div class="header-top">
+      <div class="brand-title">🏛️ 保守党 活動可視化ダッシュボード</div>
+      <div class="brand-sub" id="header-sub">名簿・活動ログを読み込み中...</div>
+    </div>
+    <div class="tab-nav-wrap">
+      <nav class="tab-nav" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-btn-timeline" onclick="switchTab('timeline')">
+          📰 タイムライン <span class="tab-count" id="tc-timeline">0</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members')">
+          👤 人物カルテ <span class="tab-count" id="tc-members">0</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats')">
+          📊 統計・日本地図
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- タブナビゲーション（一般閲覧向け5タブ） -->
-  <div class="tab-nav-wrap">
-    <nav class="tab-nav" role="tablist">
-      <button type="button" class="tab-btn active" id="tab-btn-timeline" onclick="switchTab('timeline')">
-        📰 タイムライン <span class="tab-count" id="tc-timeline">0</span>
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-area" onclick="switchTab('area')">
-        🗾 エリア・地域別 <span class="tab-count">8地域</span>
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members')">
-        👤 人物カルテ <span class="tab-count" id="tc-members">0</span>
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-watch" onclick="switchTab('watch')">
-        📣 監視＆発信素材
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats')">
-        📊 統計・日本地図
-      </button>
-    </nav>
-  </div>
-
-  <!-- メインコンテンツ -->
+  <!-- メインコンテンツ（一般閲覧向け3タブ） -->
   <main class="app-main">
     <!-- 1. タイムライン -->
     <section id="panel-timeline" class="tab-panel active">
@@ -791,49 +783,9 @@
       </div>
     </section>
 
-    <!-- 2. エリア・地域別 -->
-    <section id="panel-area" class="tab-panel">
-      <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">📊 8地域ブロック × 全区分 自動集計テーブル</h2>
-              <p class="section-desc">名簿マスタからリアルタイム集計しています（「中国・四国」を含む8ブロック完全対応）。</p>
-            </div>
-            <span class="badge badge-blue" id="area-total-badge">総計 0名</span>
-          </div>
-          <div class="table-wrap" id="area-summary-table"></div>
-        </div>
-
-        <div class="card stack-sm">
-          <div class="section-head">
-            <h3 class="section-title">地域ブロック切り替え</h3>
-          </div>
-          <div class="chip-row" id="area-block-chips"></div>
-        </div>
-
-        <div class="card stack-sm">
-          <div class="section-head">
-            <h3 class="section-title" id="area-posts-title">このエリアの蓄積活動ログ</h3>
-            <span class="badge badge-blue" id="area-posts-count">0件</span>
-          </div>
-          <div id="area-posts-list" class="grid-2"></div>
-        </div>
-
-        <div class="card stack-md">
-          <div class="section-head">
-            <h3 class="section-title" id="area-members-title">所属メンバー一覧（都道府県別）</h3>
-            <span class="badge badge-blue" id="area-members-count">0名</span>
-          </div>
-          <div id="area-members-grouped" class="stack-md"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 人物カルテ -->
+    <!-- 2. 人物カルテ -->
     <section id="panel-members" class="tab-panel">
       <div class="stack-md">
-        <!-- 絞り込み・並び替え -->
         <div class="card stack-sm">
           <div class="section-head">
             <div>
@@ -875,98 +827,9 @@
       </div>
     </section>
 
-    <!-- 4. 監視＆発信素材 -->
-    <section id="panel-watch" class="tab-panel">
-      <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">🔍 監視キーワードウォッチ</h2>
-              <p class="section-desc">キーワードをクリックするとタイムラインを絞り込みます。右側のリンクからX全体検索も直接開けます。</p>
-            </div>
-          </div>
-          <div class="controls-row">
-            <input type="text" id="kw-input" class="input" placeholder="監視キーワードを追加..." style="flex:1; min-width:180px;" />
-            <button type="button" class="btn btn-primary" onclick="addWatchKeyword()">＋ 追加</button>
-          </div>
-          <div id="kw-list" class="chip-row"></div>
-        </div>
-
-        <div class="card stack-md">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">📣 ダイジェスト＆発信素材ジェネレーター</h2>
-              <p class="section-desc">ブラウザ内のみでMarkdown・X投稿用テキスト（280字以内）・Instagram用カード画像（1080×1350px）を生成します。</p>
-            </div>
-          </div>
-          <div class="controls-row">
-            <select id="dg-period" class="select" onchange="renderDigestAssets()">
-              <option value="7">直近7日間</option>
-              <option value="30" selected>直近30日間</option>
-              <option value="all">全期間</option>
-            </select>
-            <select id="dg-region" class="select" onchange="renderDigestAssets()">
-              <option value="all">地域：すべて</option>
-            </select>
-            <button type="button" class="btn btn-primary" onclick="downloadInstagramCard()">🖼️ Instagram画像（PNG）保存</button>
-          </div>
-
-          <div class="grid-2">
-            <div class="stack-sm">
-              <div class="section-head">
-                <strong style="color:var(--navy);">X投稿用テキスト（280字以内）</strong>
-                <div class="controls-row">
-                  <span class="badge badge-gray" id="x-char-count">0字</span>
-                  <button type="button" class="btn btn-sm" onclick="copyTextFromEl('dg-x-text', 'X投稿用テキストをコピーしました')">コピー</button>
-                </div>
-              </div>
-              <textarea id="dg-x-text" class="textarea" rows="8" readonly></textarea>
-
-              <div class="section-head" style="margin-top:6px;">
-                <strong style="color:var(--navy);">Markdownダイジェスト</strong>
-                <button type="button" class="btn btn-sm" onclick="copyTextFromEl('dg-md-text', 'Markdownをコピーしました')">コピー</button>
-              </div>
-              <textarea id="dg-md-text" class="textarea" rows="10" readonly></textarea>
-            </div>
-
-            <div class="stack-sm">
-              <div class="section-head">
-                <strong style="color:var(--navy);">Instagram用カードプレビュー（1080×1350）</strong>
-              </div>
-              <div style="background:#e2e8f0; border-radius:10px; padding:10px; text-align:center;">
-                <canvas id="ig-canvas" width="1080" height="1350" style="width:100%; max-width:360px; height:auto; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,0.15);"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 統計・日本地図 -->
+    <!-- 3. 統計・日本地図（日本地図が一番上） -->
     <section id="panel-stats" class="tab-panel">
       <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">📈 月別活動件数（直近12か月）</h2>
-              <p class="section-desc">活動ログCSVから直接集計しています。</p>
-            </div>
-            <span class="badge badge-blue" id="st-total-posts">総計 0件</span>
-          </div>
-          <div id="st-monthly-chart" class="bar-chart"></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card stack-sm">
-            <h3 class="section-title">テーマ別活動件数</h3>
-            <div id="st-theme-bars"></div>
-          </div>
-          <div class="card stack-sm">
-            <h3 class="section-title">地域ブロック別（活動件数 / 名簿人数）</h3>
-            <div id="st-region-bars"></div>
-          </div>
-        </div>
-
         <div class="card stack-sm">
           <div class="section-head">
             <div>
@@ -989,25 +852,57 @@
           </div>
           <div id="jp-blank-box" style="margin-top:8px; padding:10px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; font-size:12px; color:#991b1b;"></div>
         </div>
+
+        <div class="card stack-sm">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">📈 月別活動件数（直近12か月）</h2>
+              <p class="section-desc">活動ログCSVから直接集計しています。</p>
+            </div>
+            <span class="badge badge-blue" id="st-total-posts">総計 0件</span>
+          </div>
+          <div id="st-monthly-chart" class="bar-chart"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <h3 class="section-title">テーマ別活動件数</h3>
+            <div id="st-theme-bars"></div>
+          </div>
+          <div class="card stack-sm">
+            <h3 class="section-title">地域ブロック別（活動件数 / 名簿人数）</h3>
+            <div id="st-region-bars"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- フッター（右端に目立たない「管理用」入口を配置） -->
+  <!-- フッター（右端に既存の目立たない「管理用」入口を維持） -->
   <footer class="app-footer">
     <span>Hoshuto Watch</span>
     <button type="button" class="admin-trigger-btn" onclick="openAdminModal('stagnant')">管理用</button>
   </footer>
 
-  <!-- 管理用モーダル（90日以上活動記録なし ＋ データチェック） -->
+  <!-- 管理用モーダル（操作ボタン ＋ 90日以上活動記録なし ＋ データチェック ＋ 監視＆発信素材 ＋ エリア・地域別） -->
   <div id="admin-modal" class="modal-backdrop" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box wide stack-md">
       <div class="modal-head">
         <div>
           <h3 class="section-title">管理用メニュー</h3>
-          <div class="section-desc">巡回の拾い漏れ確認（90日以上活動記録なし）とスプレッドシートのデータ品質チェックを行えます。</div>
+          <div class="section-desc">データ同期・活動メモ作成・巡回確認・データチェック・監視＆発信素材・エリア集計をまとめて利用できます。</div>
         </div>
         <button type="button" class="btn btn-sm" onclick="closeAdminModal()">✕ 閉じる</button>
+      </div>
+
+      <!-- 管理用ツールバー（旧ヘッダーの3ボタンを移動） -->
+      <div class="admin-actions-bar">
+        <span class="badge badge-gray" id="admin-sync-status">同期確認中...</span>
+        <div class="controls-row">
+          <button type="button" class="btn btn-sm" onclick="syncAll(true)">🔄 再同期</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="openActivityModal()">＋ 活動メモ（TSV）</button>
+          <button type="button" class="btn btn-sm" onclick="copyShareUrl()">🔗 リンクコピー</button>
+        </div>
       </div>
 
       <div class="admin-subtabs">
@@ -1016,6 +911,12 @@
         </button>
         <button type="button" class="btn btn-sm" id="admin-tab-qc" onclick="switchAdminPane('qc')">
           🩺 データチェック <span class="badge badge-amber" id="tc-qc">0</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="admin-tab-watch" onclick="switchAdminPane('watch')">
+          📣 監視＆発信素材
+        </button>
+        <button type="button" class="btn btn-sm" id="admin-tab-area" onclick="switchAdminPane('area')">
+          🗾 エリア・地域別
         </button>
       </div>
 
@@ -1056,11 +957,117 @@
           <div id="qc-results" class="grid-2"></div>
         </div>
       </div>
+
+      <!-- 管理用タブ3：監視＆発信素材 -->
+      <div id="admin-pane-watch" class="admin-pane">
+        <div class="stack-md">
+          <div class="card stack-sm" style="box-shadow:none;">
+            <div class="section-head">
+              <div>
+                <h4 class="section-title" style="font-size:15px;">🔍 監視キーワードウォッチ</h4>
+                <p class="section-desc">キーワードをクリックするとタイムラインを絞り込みます。右側のリンクからX全体検索も直接開けます。</p>
+              </div>
+            </div>
+            <div class="controls-row">
+              <input type="text" id="kw-input" class="input" placeholder="監視キーワードを追加..." style="flex:1; min-width:180px;" />
+              <button type="button" class="btn btn-primary" onclick="addWatchKeyword()">＋ 追加</button>
+            </div>
+            <div id="kw-list" class="chip-row"></div>
+          </div>
+
+          <div class="card stack-md" style="box-shadow:none;">
+            <div class="section-head">
+              <div>
+                <h4 class="section-title" style="font-size:15px;">📣 ダイジェスト＆発信素材ジェネレーター</h4>
+                <p class="section-desc">ブラウザ内のみでMarkdown・X投稿用テキスト（280字以内）・Instagram用カード画像（1080×1350px）を生成します。</p>
+              </div>
+            </div>
+            <div class="controls-row">
+              <select id="dg-period" class="select" onchange="renderDigestAssets()">
+                <option value="7">直近7日間</option>
+                <option value="30" selected>直近30日間</option>
+                <option value="all">全期間</option>
+              </select>
+              <select id="dg-region" class="select" onchange="renderDigestAssets()">
+                <option value="all">地域：すべて</option>
+              </select>
+              <button type="button" class="btn btn-primary" onclick="downloadInstagramCard()">🖼️ Instagram画像（PNG）保存</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="stack-sm">
+                <div class="section-head">
+                  <strong style="color:var(--navy);">X投稿用テキスト（280字以内）</strong>
+                  <div class="controls-row">
+                    <span class="badge badge-gray" id="x-char-count">0字</span>
+                    <button type="button" class="btn btn-sm" onclick="copyTextFromEl('dg-x-text', 'X投稿用テキストをコピーしました')">コピー</button>
+                  </div>
+                </div>
+                <textarea id="dg-x-text" class="textarea" rows="8" readonly></textarea>
+
+                <div class="section-head" style="margin-top:6px;">
+                  <strong style="color:var(--navy);">Markdownダイジェスト</strong>
+                  <button type="button" class="btn btn-sm" onclick="copyTextFromEl('dg-md-text', 'Markdownをコピーしました')">コピー</button>
+                </div>
+                <textarea id="dg-md-text" class="textarea" rows="10" readonly></textarea>
+              </div>
+
+              <div class="stack-sm">
+                <div class="section-head">
+                  <strong style="color:var(--navy);">Instagram用カードプレビュー（1080×1350）</strong>
+                </div>
+                <div style="background:#e2e8f0; border-radius:10px; padding:10px; text-align:center;">
+                  <canvas id="ig-canvas" width="1080" height="1350" style="width:100%; max-width:340px; height:auto; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,0.15);"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 管理用タブ4：エリア・地域別 -->
+      <div id="admin-pane-area" class="admin-pane">
+        <div class="stack-md">
+          <div class="card stack-sm" style="box-shadow:none;">
+            <div class="section-head">
+              <div>
+                <h4 class="section-title" style="font-size:15px;">📊 8地域ブロック × 全区分 自動集計テーブル</h4>
+                <p class="section-desc">名簿マスタからリアルタイム集計しています（「中国・四国」を含む8ブロック完全対応）。</p>
+              </div>
+              <span class="badge badge-blue" id="area-total-badge">総計 0名</span>
+            </div>
+            <div class="table-wrap" id="area-summary-table"></div>
+          </div>
+
+          <div class="card stack-sm" style="box-shadow:none;">
+            <div class="section-head">
+              <h4 class="section-title" style="font-size:15px;">地域ブロック切り替え</h4>
+            </div>
+            <div class="chip-row" id="area-block-chips"></div>
+          </div>
+
+          <div class="card stack-sm" style="box-shadow:none;">
+            <div class="section-head">
+              <h4 class="section-title" style="font-size:15px;" id="area-posts-title">このエリアの蓄積活動ログ</h4>
+              <span class="badge badge-blue" id="area-posts-count">0件</span>
+            </div>
+            <div id="area-posts-list" class="grid-2"></div>
+          </div>
+
+          <div class="card stack-md" style="box-shadow:none;">
+            <div class="section-head">
+              <h4 class="section-title" style="font-size:15px;" id="area-members-title">所属メンバー一覧（都道府県別）</h4>
+              <span class="badge badge-blue" id="area-members-count">0名</span>
+            </div>
+            <div id="area-members-grouped" class="stack-md"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- 案件経過モーダル -->
-  <div id="case-modal" class="modal-backdrop" onclick="if(event.target===this) closeCaseModal()">
+  <div id="case-modal" class="modal-backdrop top-layer" onclick="if(event.target===this) closeCaseModal()">
     <div class="modal-box stack-md">
       <div class="modal-head">
         <div>
@@ -1074,7 +1081,7 @@
   </div>
 
   <!-- 活動メモ追加（TSV）モーダル -->
-  <div id="activity-modal" class="modal-backdrop" onclick="if(event.target===this) closeActivityModal()">
+  <div id="activity-modal" class="modal-backdrop top-layer" onclick="if(event.target===this) closeActivityModal()">
     <div class="modal-box stack-md">
       <div class="modal-head">
         <div>
@@ -1363,6 +1370,7 @@
     let members = [];
     let posts = [];
     let currentTab = "timeline";
+    let pendingAdminPane = "";
     let selectedTheme = "all";
     let selectedAreaBlock = "南関東";
     let heatmapMode = "members";
@@ -1397,8 +1405,6 @@
           if (role && role !== "all") p.set("role", role);
           if (selectedTheme && selectedTheme !== "all") p.set("theme", selectedTheme);
           if (q) p.set("q", q);
-        } else if (currentTab === "area") {
-          if (selectedAreaBlock) p.set("region", selectedAreaBlock);
         } else if (currentTab === "members") {
           const reg = document.getElementById("mb-region").value;
           const role = document.getElementById("mb-role").value;
@@ -1423,8 +1429,12 @@
       try {
         const p = new URLSearchParams(window.location.search);
         const tab = p.get("tab");
-        if (tab && ["timeline", "area", "members", "watch", "stats"].includes(tab)) {
+        if (tab && ["timeline", "members", "stats"].includes(tab)) {
           currentTab = tab;
+        } else if (tab && ["watch", "area", "qc"].includes(tab)) {
+          // 旧URL（監視・エリア・データチェック）はエラーにせず管理用モーダルで開く
+          currentTab = "timeline";
+          pendingAdminPane = tab;
         }
         const regRaw = p.get("region");
         const reg = regRaw ? normalizeRegion(regRaw) : "";
@@ -1464,9 +1474,14 @@
     // 6. データ取得＆パース
     // =========================================================
     async function syncAll(force = false) {
-      const badge = document.getElementById("sync-badge");
-      badge.className = "sync-badge";
-      badge.textContent = "同期中...";
+      const subEl = document.getElementById("header-sub");
+      const adminSyncEl = document.getElementById("admin-sync-status");
+      subEl.className = "brand-sub";
+      subEl.textContent = "同期中...";
+      if (adminSyncEl) {
+        adminSyncEl.className = "badge badge-gray";
+        adminSyncEl.textContent = "同期中...";
+      }
       const bust = force ? `&_t=${Date.now()}` : "";
 
       try {
@@ -1481,20 +1496,32 @@
         posts = parseActivitiesCsv(aText);
 
         const latestDate = posts.map(p => p.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || "—";
-        badge.className = "sync-badge ok";
-        badge.textContent = `名簿${members.length}名 / 活動${posts.length}件 / 最終更新 ${latestDate}`;
-        document.getElementById("header-sub").textContent = `Hoshuto Watch・最終更新：${latestDate}（活動 ${posts.length}件 / 名簿 ${members.length}名）`;
+        const statusText = `名簿${members.length}名 ／ 活動${posts.length}件 ／ 最終更新 ${latestDate}`;
+        subEl.textContent = statusText;
+        if (adminSyncEl) {
+          adminSyncEl.className = "badge badge-green";
+          adminSyncEl.textContent = `同期済（${statusText}）`;
+        }
 
         if (force) showToast("スプレッドシートを再同期しました");
       } catch (err) {
-        badge.className = "sync-badge err";
-        badge.textContent = "同期エラー（再試行してください）";
+        subEl.className = "brand-sub err";
+        subEl.textContent = "同期エラー（管理用から再同期してください）";
+        if (adminSyncEl) {
+          adminSyncEl.className = "badge badge-red";
+          adminSyncEl.textContent = "同期エラー（再試行してください）";
+        }
         showToast("CSVの読み込みに失敗しました");
       }
 
       populateActivityMemberSelect();
       renderAll();
       if (activeCaseId) openCaseModal(activeCaseId);
+      if (pendingAdminPane) {
+        const targetPane = pendingAdminPane;
+        pendingAdminPane = "";
+        openAdminModal(targetPane);
+      }
     }
 
     function parseMembersCsv(text) {
@@ -1502,7 +1529,7 @@
       if (rows.length < 2) return [];
       const h = rows[0];
       const iName = findColIndex(h, ["氏名", "名前"], 0);
-      const iAge = findColIndex(h, ["年齢"], 1);
+      // B列（年齢）はスプレッドシート連携の列構成維持のため残すが、アプリでは表示・使用しない
       const iRole = findColIndex(h, ["区分", "役職"], 2);
       const iReg = findColIndex(h, ["地域ブロック", "地域"], 3);
       const iPref = findColIndex(h, ["都道府県"], 4);
@@ -1517,12 +1544,9 @@
       rows.slice(1).forEach((r, idx) => {
         const name = String(r[iName] || "").trim();
         if (!name) return;
-        const ageRaw = String(r[iAge] || "").trim();
-        const ageNum = parseInt(ageRaw.replace(/[^0-9]/g, ""), 10);
         list.push({
           idx,
           name,
-          age: isNaN(ageNum) ? null : ageNum,
           role: normalizeRole(r[iRole]),
           regions: parseRegionsField(r[iReg]),
           pref: String(r[iPref] || "").trim() || "全国",
@@ -1585,8 +1609,11 @@
     // 7. タブ切り替え＆初期化
     // =========================================================
     function switchTab(tab) {
+      if (!["timeline", "members", "stats"].includes(tab)) {
+        tab = "timeline";
+      }
       currentTab = tab;
-      ["timeline", "area", "members", "watch", "stats"].forEach(t => {
+      ["timeline", "members", "stats"].forEach(t => {
         document.getElementById("tab-btn-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("active", t === tab);
       });
@@ -1684,7 +1711,7 @@
           ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
           ${kwHtml ? `<div class="chip-row">${kwHtml}</div>` : ""}
           <div class="post-footer">
-            <button type="button" class="btn btn-sm" onclick="jumpToMember('${escapeHtml(p.memberName)}')">👤 人物カルテへ</button>
+            <button type="button" class="btn btn-sm" onclick="closeAdminModal(); jumpToMember('${escapeHtml(p.memberName)}')">👤 人物カルテへ</button>
             ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを開く ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
           </div>
         </article>
@@ -1729,104 +1756,7 @@
     }
 
     // =========================================================
-    // 10. タブ2：エリア・地域別
-    // =========================================================
-    function renderArea() {
-      // 自動集計テーブル
-      const counts = {};
-      REGION_BLOCKS.forEach(reg => {
-        counts[reg] = {};
-        ROLE_OPTIONS.forEach(r => counts[reg][r] = 0);
-      });
-      members.forEach(m => {
-        const role = normalizeRole(m.role);
-        m.regions.forEach(reg => {
-          const nr = normalizeRegion(reg);
-          if (!counts[nr]) counts[nr] = {};
-          counts[nr][role] = (counts[nr][role] || 0) + 1;
-        });
-      });
-
-      const roleTotals = {};
-      ROLE_OPTIONS.forEach(r => {
-        roleTotals[r] = REGION_BLOCKS.reduce((s, reg) => s + (counts[reg][r] || 0), 0);
-      });
-      document.getElementById("area-total-badge").textContent = `名簿総計 ${members.length}名`;
-
-      document.getElementById("area-summary-table").innerHTML = `
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>地域ブロック</th>
-              ${ROLE_OPTIONS.map(r => `<th>${escapeHtml(r)}</th>`).join("")}
-              <th>合計</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${REGION_BLOCKS.map(reg => {
-              const sum = ROLE_OPTIONS.reduce((s, r) => s + (counts[reg][r] || 0), 0);
-              return `<tr>
-                <td style="font-weight:800; color:var(--navy);">${escapeHtml(reg)}</td>
-                ${ROLE_OPTIONS.map(r => `<td>${counts[reg][r] || 0}</td>`).join("")}
-                <td style="font-weight:800;">${sum}</td>
-              </tr>`;
-            }).join("")}
-            <tr class="total-row">
-              <td>合計</td>
-              ${ROLE_OPTIONS.map(r => `<td>${roleTotals[r] || 0}</td>`).join("")}
-              <td>${Object.values(roleTotals).reduce((a, b) => a + b, 0)}</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-
-      // 地域ブロックチップ
-      document.getElementById("area-block-chips").innerHTML = REGION_BLOCKS.map(block => {
-        const cnt = members.filter(m => m.regions.includes(block)).length;
-        return `<button type="button" class="chip ${selectedAreaBlock === block ? "active" : ""}" onclick="selectedAreaBlock='${block}'; syncUrlParams(); renderArea();">${escapeHtml(block)} (${cnt}名)</button>`;
-      }).join("");
-
-      // 地域の活動ログ
-      const areaPosts = posts
-        .filter(p => p.region === selectedAreaBlock)
-        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      document.getElementById("area-posts-title").textContent = `${selectedAreaBlock}の蓄積活動ログ`;
-      document.getElementById("area-posts-count").textContent = `${areaPosts.length}件`;
-      const caseMap = getCaseCountMap();
-      document.getElementById("area-posts-list").innerHTML = areaPosts.length
-        ? areaPosts.map(p => renderPostCardHtml(p, caseMap)).join("")
-        : '<div class="empty-box" style="grid-column:1/-1;">このエリアの活動ログはまだありません。</div>';
-
-      // 都道府県別メンバー一覧
-      const areaMembers = members.filter(m => m.regions.includes(selectedAreaBlock));
-      document.getElementById("area-members-title").textContent = `${selectedAreaBlock}の所属メンバー（都道府県別）`;
-      document.getElementById("area-members-count").textContent = `${areaMembers.length}名`;
-
-      const byPref = {};
-      areaMembers.forEach(m => {
-        const pf = m.pref || "全国";
-        if (!byPref[pf]) byPref[pf] = [];
-        byPref[pf].push(m);
-      });
-
-      const prefKeys = Object.keys(byPref);
-      document.getElementById("area-members-grouped").innerHTML = prefKeys.length
-        ? prefKeys.map(pf => `
-            <div>
-              <div class="pref-group-title">
-                <span>${escapeHtml(pf)}</span>
-                <span class="badge badge-blue">${byPref[pf].length}名</span>
-              </div>
-              <div class="grid-2">
-                ${byPref[pf].map(m => renderMemberCardHtml(m)).join("")}
-              </div>
-            </div>
-          `).join("")
-        : '<div class="empty-box">この地域ブロックに該当するメンバーはいません。</div>';
-    }
-
-    // =========================================================
-    // 11. タブ3：人物カルテ＆管理用（90日停滞検知）
+    // 10. タブ2：人物カルテ＆管理用（90日停滞検知）
     // =========================================================
     function renderStagnantSection() {
       const roleFilter = document.getElementById("stagnant-role").value;
@@ -1933,9 +1863,7 @@
                 <span class="badge badge-gray">活動 ${count}件</span>
                 ${elecDays !== null && elecDays >= 0 ? `<span class="badge badge-red">選挙まで ${elecDays}日</span>` : ""}
               </div>
-              <div class="member-name">
-                ${escapeHtml(m.name)}${m.age ? ` <span style="font-size:12.5px; color:var(--muted); font-weight:600;">(${m.age}歳)</span>` : ""}
-              </div>
+              <div class="member-name">${escapeHtml(m.name)}</div>
               <div class="member-sub">
                 📍 ${escapeHtml(m.pref)} ${escapeHtml(m.city)} ・ 直近活動：${escapeHtml(latest)}
               </div>
@@ -2006,164 +1934,7 @@
     }
 
     // =========================================================
-    // 12. タブ4：監視＆発信素材
-    // =========================================================
-    function addWatchKeyword() {
-      const inp = document.getElementById("kw-input");
-      const v = inp.value.trim();
-      if (!v) return;
-      if (!watchKeywords.includes(v)) {
-        watchKeywords.push(v);
-        saveWatchKeywords();
-      }
-      inp.value = "";
-      renderWatchTab();
-    }
-
-    function removeWatchKeyword(kw) {
-      watchKeywords = watchKeywords.filter(k => k !== kw);
-      saveWatchKeywords();
-      renderWatchTab();
-    }
-
-    function searchByKeyword(kw) {
-      document.getElementById("tl-search").value = kw;
-      updateClearButtons();
-      switchTab("timeline");
-    }
-
-    function renderWatchTab() {
-      document.getElementById("kw-list").innerHTML = watchKeywords.map(kw => {
-        const cnt = posts.filter(p => `${p.title} ${p.summary} ${p.keywords}`.includes(kw)).length;
-        const xUrl = `https://x.com/search?q=${encodeURIComponent(`日本保守党 ${kw}`)}&f=live`;
-        return `
-          <span class="badge badge-blue" style="padding:5px 10px; gap:6px;">
-            <span style="cursor:pointer;" onclick="searchByKeyword('${escapeHtml(kw)}')">#${escapeHtml(kw)} (${cnt})</span>
-            <a href="${xUrl}" target="_blank" rel="noopener" style="color:var(--navy); text-decoration:none;" title="Xで検索">𝕏↗</a>
-            <span style="cursor:pointer; color:#64748b;" onclick="removeWatchKeyword('${escapeHtml(kw)}')">×</span>
-          </span>
-        `;
-      }).join("");
-      renderDigestAssets();
-    }
-
-    function renderDigestAssets() {
-      const period = document.getElementById("dg-period").value;
-      const reg = document.getElementById("dg-region").value;
-      const list = posts.filter(p => {
-        if (reg !== "all" && p.region !== reg) return false;
-        if (period !== "all" && !isWithinDays(p.date, parseInt(period, 10))) return false;
-        return true;
-      }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-
-      const periodLabel = period === "all" ? "全期間" : `直近${period}日間`;
-      const regLabel = reg === "all" ? "全国" : reg;
-      const appUrl = window.location.origin + window.location.pathname;
-
-      // Markdown
-      const mdLines = [
-        `# 日本保守党 活動ダイジェスト（${periodLabel} / ${regLabel}）`,
-        `対象件数：${list.length}件`,
-        "",
-        ...list.map(p => `- **${p.date}** [${p.region}/${p.theme}] ${p.memberName}：${p.title}${p.url ? ` ([元ポスト](${p.url}))` : ""}`)
-      ];
-      document.getElementById("dg-md-text").value = mdLines.join("\n");
-
-      // X投稿用（280字以内）
-      const header = `【日本保守党 活動まとめ｜${periodLabel}・${regLabel}】\n計${list.length}件の活動を記録しました。\n`;
-      const footer = `\n詳細はこちら👇\n${appUrl}\n#日本保守党`;
-      let body = "";
-      for (const p of list.slice(0, 5)) {
-        const line = `・${p.memberName}：${p.title.slice(0, 26)}\n`;
-        if ((header + body + line + footer).length <= 275) body += line;
-      }
-      const xText = (header + (body || "・最新の活動ログを更新中\n") + footer).slice(0, 280);
-      document.getElementById("dg-x-text").value = xText;
-      document.getElementById("x-char-count").textContent = `${xText.length}字`;
-
-      drawInstagramCanvas(list, periodLabel, regLabel, appUrl);
-    }
-
-    function drawInstagramCanvas(list, periodLabel, regLabel, appUrl) {
-      const canvas = document.getElementById("ig-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const W = 1080, H = 1350;
-
-      // 背景グラデーション
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, "#0f2342");
-      grad.addColorStop(1, "#1d4ed8");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // 白カード枠
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(54, 54, W - 108, H - 108);
-
-      // ヘッダー帯
-      ctx.fillStyle = "#0f2342";
-      ctx.fillRect(54, 54, W - 108, 220);
-
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText("HOSHUTO ACTIVITY WATCH", 96, 126);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 52px sans-serif";
-      ctx.fillText("日本保守党 活動ダイジェスト", 96, 198);
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText(`期間：${periodLabel} ｜ エリア：${regLabel} ｜ ${list.length}件`, 96, 248);
-
-      // 見出し最大5件
-      let y = 350;
-      const items = list.slice(0, 5);
-      if (!items.length) {
-        ctx.fillStyle = "#64748b";
-        ctx.font = "bold 36px sans-serif";
-        ctx.fillText("該当期間の活動ログはありません。", 96, y + 40);
-      } else {
-        items.forEach((p, i) => {
-          ctx.fillStyle = "#f1f5f9";
-          ctx.fillRect(92, y - 34, W - 184, 148);
-          ctx.fillStyle = "#1d4ed8";
-          ctx.fillRect(92, y - 34, 10, 148);
-
-          ctx.fillStyle = "#1d4ed8";
-          ctx.font = "bold 26px sans-serif";
-          ctx.fillText(`${p.date}  ｜  ${p.memberName}（${p.region}）`, 124, y + 6);
-
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "bold 33px sans-serif";
-          const title = p.title.length > 26 ? p.title.slice(0, 26) + "…" : p.title;
-          ctx.fillText(title, 124, y + 62);
-
-          ctx.fillStyle = "#475569";
-          ctx.font = "24px sans-serif";
-          ctx.fillText(`テーマ：${p.theme}`, 124, y + 100);
-          y += 172;
-        });
-      }
-
-      // フッター
-      ctx.fillStyle = "#0f2342";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText(`詳細ダッシュボード：${appUrl}`, 96, H - 100);
-    }
-
-    function downloadInstagramCard() {
-      const canvas = document.getElementById("ig-canvas");
-      const a = document.createElement("a");
-      a.download = `hoshuto-digest-${new Date().toISOString().slice(0, 10)}.png`;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-      showToast("Instagram用PNG画像を保存しました");
-    }
-
-    // =========================================================
-    // 13. タブ5：統計・日本地図
+    // 11. タブ3：統計・日本地図
     // =========================================================
     function setHeatmapMode(mode) {
       heatmapMode = mode;
@@ -2276,11 +2047,269 @@
     }
 
     // =========================================================
+    // 12. 管理用：監視＆発信素材
+    // =========================================================
+    function addWatchKeyword() {
+      const inp = document.getElementById("kw-input");
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!watchKeywords.includes(v)) {
+        watchKeywords.push(v);
+        saveWatchKeywords();
+      }
+      inp.value = "";
+      renderWatchTab();
+    }
+
+    function removeWatchKeyword(kw) {
+      watchKeywords = watchKeywords.filter(k => k !== kw);
+      saveWatchKeywords();
+      renderWatchTab();
+    }
+
+    function searchByKeyword(kw) {
+      closeAdminModal();
+      document.getElementById("tl-search").value = kw;
+      updateClearButtons();
+      switchTab("timeline");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderWatchTab() {
+      document.getElementById("kw-list").innerHTML = watchKeywords.map(kw => {
+        const cnt = posts.filter(p => `${p.title} ${p.summary} ${p.keywords}`.includes(kw)).length;
+        const xUrl = `https://x.com/search?q=${encodeURIComponent(`日本保守党 ${kw}`)}&f=live`;
+        return `
+          <span class="badge badge-blue" style="padding:5px 10px; gap:6px;">
+            <span style="cursor:pointer;" onclick="searchByKeyword('${escapeHtml(kw)}')">#${escapeHtml(kw)} (${cnt})</span>
+            <a href="${xUrl}" target="_blank" rel="noopener" style="color:var(--navy); text-decoration:none;" title="Xで検索">𝕏↗</a>
+            <span style="cursor:pointer; color:#64748b;" onclick="removeWatchKeyword('${escapeHtml(kw)}')">×</span>
+          </span>
+        `;
+      }).join("");
+      renderDigestAssets();
+    }
+
+    function renderDigestAssets() {
+      const period = document.getElementById("dg-period").value;
+      const reg = document.getElementById("dg-region").value;
+      const list = posts.filter(p => {
+        if (reg !== "all" && p.region !== reg) return false;
+        if (period !== "all" && !isWithinDays(p.date, parseInt(period, 10))) return false;
+        return true;
+      }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const periodLabel = period === "all" ? "全期間" : `直近${period}日間`;
+      const regLabel = reg === "all" ? "全国" : reg;
+      const appUrl = window.location.origin + window.location.pathname;
+
+      // Markdown
+      const mdLines = [
+        `# 日本保守党 活動ダイジェスト（${periodLabel} / ${regLabel}）`,
+        `対象件数：${list.length}件`,
+        "",
+        ...list.map(p => `- **${p.date}** [${p.region}/${p.theme}] ${p.memberName}：${p.title}${p.url ? ` ([元ポスト](${p.url}))` : ""}`)
+      ];
+      document.getElementById("dg-md-text").value = mdLines.join("\n");
+
+      // X投稿用（280字以内）
+      const header = `【日本保守党 活動まとめ｜${periodLabel}・${regLabel}】\n計${list.length}件の活動を記録しました。\n`;
+      const footer = `\n詳細はこちら👇\n${appUrl}\n#日本保守党`;
+      let body = "";
+      for (const p of list.slice(0, 5)) {
+        const line = `・${p.memberName}：${p.title.slice(0, 26)}\n`;
+        if ((header + body + line + footer).length <= 275) body += line;
+      }
+      const xText = (header + (body || "・最新の活動ログを更新中\n") + footer).slice(0, 280);
+      document.getElementById("dg-x-text").value = xText;
+      document.getElementById("x-char-count").textContent = `${xText.length}字`;
+
+      drawInstagramCanvas(list, periodLabel, regLabel, appUrl);
+    }
+
+    function drawInstagramCanvas(list, periodLabel, regLabel, appUrl) {
+      const canvas = document.getElementById("ig-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = 1080, H = 1350;
+
+      // 背景グラデーション
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "#0f2342");
+      grad.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 白カード枠
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(54, 54, W - 108, H - 108);
+
+      // ヘッダー帯
+      ctx.fillStyle = "#0f2342";
+      ctx.fillRect(54, 54, W - 108, 220);
+
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText("HOSHUTO ACTIVITY WATCH", 96, 126);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 52px sans-serif";
+      ctx.fillText("日本保守党 活動ダイジェスト", 96, 198);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText(`期間：${periodLabel} ｜ エリア：${regLabel} ｜ ${list.length}件`, 96, 248);
+
+      // 見出し最大5件
+      let y = 350;
+      const items = list.slice(0, 5);
+      if (!items.length) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "bold 36px sans-serif";
+        ctx.fillText("該当期間の活動ログはありません。", 96, y + 40);
+      } else {
+        items.forEach(p => {
+          ctx.fillStyle = "#f1f5f9";
+          ctx.fillRect(92, y - 34, W - 184, 148);
+          ctx.fillStyle = "#1d4ed8";
+          ctx.fillRect(92, y - 34, 10, 148);
+
+          ctx.fillStyle = "#1d4ed8";
+          ctx.font = "bold 26px sans-serif";
+          ctx.fillText(`${p.date}  ｜  ${p.memberName}（${p.region}）`, 124, y + 6);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 33px sans-serif";
+          const title = p.title.length > 26 ? p.title.slice(0, 26) + "…" : p.title;
+          ctx.fillText(title, 124, y + 62);
+
+          ctx.fillStyle = "#475569";
+          ctx.font = "24px sans-serif";
+          ctx.fillText(`テーマ：${p.theme}`, 124, y + 100);
+          y += 172;
+        });
+      }
+
+      // フッター
+      ctx.fillStyle = "#0f2342";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText(`詳細ダッシュボード：${appUrl}`, 96, H - 100);
+    }
+
+    function downloadInstagramCard() {
+      const canvas = document.getElementById("ig-canvas");
+      const a = document.createElement("a");
+      a.download = `hoshuto-digest-${new Date().toISOString().slice(0, 10)}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      showToast("Instagram用PNG画像を保存しました");
+    }
+
+    // =========================================================
+    // 13. 管理用：エリア・地域別
+    // =========================================================
+    function renderArea() {
+      // 自動集計テーブル
+      const counts = {};
+      REGION_BLOCKS.forEach(reg => {
+        counts[reg] = {};
+        ROLE_OPTIONS.forEach(r => counts[reg][r] = 0);
+      });
+      members.forEach(m => {
+        const role = normalizeRole(m.role);
+        m.regions.forEach(reg => {
+          const nr = normalizeRegion(reg);
+          if (!counts[nr]) counts[nr] = {};
+          counts[nr][role] = (counts[nr][role] || 0) + 1;
+        });
+      });
+
+      const roleTotals = {};
+      ROLE_OPTIONS.forEach(r => {
+        roleTotals[r] = REGION_BLOCKS.reduce((s, reg) => s + (counts[reg][r] || 0), 0);
+      });
+      document.getElementById("area-total-badge").textContent = `名簿総計 ${members.length}名`;
+
+      document.getElementById("area-summary-table").innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>地域ブロック</th>
+              ${ROLE_OPTIONS.map(r => `<th>${escapeHtml(r)}</th>`).join("")}
+              <th>合計</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${REGION_BLOCKS.map(reg => {
+              const sum = ROLE_OPTIONS.reduce((s, r) => s + (counts[reg][r] || 0), 0);
+              return `<tr>
+                <td style="font-weight:800; color:var(--navy);">${escapeHtml(reg)}</td>
+                ${ROLE_OPTIONS.map(r => `<td>${counts[reg][r] || 0}</td>`).join("")}
+                <td style="font-weight:800;">${sum}</td>
+              </tr>`;
+            }).join("")}
+            <tr class="total-row">
+              <td>合計</td>
+              ${ROLE_OPTIONS.map(r => `<td>${roleTotals[r] || 0}</td>`).join("")}
+              <td>${Object.values(roleTotals).reduce((a, b) => a + b, 0)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      // 地域ブロックチップ
+      document.getElementById("area-block-chips").innerHTML = REGION_BLOCKS.map(block => {
+        const cnt = members.filter(m => m.regions.includes(block)).length;
+        return `<button type="button" class="chip ${selectedAreaBlock === block ? "active" : ""}" onclick="selectedAreaBlock='${block}'; renderArea();">${escapeHtml(block)} (${cnt}名)</button>`;
+      }).join("");
+
+      // 地域の活動ログ
+      const areaPosts = posts
+        .filter(p => p.region === selectedAreaBlock)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      document.getElementById("area-posts-title").textContent = `${selectedAreaBlock}の蓄積活動ログ`;
+      document.getElementById("area-posts-count").textContent = `${areaPosts.length}件`;
+      const caseMap = getCaseCountMap();
+      document.getElementById("area-posts-list").innerHTML = areaPosts.length
+        ? areaPosts.map(p => renderPostCardHtml(p, caseMap)).join("")
+        : '<div class="empty-box" style="grid-column:1/-1;">このエリアの活動ログはまだありません。</div>';
+
+      // 都道府県別メンバー一覧
+      const areaMembers = members.filter(m => m.regions.includes(selectedAreaBlock));
+      document.getElementById("area-members-title").textContent = `${selectedAreaBlock}の所属メンバー（都道府県別）`;
+      document.getElementById("area-members-count").textContent = `${areaMembers.length}名`;
+
+      const byPref = {};
+      areaMembers.forEach(m => {
+        const pf = m.pref || "全国";
+        if (!byPref[pf]) byPref[pf] = [];
+        byPref[pf].push(m);
+      });
+
+      const prefKeys = Object.keys(byPref);
+      document.getElementById("area-members-grouped").innerHTML = prefKeys.length
+        ? prefKeys.map(pf => `
+            <div>
+              <div class="pref-group-title">
+                <span>${escapeHtml(pf)}</span>
+                <span class="badge badge-blue">${byPref[pf].length}名</span>
+              </div>
+              <div class="grid-2">
+                ${byPref[pf].map(m => renderMemberCardHtml(m)).join("")}
+              </div>
+            </div>
+          `).join("")
+        : '<div class="empty-box">この地域ブロックに該当するメンバーはいません。</div>';
+    }
+
+    // =========================================================
     // 14. 管理用：データチェック＆モーダル制御
     // =========================================================
     function openAdminModal(pane = "stagnant") {
       renderStagnantSection();
       renderQualityCheck();
+      renderWatchTab();
+      renderArea();
       switchAdminPane(pane);
       document.getElementById("admin-modal").classList.add("open");
     }
@@ -2290,7 +2319,8 @@
     }
 
     function switchAdminPane(pane) {
-      ["stagnant", "qc"].forEach(k => {
+      if (!["stagnant", "qc", "watch", "area"].includes(pane)) pane = "stagnant";
+      ["stagnant", "qc", "watch", "area"].forEach(k => {
         document.getElementById("admin-tab-" + k).classList.toggle("btn-primary", k === pane);
         document.getElementById("admin-pane-" + k).classList.toggle("active", k === pane);
       });
@@ -2300,7 +2330,6 @@
       const noX = members.filter(m => !m.xHandle).map(m => m.name);
       const noIcon = members.filter(m => !m.iconUrl).map(m => m.name);
       const noIntro = members.filter(m => !m.selfIntro).map(m => m.name);
-      const noAge = members.filter(m => m.age === null && m.role !== "党公式").map(m => m.name);
 
       const nonPostUrl = posts.filter(p => !p.url || !p.url.includes("/status/")).map(p => `${p.date} ${p.memberName}（${p.url || "空欄"}）`);
       const badTheme = posts.filter(p => !THEMES.includes(p.theme)).map(p => `${p.date} ${p.memberName}（${p.theme}）`);
@@ -2326,7 +2355,6 @@
         { title: "名簿：Xアカウント空欄", items: noX },
         { title: "名簿：アイコンURL空欄", items: noIcon },
         { title: "名簿：自己紹介空欄", items: noIntro },
-        { title: "名簿：年齢空欄（党公式除く）", items: noAge },
         { title: "活動ログ：元URLが個別ポストでない（/status/なし）", items: nonPostUrl },
         { title: "活動ログ：テーマが5分類外", items: badTheme },
         { title: "活動ログ：日付形式不正（YYYY-MM-DD以外）", items: badDate },
@@ -2424,10 +2452,10 @@
       document.getElementById("tc-members").textContent = members.length;
       updateClearButtons();
       renderTimeline();
-      renderArea();
       renderMembers();
-      renderWatchTab();
       renderStats();
+      renderWatchTab();
+      renderArea();
       renderQualityCheck();
     }
 
