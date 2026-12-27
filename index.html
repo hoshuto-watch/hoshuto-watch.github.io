@@ -813,13 +813,13 @@
     </div>
     <div class="tab-nav-wrap">
       <nav class="tab-nav" role="tablist">
-        <button type="button" class="tab-btn active" id="tab-btn-timeline" onclick="switchTab('timeline')">
+        <button type="button" class="tab-btn active" id="tab-btn-timeline" onclick="switchTab('timeline', true)">
           📰 タイムライン <span class="tab-count" id="tc-timeline">0</span>
         </button>
-        <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members')">
+        <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members', true)">
           👤 人物プロフィール <span class="tab-count" id="tc-members">0</span>
         </button>
-        <button type="button" class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats')">
+        <button type="button" class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats', true)">
           📊 統計・日本地図
         </button>
       </nav>
@@ -847,7 +847,7 @@
               <option value="all">区分：すべて</option>
             </select>
             <div class="search-box-wrap">
-              <input type="text" id="tl-search" class="input" placeholder="キーワード・氏名・都道府県・自治体・案件IDで検索..." oninput="onTimelineFilterChange()" />
+              <input type="text" id="tl-search" class="input" placeholder="キーワード・氏名・都道府県・自治体・案件名で検索..." oninput="onTimelineFilterChange()" />
               <button type="button" id="tl-search-clear" class="search-clear-btn" onclick="clearTimelineSearch()" title="クリア">×</button>
             </div>
           </div>
@@ -1164,7 +1164,6 @@
       <div class="modal-head">
         <div>
           <h3 class="section-title" id="case-modal-title">案件経過ビュー</h3>
-          <div class="section-desc" id="case-modal-sub"></div>
         </div>
         <button type="button" class="btn btn-sm" onclick="closeCaseModal()">✕ 閉じる</button>
       </div>
@@ -1674,6 +1673,7 @@
       const iKw = findColIndex(h, ["キーワード"], 8);
       const iUrl = findColIndex(h, ["元URL", "URL"], 9);
       const iCase = findColIndex(h, ["案件ID", "案件"], 10);
+      const iCaseName = findColIndex(h, ["案件名"], -1);
 
       const list = [];
       rows.slice(1).forEach((r, idx) => {
@@ -1697,7 +1697,8 @@
           summary,
           keywords: String(r[iKw] || "").trim(),
           url: String(r[iUrl] || "").trim(),
-          caseId: String(r[iCase] || "").trim()
+          caseId: String(r[iCase] || "").trim(),
+          caseName: iCaseName >= 0 ? String(r[iCaseName] || "").trim() : ""
         });
       });
       return list;
@@ -1706,7 +1707,7 @@
     // =========================================================
     // 7. タブ切り替え＆初期化
     // =========================================================
-    function switchTab(tab) {
+    function switchTab(tab, scrollToTop = false) {
       if (!["timeline", "members", "stats"].includes(tab)) {
         tab = "timeline";
       }
@@ -1717,6 +1718,9 @@
       });
       syncUrlParams();
       renderAll();
+      if (scrollToTop) {
+        window.scrollTo(0, 0);
+      }
     }
 
     function initSelectOptions() {
@@ -1758,6 +1762,12 @@
       return map;
     }
 
+    function getCaseDisplayName(caseId) {
+      if (!caseId) return "";
+      const found = posts.find(p => p.caseId === caseId && p.caseName);
+      return found ? found.caseName : caseId;
+    }
+
     function getMemberPosts(memberName) {
       const norm = String(memberName || "").replace(/\s+/g, "");
       return posts
@@ -1794,6 +1804,7 @@
     function renderPostCardHtml(p, caseMap) {
       const isNew = isWithinDays(p.date, 7);
       const caseCnt = p.caseId ? (caseMap[p.caseId] || 0) : 0;
+      const caseLabel = p.caseId ? getCaseDisplayName(p.caseId) : "";
       const kwHtml = p.keywords
         ? p.keywords.split(/[\s,、]+/).filter(Boolean).map(k => `<span class="badge badge-gray">${escapeHtml(k)}</span>`).join("")
         : "";
@@ -1805,7 +1816,7 @@
             <span class="badge ${getRoleBadgeClass(p.role)}">${escapeHtml(p.role)}</span>
             <span class="badge badge-blue">${escapeHtml(p.region)}</span>
             <span class="badge badge-purple">${escapeHtml(p.theme)}</span>
-            ${caseCnt >= 2 ? `<button type="button" class="badge badge-case" onclick="openCaseModal('${escapeHtml(p.caseId)}')">📌 続報 ${caseCnt}件</button>` : ""}
+            ${caseCnt >= 2 ? `<button type="button" class="badge badge-case" title="${escapeHtml(caseLabel)}" onclick="openCaseModal('${escapeHtml(p.caseId)}')">📌 続報 ${caseCnt}件</button>` : ""}
           </div>
           <div class="post-title">${escapeHtml(p.title)}</div>
           <div style="font-size:12px; color:var(--muted); font-weight:700;">
@@ -1840,7 +1851,7 @@
         if (q) {
           const mem = findMemberByName(p.memberName);
           const pref = mem ? mem.pref : "";
-          const hay = `${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${pref} ${p.city} ${p.theme} ${p.caseId}`.toLowerCase();
+          const hay = `${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${pref} ${p.city} ${p.theme} ${p.caseId} ${p.caseName}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2538,8 +2549,8 @@
       const list = posts
         .filter(p => p.caseId === caseId)
         .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      document.getElementById("case-modal-title").textContent = `📌 案件経過ビュー：${caseId}`;
-      document.getElementById("case-modal-sub").textContent = `全 ${list.length}件（古い順に表示）`;
+      const displayName = getCaseDisplayName(caseId);
+      document.getElementById("case-modal-title").textContent = `📌 案件経過ビュー：${displayName}（全${list.length}件・古い順）`;
       document.getElementById("case-modal-body").innerHTML = list.length
         ? list.map(p => `
             <div class="post-card" style="box-shadow:none;">
