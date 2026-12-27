@@ -46,6 +46,9 @@
       font-size: 14px;
       -webkit-font-smoothing: antialiased;
     }
+    body.modal-open {
+      overflow: hidden;
+    }
 
     /* 固定ヘッダー＆タブナビゲーション（コンパクト設計） */
     .app-header {
@@ -111,6 +114,7 @@
       gap: 5px;
       transition: color 0.15s, border-color 0.15s, background 0.15s;
       min-width: 0;
+      overflow: hidden;
     }
     .tab-btn:hover { color: var(--navy); background: #f8fafc; }
     .tab-btn.active {
@@ -125,6 +129,7 @@
       background: #f1f5f9;
       color: var(--muted);
       font-weight: 700;
+      flex-shrink: 0;
     }
     .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
 
@@ -378,8 +383,8 @@
       font-size: 19px;
       font-weight: 800;
     }
-    .member-name { font-size: 16px; font-weight: 800; color: var(--navy); }
-    .member-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .member-name { font-size: 16px; font-weight: 800; color: var(--navy); word-break: break-word; }
+    .member-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
     .bio-box {
       background: #f8fafc;
       border-left: 3px solid var(--blue);
@@ -404,6 +409,7 @@
       flex-direction: column;
       gap: 4px;
       font-size: 12px;
+      word-break: break-word;
     }
     .recent-list a { color: var(--blue); text-decoration: none; font-weight: 600; }
     .recent-list a:hover { text-decoration: underline; }
@@ -596,6 +602,14 @@
     }
 
     /* モーダル */
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -607,7 +621,10 @@
       z-index: 100;
     }
     .modal-backdrop.top-layer { z-index: 120; }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+      animation: modalFadeIn 0.16s ease-out;
+    }
     .modal-box {
       background: #ffffff;
       border-radius: 14px;
@@ -615,11 +632,20 @@
       max-width: 680px;
       max-height: 90vh;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overscroll-behavior: contain;
+    }
+    .modal-backdrop.open .modal-box {
+      animation: modalSlideUp 0.18s ease-out;
     }
     .modal-box.wide {
       max-width: 980px;
+    }
+    .modal-box.profile-modal-box {
+      max-width: 580px;
+      padding: 18px 20px;
     }
     .modal-head {
       display: flex;
@@ -629,6 +655,50 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
+    }
+    .modal-close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .modal-close-x:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+    .profile-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+    .profile-tab-link {
+      background: transparent;
+      border: none;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .profile-tab-link:hover {
+      background: var(--blue-light);
     }
     .admin-actions-bar {
       display: flex;
@@ -697,17 +767,25 @@
       .header-top { padding: 7px 12px 5px; }
       .brand-title { font-size: 14.5px; }
       .brand-sub { font-size: 10.5px; }
-      .tab-nav { padding: 0 2px; }
+      .tab-nav { padding: 0 2px; gap: 0; }
       .tab-btn {
-        font-size: 11.5px;
-        padding: 8px 2px;
-        gap: 3px;
+        font-size: clamp(9.5px, 2.7vw, 11px);
+        padding: 8px 1px;
+        gap: 2px;
+        letter-spacing: -0.04em;
       }
       .tab-count {
-        font-size: 9.5px;
+        font-size: 9px;
         padding: 1px 4px;
       }
       .app-main { padding: 12px 10px 36px; }
+      .modal-backdrop { padding: 8px; }
+      .modal-box,
+      .modal-box.profile-modal-box {
+        padding: 14px;
+        max-height: 92vh;
+        border-radius: 12px;
+      }
       .jp-map-wrap { padding: 6px; }
       .jp-tilemap { gap: 2px; }
       .pref-tile {
@@ -739,7 +817,7 @@
           📰 タイムライン <span class="tab-count" id="tc-timeline">0</span>
         </button>
         <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members')">
-          👤 人物カルテ <span class="tab-count" id="tc-members">0</span>
+          👤 人物プロフィール <span class="tab-count" id="tc-members">0</span>
         </button>
         <button type="button" class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats')">
           📊 統計・日本地図
@@ -783,13 +861,13 @@
       </div>
     </section>
 
-    <!-- 2. 人物カルテ -->
+    <!-- 2. 人物プロフィール -->
     <section id="panel-members" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
           <div class="section-head">
             <div>
-              <h2 class="section-title">人物カルテ＆API不要 X高度検索ランチャー</h2>
+              <h2 class="section-title">人物プロフィール＆API不要 X高度検索ランチャー</h2>
               <p class="section-desc">活動件数・直近活動日・テーマ内訳・自己紹介全文（折りたたみなし）とX高度検索リンクを確認できます。</p>
             </div>
             <span class="badge badge-blue" id="mb-count-badge">0名</span>
@@ -834,7 +912,7 @@
           <div class="section-head">
             <div>
               <h2 class="section-title">🗾 47都道府県ヒートマップ＆空白地帯</h2>
-              <p class="section-desc">日本列島の配置に沿って表示しています。都道府県をクリックすると、「名簿人数」表示時は人物カルテ、「活動件数」表示時はタイムラインの検索結果へ移動します。点線枠は名簿0名の空白地帯です。</p>
+              <p class="section-desc">日本列島の配置に沿って表示しています。都道府県をクリックすると、「名簿人数」表示時は人物プロフィール、「活動件数」表示時はタイムラインの検索結果へ移動します。点線枠は名簿0名の空白地帯です。</p>
             </div>
             <div class="controls-row">
               <button type="button" class="btn btn-sm btn-primary" id="hm-mode-members" onclick="setHeatmapMode('members')">名簿人数で表示</button>
@@ -884,6 +962,20 @@
     <button type="button" class="admin-trigger-btn" onclick="openAdminModal('stagnant')">管理用</button>
   </footer>
 
+  <!-- 人物プロフィール ポップアップモーダル -->
+  <div id="profile-modal" class="modal-backdrop top-layer" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-box profile-modal-box stack-sm">
+      <div class="modal-head" style="margin-bottom:4px;">
+        <h3 class="section-title" id="profile-modal-title">👤 人物プロフィール</h3>
+        <button type="button" class="modal-close-x" onclick="closeProfileModal()" aria-label="閉じる">×</button>
+      </div>
+      <div id="profile-modal-body" class="stack-sm"></div>
+      <div class="profile-modal-footer">
+        <button type="button" class="profile-tab-link" id="profile-modal-open-tab" onclick="openProfileInMembersTab()">人物プロフィールタブで開く ↗</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 管理用モーダル（操作ボタン ＋ 90日以上活動記録なし ＋ データチェック ＋ 監視＆発信素材 ＋ エリア・地域別） -->
   <div id="admin-modal" class="modal-backdrop" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box wide stack-md">
@@ -929,7 +1021,7 @@
                 🔎 90日以上活動記録なし（拾い漏れ検知・地域把握用）
               </h4>
               <p style="font-size:11.5px; color:#78350f; margin-top:2px;">
-                ※直近90日以内に活動ログの記録がないメンバーです。「活動していない」ことを示すものではなく、巡回の拾い漏れ確認や地域状況の把握を目的としています。メンバーをクリックすると人物カルテへ移動します。
+                ※直近90日以内に活動ログの記録がないメンバーです。「活動していない」ことを示すものではなく、巡回の拾い漏れ確認や地域状況の把握を目的としています。メンバーをクリックすると人物プロフィールへ移動します。
               </p>
             </div>
             <div class="controls-row">
@@ -1310,6 +1402,11 @@
       return "badge-gray";
     }
 
+    function updateBodyScrollLock() {
+      const hasOpen = !!document.querySelector(".modal-backdrop.open");
+      document.body.classList.toggle("modal-open", hasOpen);
+    }
+
     // =========================================================
     // 3. RFC4180準拠 CSVパーサー
     // =========================================================
@@ -1375,6 +1472,7 @@
     let selectedAreaBlock = "南関東";
     let heatmapMode = "members";
     let activeCaseId = "";
+    let activeProfileName = "";
     let watchKeywords = loadWatchKeywords();
 
     function loadWatchKeywords() {
@@ -1661,10 +1759,15 @@
     }
 
     function getMemberPosts(memberName) {
-      const norm = memberName.replace(/\s+/g, "");
+      const norm = String(memberName || "").replace(/\s+/g, "");
       return posts
         .filter(p => p.memberName.replace(/\s+/g, "") === norm)
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+
+    function findMemberByName(memberName) {
+      const norm = String(memberName || "").replace(/\s+/g, "");
+      return members.find(m => m.name.replace(/\s+/g, "") === norm) || null;
     }
 
     function renderAvatarHtml(m) {
@@ -1711,7 +1814,7 @@
           ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
           ${kwHtml ? `<div class="chip-row">${kwHtml}</div>` : ""}
           <div class="post-footer">
-            <button type="button" class="btn btn-sm" onclick="closeAdminModal(); jumpToMember('${escapeHtml(p.memberName)}')">👤 人物カルテへ</button>
+            <button type="button" class="btn btn-sm" onclick="openProfileModal('${escapeHtml(p.memberName)}')">👤 プロフィールを見る</button>
             ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを開く ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
           </div>
         </article>
@@ -1735,7 +1838,7 @@
         if (role !== "all" && p.role !== role) return false;
         if (selectedTheme !== "all" && p.theme !== selectedTheme) return false;
         if (q) {
-          const mem = members.find(m => m.name.replace(/\s+/g, "") === p.memberName.replace(/\s+/g, ""));
+          const mem = findMemberByName(p.memberName);
           const pref = mem ? mem.pref : "";
           const hay = `${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${pref} ${p.city} ${p.theme} ${p.caseId}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1758,7 +1861,7 @@
     }
 
     // =========================================================
-    // 10. タブ2：人物カルテ＆管理用（90日停滞検知）
+    // 10. タブ2：人物プロフィール＆管理用（90日停滞検知）
     // =========================================================
     function renderStagnantSection() {
       const roleFilter = document.getElementById("stagnant-role").value;
@@ -1823,7 +1926,7 @@
       }
     }
 
-    function renderMemberCardHtml(m) {
+    function renderMemberProfileInnerHtml(m) {
       const mPosts = getMemberPosts(m.name);
       const count = mPosts.length;
       const latest = count ? mPosts[0].date : "記録なし";
@@ -1855,32 +1958,62 @@
         : "";
 
       return `
-        <article class="member-card">
-          <div class="member-head">
-            ${renderAvatarHtml(m)}
-            <div style="flex:1; min-width:0;">
-              <div class="chip-row" style="margin-bottom:4px;">
-                <span class="badge ${getRoleBadgeClass(m.role)}">${escapeHtml(m.role)}</span>
-                ${m.regions.map(r => `<span class="badge badge-blue">${escapeHtml(r)}</span>`).join("")}
-                <span class="badge badge-gray">活動 ${count}件</span>
-                ${elecDays !== null && elecDays >= 0 ? `<span class="badge badge-red">選挙まで ${elecDays}日</span>` : ""}
-              </div>
-              <div class="member-name">${escapeHtml(m.name)}</div>
-              <div class="member-sub">
-                📍 ${escapeHtml(m.pref)} ${escapeHtml(m.city)} ・ 直近活動：${escapeHtml(latest)}
-              </div>
+        <div class="member-head">
+          ${renderAvatarHtml(m)}
+          <div style="flex:1; min-width:0;">
+            <div class="chip-row" style="margin-bottom:4px;">
+              <span class="badge ${getRoleBadgeClass(m.role)}">${escapeHtml(m.role)}</span>
+              ${m.regions.map(r => `<span class="badge badge-blue">${escapeHtml(r)}</span>`).join("")}
+              <span class="badge badge-gray">活動 ${count}件</span>
+              ${elecDays !== null && elecDays >= 0 ? `<span class="badge badge-red">選挙まで ${elecDays}日</span>` : ""}
+            </div>
+            <div class="member-name">${escapeHtml(m.name)}</div>
+            <div class="member-sub">
+              📍 ${escapeHtml(m.pref)} ${escapeHtml(m.city)} ・ 直近活動：${escapeHtml(latest)}
             </div>
           </div>
+        </div>
 
-          ${m.note ? `<div style="font-size:12px; color:#334155;">📝 ${escapeHtml(m.note)}</div>` : ""}
-          ${m.selfIntro ? `<div class="bio-box">${escapeHtml(m.selfIntro)}</div>` : ""}
-          ${barHtml}
-          ${recentHtml}
-          <div class="x-launcher">
-            ${renderXLauncherHtml(m)}
-          </div>
-        </article>
+        ${m.note ? `<div style="font-size:12px; color:#334155;">📝 ${escapeHtml(m.note)}</div>` : ""}
+        ${m.selfIntro ? `<div class="bio-box">${escapeHtml(m.selfIntro)}</div>` : ""}
+        ${barHtml}
+        ${recentHtml}
+        <div class="x-launcher">
+          ${renderXLauncherHtml(m)}
+        </div>
       `;
+    }
+
+    function renderMemberCardHtml(m) {
+      return `<article class="member-card">${renderMemberProfileInnerHtml(m)}</article>`;
+    }
+
+    function openProfileModal(memberName) {
+      activeProfileName = memberName;
+      const m = findMemberByName(memberName);
+      const bodyEl = document.getElementById("profile-modal-body");
+      document.getElementById("profile-modal-title").textContent = `👤 ${memberName}`;
+
+      if (m) {
+        bodyEl.innerHTML = renderMemberProfileInnerHtml(m);
+      } else {
+        bodyEl.innerHTML = `<div class="empty-box">「${escapeHtml(memberName)}」の名簿データが見つかりませんでした。</div>`;
+      }
+      document.getElementById("profile-modal").classList.add("open");
+      updateBodyScrollLock();
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profile-modal").classList.remove("open");
+      activeProfileName = "";
+      updateBodyScrollLock();
+    }
+
+    function openProfileInMembersTab() {
+      const targetName = activeProfileName;
+      closeProfileModal();
+      closeAdminModal();
+      if (targetName) jumpToMember(targetName);
     }
 
     function renderMembers() {
@@ -2009,7 +2142,7 @@
         if (pf) prefMemberCnt[pf]++;
       });
       posts.forEach(p => {
-        const mem = members.find(m => m.name.replace(/\s+/g, "") === p.memberName.replace(/\s+/g, ""));
+        const mem = findMemberByName(p.memberName);
         const target = (mem && mem.pref) || p.city || "";
         const pf = PREFECTURES.find(x => target && (target.includes(x.replace(/[都府県]$/, "")) || x === target));
         if (pf) prefPostCnt[pf]++;
@@ -2326,10 +2459,12 @@
       renderArea();
       switchAdminPane(pane);
       document.getElementById("admin-modal").classList.add("open");
+      updateBodyScrollLock();
     }
 
     function closeAdminModal() {
       document.getElementById("admin-modal").classList.remove("open");
+      updateBodyScrollLock();
     }
 
     function switchAdminPane(pane) {
@@ -2395,7 +2530,7 @@
     }
 
     // =========================================================
-    // 15. モーダル（案件経過 / 活動メモTSV）
+    // 15. モーダル（案件経過 / 活動メモTSV / Escキー対応）
     // =========================================================
     function openCaseModal(caseId) {
       activeCaseId = caseId;
@@ -2420,20 +2555,24 @@
           `).join("")
         : '<div class="empty-box">該当する案件ログがありません。</div>';
       document.getElementById("case-modal").classList.add("open");
+      updateBodyScrollLock();
     }
 
     function closeCaseModal() {
       activeCaseId = "";
       syncUrlParams();
       document.getElementById("case-modal").classList.remove("open");
+      updateBodyScrollLock();
     }
 
     function openActivityModal() {
       document.getElementById("activity-modal").classList.add("open");
+      updateBodyScrollLock();
     }
 
     function closeActivityModal() {
       document.getElementById("activity-modal").classList.remove("open");
+      updateBodyScrollLock();
     }
 
     function copyActivityTsv() {
@@ -2457,6 +2596,19 @@
       copyTextToClipboard(cols.join("\t"), "活動ログ用TSVをコピーしました！シートのA列に貼り付けてください");
       closeActivityModal();
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (document.getElementById("profile-modal").classList.contains("open")) {
+        closeProfileModal();
+      } else if (document.getElementById("case-modal").classList.contains("open")) {
+        closeCaseModal();
+      } else if (document.getElementById("activity-modal").classList.contains("open")) {
+        closeActivityModal();
+      } else if (document.getElementById("admin-modal").classList.contains("open")) {
+        closeAdminModal();
+      }
+    });
 
     // =========================================================
     // 16. 全体描画＆起動
