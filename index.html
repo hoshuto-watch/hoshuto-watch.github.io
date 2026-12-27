@@ -769,7 +769,7 @@
               <option value="all">区分：すべて</option>
             </select>
             <div class="search-box-wrap">
-              <input type="text" id="tl-search" class="input" placeholder="キーワード・氏名・自治体・案件IDで検索..." oninput="onTimelineFilterChange()" />
+              <input type="text" id="tl-search" class="input" placeholder="キーワード・氏名・都道府県・自治体・案件IDで検索..." oninput="onTimelineFilterChange()" />
               <button type="button" id="tl-search-clear" class="search-clear-btn" onclick="clearTimelineSearch()" title="クリア">×</button>
             </div>
           </div>
@@ -834,7 +834,7 @@
           <div class="section-head">
             <div>
               <h2 class="section-title">🗾 47都道府県ヒートマップ＆空白地帯</h2>
-              <p class="section-desc">日本列島の配置に沿って表示しています。都道府県をクリックすると該当メンバーを人物カルテで表示します。点線枠は名簿0名の空白地帯です。</p>
+              <p class="section-desc">日本列島の配置に沿って表示しています。都道府県をクリックすると、「名簿人数」表示時は人物カルテ、「活動件数」表示時はタイムラインの検索結果へ移動します。点線枠は名簿0名の空白地帯です。</p>
             </div>
             <div class="controls-row">
               <button type="button" class="btn btn-sm btn-primary" id="hm-mode-members" onclick="setHeatmapMode('members')">名簿人数で表示</button>
@@ -1735,7 +1735,9 @@
         if (role !== "all" && p.role !== role) return false;
         if (selectedTheme !== "all" && p.theme !== selectedTheme) return false;
         if (q) {
-          const hay = `${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${p.city} ${p.theme} ${p.caseId}`.toLowerCase();
+          const mem = members.find(m => m.name.replace(/\s+/g, "") === p.memberName.replace(/\s+/g, ""));
+          const pref = mem ? mem.pref : "";
+          const hay = `${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${pref} ${p.city} ${p.theme} ${p.caseId}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2039,11 +2041,23 @@
     }
 
     function filterByPref(pref) {
-      document.getElementById("mb-search").value = pref.replace(/[都府県]$/, "");
-      document.getElementById("mb-region").value = "all";
-      document.getElementById("mb-role").value = "all";
-      updateClearButtons();
-      switchTab("members");
+      const shortPref = pref.replace(/[都府県]$/, "");
+      if (heatmapMode === "posts") {
+        document.getElementById("tl-search").value = shortPref;
+        document.getElementById("tl-region").value = "all";
+        document.getElementById("tl-role").value = "all";
+        selectedTheme = "all";
+        updateClearButtons();
+        switchTab("timeline");
+      } else {
+        document.getElementById("mb-search").value = shortPref;
+        document.getElementById("mb-region").value = "all";
+        document.getElementById("mb-role").value = "all";
+        document.getElementById("mb-xfilter").value = "all";
+        updateClearButtons();
+        switchTab("members");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // =========================================================
