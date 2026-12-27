@@ -305,7 +305,7 @@
     }
     .badge-case:hover { background: #e0e7ff; }
 
-    /* 案内バー（0件リカバリなど） */
+    /* 案内バー（0件リカバリ・都道府県絞り込み中バー） */
     .notice-bar {
       display: none;
       align-items: center;
@@ -321,6 +321,21 @@
       font-weight: 600;
     }
     .notice-bar.show { display: flex; }
+    .pref-filter-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      border: 1px solid var(--blue-border);
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .pref-filter-bar.show { display: flex; }
 
     /* 活動カード */
     .post-card {
@@ -852,6 +867,10 @@
             </div>
           </div>
           <div class="chip-row" id="tl-theme-chips"></div>
+          <div class="pref-filter-bar" id="tl-pref-bar">
+            <span id="tl-pref-msg">📍 都道府県で絞り込み中</span>
+            <button type="button" class="btn btn-sm" onclick="clearTimelinePref()">× 絞り込みを解除</button>
+          </div>
           <div class="notice-bar" id="tl-zero-bar">
             <span id="tl-zero-msg">該当する活動ログがありません。</span>
             <button type="button" class="btn btn-sm" onclick="clearTimelineSearch()">検索語を解除</button>
@@ -895,6 +914,10 @@
               <option value="election">選挙が近い順</option>
             </select>
           </div>
+          <div class="pref-filter-bar" id="mb-pref-bar">
+            <span id="mb-pref-msg">📍 都道府県で絞り込み中</span>
+            <button type="button" class="btn btn-sm" onclick="clearMemberPref()">× 絞り込みを解除</button>
+          </div>
           <div class="notice-bar" id="mb-zero-bar">
             <span id="mb-zero-msg">検索条件に一致するメンバーが0名です。</span>
             <button type="button" class="btn btn-sm" onclick="clearMemberSearch()">検索語を解除</button>
@@ -912,7 +935,7 @@
           <div class="section-head">
             <div>
               <h2 class="section-title">🗾 47都道府県ヒートマップ＆空白地帯</h2>
-              <p class="section-desc">日本列島の配置に沿って表示しています。都道府県をクリックすると、「名簿人数」表示時は人物プロフィール、「活動件数」表示時はタイムラインの検索結果へ移動します。点線枠は名簿0名の空白地帯です。</p>
+              <p class="section-desc">日本列島の配置に沿って表示しています。都道府県をクリックすると、「名簿人数」表示時は人物プロフィール、「活動件数」表示時はタイムラインを該当都道府県で絞り込み表示します。点線枠は名簿0名の空白地帯です。</p>
             </div>
             <div class="controls-row">
               <button type="button" class="btn btn-sm btn-primary" id="hm-mode-members" onclick="setHeatmapMode('members')">名簿人数で表示</button>
@@ -1123,8 +1146,8 @@
           <div class="card stack-sm" style="box-shadow:none;">
             <div class="section-head">
               <div>
-                <h4 class="section-title" style="font-size:15px;">📊 8地域ブロック × 全区分 自動集計テーブル</h4>
-                <p class="section-desc">名簿マスタからリアルタイム集計しています（「中国・四国」を含む8ブロック完全対応）。</p>
+                <h4 class="section-title" style="font-size:15px;">📊 地域ブロック × 全区分 自動集計テーブル</h4>
+                <p class="section-desc">名簿マスタからリアルタイム集計しています（北海道・中国・四国を含む全地域ブロック自動対応）。</p>
               </div>
               <span class="badge badge-blue" id="area-total-badge">総計 0名</span>
             </div>
@@ -1232,7 +1255,7 @@
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=0&single=true&output=csv";
     const ACTIVITY_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=629533020&single=true&output=csv";
 
-    const REGION_BLOCKS = ["全国", "東北", "北関東", "南関東", "中部", "近畿", "中国・四国", "九州"];
+    const BASE_REGION_BLOCKS = ["全国", "北海道", "東北", "北関東", "南関東", "中部", "近畿", "中国・四国", "九州"];
     const ROLE_OPTIONS = ["党公式", "国会議員・党幹部", "支部長・組織運動部長", "地方議員", "公認予定者", "政策委員"];
     const THEMES = ["外国人・移民問題", "モスク・宗教施設関連", "議会・行政への働きかけ", "組織・選挙・街宣", "その他"];
     const THEME_COLORS = {
@@ -1309,7 +1332,7 @@
       const v = String(raw || "").trim();
       if (!v) return "全国";
       if (v === "中国" || v === "四国" || v === "中国・四国") return "中国・四国";
-      return REGION_BLOCKS.includes(v) ? v : v;
+      return v;
     }
 
     function parseRegionsField(raw) {
@@ -1319,6 +1342,24 @@
       const parts = s.split(/[\/／,、]/).map(x => normalizeRegion(x)).filter(Boolean);
       const uniq = Array.from(new Set(parts));
       return uniq.length ? uniq : ["全国"];
+    }
+
+    function getRegionBlocks() {
+      const set = new Set(BASE_REGION_BLOCKS);
+      members.forEach(m => (m.regions || []).forEach(r => { if (r) set.add(r); }));
+      posts.forEach(p => { if (p.region) set.add(p.region); });
+      return Array.from(set);
+    }
+
+    function normalizePref(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const hit = PREFECTURES.find(x => x === s || x.replace(/[都府県]$/, "") === s);
+      return hit || s;
+    }
+
+    function stripSpaces(s) {
+      return String(s || "").replace(/[\s\u3000]+/g, "").toLowerCase();
     }
 
     function normalizeRole(raw) {
@@ -1468,10 +1509,13 @@
     let currentTab = "timeline";
     let pendingAdminPane = "";
     let selectedTheme = "all";
+    let selectedTimelinePref = "";
+    let selectedMembersPref = "";
     let selectedAreaBlock = "南関東";
     let heatmapMode = "members";
     let activeCaseId = "";
     let activeProfileName = "";
+    let pendingUrlRegion = "";
     let watchKeywords = loadWatchKeywords();
 
     function loadWatchKeywords() {
@@ -1501,6 +1545,7 @@
           if (reg && reg !== "all") p.set("region", reg);
           if (role && role !== "all") p.set("role", role);
           if (selectedTheme && selectedTheme !== "all") p.set("theme", selectedTheme);
+          if (selectedTimelinePref) p.set("pref", selectedTimelinePref);
           if (q) p.set("q", q);
         } else if (currentTab === "members") {
           const reg = document.getElementById("mb-region").value;
@@ -1512,6 +1557,7 @@
           if (role && role !== "all") p.set("role", role);
           if (xf && xf !== "all") p.set("x", xf);
           if (sort && sort !== "default") p.set("sort", sort);
+          if (selectedMembersPref) p.set("pref", selectedMembersPref);
           if (q) p.set("q", q);
         }
         if (activeCaseId) p.set("caseId", activeCaseId);
@@ -1535,9 +1581,12 @@
         }
         const regRaw = p.get("region");
         const reg = regRaw ? normalizeRegion(regRaw) : "";
-        if (reg && REGION_BLOCKS.includes(reg)) {
-          document.getElementById("tl-region").value = reg;
-          document.getElementById("mb-region").value = reg;
+        if (reg) {
+          pendingUrlRegion = reg;
+          if (getRegionBlocks().includes(reg)) {
+            document.getElementById("tl-region").value = reg;
+            document.getElementById("mb-region").value = reg;
+          }
           selectedAreaBlock = reg;
         }
         const roleRaw = p.get("role");
@@ -1548,6 +1597,13 @@
         }
         const theme = p.get("theme");
         if (theme && THEMES.includes(theme)) selectedTheme = theme;
+
+        const prefRaw = p.get("pref");
+        const pref = prefRaw ? normalizePref(prefRaw) : "";
+        if (pref && PREFECTURES.includes(pref)) {
+          if (currentTab === "members") selectedMembersPref = pref;
+          else selectedTimelinePref = pref;
+        }
 
         const q = p.get("q") || "";
         if (q) {
@@ -1611,6 +1667,15 @@
         showToast("CSVの読み込みに失敗しました");
       }
 
+      refreshRegionSelectOptions();
+      if (pendingUrlRegion) {
+        const blocks = getRegionBlocks();
+        if (blocks.includes(pendingUrlRegion)) {
+          document.getElementById("tl-region").value = pendingUrlRegion;
+          document.getElementById("mb-region").value = pendingUrlRegion;
+        }
+        pendingUrlRegion = "";
+      }
       populateActivityMemberSelect();
       renderAll();
       if (activeCaseId) openCaseModal(activeCaseId);
@@ -1646,7 +1711,7 @@
           name,
           role: normalizeRole(r[iRole]),
           regions: parseRegionsField(r[iReg]),
-          pref: String(r[iPref] || "").trim() || "全国",
+          pref: normalizePref(r[iPref]) || "全国",
           city: String(r[iCity] || "").trim(),
           xHandle: cleanXHandle(r[iX]),
           note: String(r[iNote] || "").trim(),
@@ -1723,15 +1788,25 @@
       }
     }
 
-    function initSelectOptions() {
+    function refreshRegionSelectOptions() {
+      const blocks = getRegionBlocks();
       const regHtml = '<option value="all">地域：すべて</option>' +
-        REGION_BLOCKS.map(r => `<option value="${r}">${r}</option>`).join("");
+        blocks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+      ["tl-region", "mb-region", "dg-region"].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value || "all";
+        sel.innerHTML = regHtml;
+        if (prev === "all" || blocks.includes(prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
+    function initSelectOptions() {
+      refreshRegionSelectOptions();
       const roleHtml = '<option value="all">区分：すべて</option>' +
         ROLE_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join("");
 
-      ["tl-region", "mb-region", "dg-region"].forEach(id => {
-        document.getElementById(id).innerHTML = regHtml;
-      });
       ["tl-role", "mb-role", "stagnant-role"].forEach(id => {
         document.getElementById(id).innerHTML = roleHtml;
       });
@@ -1769,15 +1844,21 @@
     }
 
     function getMemberPosts(memberName) {
-      const norm = String(memberName || "").replace(/\s+/g, "");
+      const norm = stripSpaces(memberName);
       return posts
-        .filter(p => p.memberName.replace(/\s+/g, "") === norm)
+        .filter(p => stripSpaces(p.memberName) === norm)
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     }
 
     function findMemberByName(memberName) {
-      const norm = String(memberName || "").replace(/\s+/g, "");
-      return members.find(m => m.name.replace(/\s+/g, "") === norm) || null;
+      const norm = stripSpaces(memberName);
+      return members.find(m => stripSpaces(m.name) === norm) || null;
+    }
+
+    function getPostMemberPref(p) {
+      const mem = findMemberByName(p.memberName);
+      if (mem && mem.pref && PREFECTURES.includes(mem.pref)) return mem.pref;
+      return "";
     }
 
     function renderAvatarHtml(m) {
@@ -1798,6 +1879,11 @@
 
     function clearTimelineSearch() {
       document.getElementById("tl-search").value = "";
+      onTimelineFilterChange();
+    }
+
+    function clearTimelinePref() {
+      selectedTimelinePref = "";
       onTimelineFilterChange();
     }
 
@@ -1841,26 +1927,39 @@
 
       const reg = document.getElementById("tl-region").value;
       const role = document.getElementById("tl-role").value;
-      const q = document.getElementById("tl-search").value.trim().toLowerCase();
+      const qRaw = document.getElementById("tl-search").value.trim();
+      const qNoSpace = stripSpaces(qRaw);
       const caseMap = getCaseCountMap();
 
       const filtered = posts.filter(p => {
         if (reg !== "all" && p.region !== reg) return false;
         if (role !== "all" && p.role !== role) return false;
         if (selectedTheme !== "all" && p.theme !== selectedTheme) return false;
-        if (q) {
+        if (selectedTimelinePref) {
+          if (getPostMemberPref(p) !== selectedTimelinePref) return false;
+        }
+        if (qNoSpace) {
           const mem = findMemberByName(p.memberName);
           const pref = mem ? mem.pref : "";
-          const hay = `${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${pref} ${p.city} ${p.theme} ${p.caseId} ${p.caseName}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hayNoSpace = stripSpaces(`${p.title} ${p.summary} ${p.keywords} ${p.memberName} ${pref} ${p.city} ${p.theme} ${p.caseId} ${p.caseName}`);
+          if (!hayNoSpace.includes(qNoSpace)) return false;
         }
         return true;
       }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
       document.getElementById("tl-count-badge").textContent = `${filtered.length}件`;
+
+      const prefBar = document.getElementById("tl-pref-bar");
+      if (selectedTimelinePref) {
+        document.getElementById("tl-pref-msg").textContent = `📍 ${selectedTimelinePref}の活動タイムライン（${filtered.length}件）`;
+        prefBar.classList.add("show");
+      } else {
+        prefBar.classList.remove("show");
+      }
+
       const zeroBar = document.getElementById("tl-zero-bar");
-      if (filtered.length === 0 && q) {
-        document.getElementById("tl-zero-msg").textContent = `検索語「${document.getElementById("tl-search").value.trim()}」に一致する活動ログが0件です。`;
+      if (filtered.length === 0 && qRaw) {
+        document.getElementById("tl-zero-msg").textContent = `検索語「${qRaw}」に一致する活動ログが0件です。`;
         zeroBar.classList.add("show");
       } else {
         zeroBar.classList.remove("show");
@@ -1899,7 +1998,13 @@
       onMemberFilterChange();
     }
 
+    function clearMemberPref() {
+      selectedMembersPref = "";
+      onMemberFilterChange();
+    }
+
     function jumpToMember(name) {
+      selectedMembersPref = "";
       document.getElementById("mb-search").value = name;
       document.getElementById("mb-region").value = "all";
       document.getElementById("mb-role").value = "all";
@@ -2029,7 +2134,8 @@
 
     function renderMembers() {
       renderStagnantSection();
-      const q = document.getElementById("mb-search").value.trim().toLowerCase();
+      const qRaw = document.getElementById("mb-search").value.trim();
+      const qNoSpace = stripSpaces(qRaw);
       const reg = document.getElementById("mb-region").value;
       const role = document.getElementById("mb-role").value;
       const xf = document.getElementById("mb-xfilter").value;
@@ -2040,9 +2146,10 @@
         if (role !== "all" && m.role !== role) return false;
         if (xf === "has" && !m.xHandle) return false;
         if (xf === "none" && m.xHandle) return false;
-        if (q) {
-          const hay = `${m.name} ${m.pref} ${m.city} ${m.xHandle} ${m.note} ${m.selfIntro} ${m.role}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (selectedMembersPref && m.pref !== selectedMembersPref) return false;
+        if (qNoSpace) {
+          const hayNoSpace = stripSpaces(`${m.name} ${m.pref} ${m.city} ${m.xHandle} ${m.note} ${m.selfIntro} ${m.role}`);
+          if (!hayNoSpace.includes(qNoSpace)) return false;
         }
         return true;
       });
@@ -2066,9 +2173,18 @@
       }
 
       document.getElementById("mb-count-badge").textContent = `${list.length}名`;
+
+      const prefBar = document.getElementById("mb-pref-bar");
+      if (selectedMembersPref) {
+        document.getElementById("mb-pref-msg").textContent = `📍 ${selectedMembersPref}の人物プロフィール（${list.length}名）`;
+        prefBar.classList.add("show");
+      } else {
+        prefBar.classList.remove("show");
+      }
+
       const zeroBar = document.getElementById("mb-zero-bar");
-      if (list.length === 0 && q) {
-        document.getElementById("mb-zero-msg").textContent = `検索語「${document.getElementById("mb-search").value.trim()}」に一致するメンバーが0名です。`;
+      if (list.length === 0 && qRaw) {
+        document.getElementById("mb-zero-msg").textContent = `検索語「${qRaw}」に一致するメンバーが0名です。`;
         zeroBar.classList.add("show");
       } else {
         zeroBar.classList.remove("show");
@@ -2131,7 +2247,8 @@
       }).join("");
 
       // 地域ブロック別
-      document.getElementById("st-region-bars").innerHTML = REGION_BLOCKS.map(reg => {
+      const regionBlocks = getRegionBlocks();
+      document.getElementById("st-region-bars").innerHTML = regionBlocks.map(reg => {
         const pCnt = posts.filter(p => p.region === reg).length;
         const mCnt = members.filter(m => m.regions.includes(reg)).length;
         const pct = Math.round((pCnt / totalP) * 100);
@@ -2149,13 +2266,10 @@
       PREFECTURES.forEach(pf => { prefMemberCnt[pf] = 0; prefPostCnt[pf] = 0; });
 
       members.forEach(m => {
-        const pf = PREFECTURES.find(x => m.pref && (x === m.pref || x.startsWith(m.pref)));
-        if (pf) prefMemberCnt[pf]++;
+        if (m.pref && PREFECTURES.includes(m.pref)) prefMemberCnt[m.pref]++;
       });
       posts.forEach(p => {
-        const mem = findMemberByName(p.memberName);
-        const target = (mem && mem.pref) || p.city || "";
-        const pf = PREFECTURES.find(x => target && (target.includes(x.replace(/[都府県]$/, "")) || x === target));
+        const pf = getPostMemberPref(p);
         if (pf) prefPostCnt[pf]++;
       });
 
@@ -2185,23 +2299,24 @@
     }
 
     function filterByPref(pref) {
-      const shortPref = pref.replace(/[都府県]$/, "");
+      const fullPref = normalizePref(pref);
       if (heatmapMode === "posts") {
-        document.getElementById("tl-search").value = shortPref;
+        selectedTimelinePref = fullPref;
+        document.getElementById("tl-search").value = "";
         document.getElementById("tl-region").value = "all";
         document.getElementById("tl-role").value = "all";
         selectedTheme = "all";
         updateClearButtons();
-        switchTab("timeline");
+        switchTab("timeline", true);
       } else {
-        document.getElementById("mb-search").value = shortPref;
+        selectedMembersPref = fullPref;
+        document.getElementById("mb-search").value = "";
         document.getElementById("mb-region").value = "all";
         document.getElementById("mb-role").value = "all";
         document.getElementById("mb-xfilter").value = "all";
         updateClearButtons();
-        switchTab("members");
+        switchTab("members", true);
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // =========================================================
@@ -2227,10 +2342,10 @@
 
     function searchByKeyword(kw) {
       closeAdminModal();
+      selectedTimelinePref = "";
       document.getElementById("tl-search").value = kw;
       updateClearButtons();
-      switchTab("timeline");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      switchTab("timeline", true);
     }
 
     function renderWatchTab() {
@@ -2367,9 +2482,14 @@
     // 13. 管理用：エリア・地域別
     // =========================================================
     function renderArea() {
+      const regionBlocks = getRegionBlocks();
+      if (!regionBlocks.includes(selectedAreaBlock)) {
+        selectedAreaBlock = regionBlocks[0] || "全国";
+      }
+
       // 自動集計テーブル
       const counts = {};
-      REGION_BLOCKS.forEach(reg => {
+      regionBlocks.forEach(reg => {
         counts[reg] = {};
         ROLE_OPTIONS.forEach(r => counts[reg][r] = 0);
       });
@@ -2384,7 +2504,7 @@
 
       const roleTotals = {};
       ROLE_OPTIONS.forEach(r => {
-        roleTotals[r] = REGION_BLOCKS.reduce((s, reg) => s + (counts[reg][r] || 0), 0);
+        roleTotals[r] = regionBlocks.reduce((s, reg) => s + (counts[reg][r] || 0), 0);
       });
       document.getElementById("area-total-badge").textContent = `名簿総計 ${members.length}名`;
 
@@ -2398,7 +2518,7 @@
             </tr>
           </thead>
           <tbody>
-            ${REGION_BLOCKS.map(reg => {
+            ${regionBlocks.map(reg => {
               const sum = ROLE_OPTIONS.reduce((s, r) => s + (counts[reg][r] || 0), 0);
               return `<tr>
                 <td style="font-weight:800; color:var(--navy);">${escapeHtml(reg)}</td>
@@ -2416,9 +2536,9 @@
       `;
 
       // 地域ブロックチップ
-      document.getElementById("area-block-chips").innerHTML = REGION_BLOCKS.map(block => {
+      document.getElementById("area-block-chips").innerHTML = regionBlocks.map(block => {
         const cnt = members.filter(m => m.regions.includes(block)).length;
-        return `<button type="button" class="chip ${selectedAreaBlock === block ? "active" : ""}" onclick="selectedAreaBlock='${block}'; renderArea();">${escapeHtml(block)} (${cnt}名)</button>`;
+        return `<button type="button" class="chip ${selectedAreaBlock === block ? "active" : ""}" onclick="selectedAreaBlock='${escapeHtml(block)}'; renderArea();">${escapeHtml(block)} (${cnt}名)</button>`;
       }).join("");
 
       // 地域の活動ログ
@@ -2495,8 +2615,8 @@
       const badTheme = posts.filter(p => !THEMES.includes(p.theme)).map(p => `${p.date} ${p.memberName}（${p.theme}）`);
       const badDate = posts.filter(p => !/^\d{4}-\d{2}-\d{2}$/.test(p.date || "")).map(p => `${p.memberName}（${p.date || "空欄"}）`);
 
-      const memberNames = new Set(members.map(m => m.name.replace(/\s+/g, "")));
-      const unknownMember = posts.filter(p => p.memberName && !memberNames.has(p.memberName.replace(/\s+/g, ""))).map(p => `${p.date} ${p.memberName}`);
+      const memberNames = new Set(members.map(m => stripSpaces(m.name)));
+      const unknownMember = posts.filter(p => p.memberName && !memberNames.has(stripSpaces(p.memberName))).map(p => `${p.date} ${p.memberName}`);
 
       // 重複チェック
       const urlSeen = new Set(), dupUrl = [];
