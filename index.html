@@ -716,17 +716,36 @@
       overflow-y: auto;
       overflow-x: hidden;
       flex: 1 1 auto;
-      padding: 14px 16px;
+      padding: 16px 18px;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 14.5px;
-      line-height: 1.8;
+      line-height: 1.72;
       color: #1e293b;
-      white-space: pre-wrap;
+      white-space: normal;
       word-break: break-word;
       overflow-wrap: anywhere;
       overscroll-behavior: contain;
+    }
+    .detail-heading {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.45;
+      margin: 20px 0 8px;
+      padding: 3px 0 3px 10px;
+      border-left: 4px solid var(--blue);
+    }
+    .detail-heading:first-child {
+      margin-top: 0;
+    }
+    .detail-para {
+      margin: 0 0 10px;
+    }
+    .detail-para:last-child,
+    .detail-heading:last-child {
+      margin-bottom: 0;
     }
     .modal-close-x {
       width: 32px;
@@ -860,9 +879,13 @@
         border-radius: 12px;
       }
       .detail-body-scroll {
-        padding: 12px;
+        padding: 12px 13px;
         font-size: 14px;
-        line-height: 1.75;
+        line-height: 1.7;
+      }
+      .detail-heading {
+        font-size: 15px;
+        margin: 16px 0 6px;
       }
       .jp-map-wrap { padding: 6px; }
       .jp-tilemap { gap: 2px; }
@@ -1527,6 +1550,40 @@
     function updateBodyScrollLock() {
       const hasOpen = !!document.querySelector(".modal-backdrop.open");
       document.body.classList.toggle("modal-open", hasOpen);
+    }
+
+    function formatDetailSummaryHtml(rawText) {
+      const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
+      if (!normalized) return "";
+
+      const lines = normalized.split("\n");
+      const blocks = [];
+      let paraLines = [];
+
+      const flushPara = () => {
+        if (!paraLines.length) return;
+        const inner = paraLines.map(l => escapeHtml(l)).join("<br>");
+        blocks.push(`<p class="detail-para">${inner}</p>`);
+        paraLines = [];
+      };
+
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed) {
+          flushPara();
+          continue;
+        }
+        const headingMatch = trimmed.match(/^【([^】]+)】$/);
+        if (headingMatch) {
+          flushPara();
+          blocks.push(`<h4 class="detail-heading">${escapeHtml(headingMatch[1].trim())}</h4>`);
+        } else {
+          paraLines.push(trimmed);
+        }
+      }
+      flushPara();
+
+      return blocks.join("");
     }
 
     // =========================================================
@@ -2753,7 +2810,7 @@
       document.getElementById("detail-modal-meta").innerHTML = metaParts.join("");
 
       const bodyEl = document.getElementById("detail-modal-body");
-      bodyEl.textContent = p.detailSummary;
+      bodyEl.innerHTML = formatDetailSummaryHtml(p.detailSummary);
       bodyEl.scrollTop = 0;
 
       document.getElementById("detail-summary-modal").classList.add("open");
