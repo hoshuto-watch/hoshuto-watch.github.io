@@ -85,7 +85,7 @@
       color: #fecaca;
     }
 
-    /* 固定3タブメニュー */
+    /* 固定4タブメニュー */
     .tab-nav-wrap {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -95,7 +95,7 @@
       margin: 0 auto;
       padding: 0 8px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 2px;
     }
     .tab-btn {
@@ -115,6 +115,12 @@
       transition: color 0.15s, border-color 0.15s, background 0.15s;
       min-width: 0;
       overflow: hidden;
+    }
+    .tab-btn-head {
+      display: contents;
+    }
+    .tab-btn-label {
+      min-width: 0;
     }
     .tab-btn:hover { color: var(--navy); background: #f8fafc; }
     .tab-btn.active {
@@ -860,14 +866,27 @@
       .brand-sub { font-size: 10.5px; }
       .tab-nav { padding: 0 2px; gap: 0; }
       .tab-btn {
-        font-size: clamp(9.5px, 2.7vw, 11px);
-        padding: 8px 1px;
+        flex-direction: column;
+        padding: 6px 2px 5px;
         gap: 2px;
+        line-height: 1.2;
+      }
+      .tab-btn-head {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 12px;
+      }
+      .tab-btn-label {
+        font-size: clamp(8.5px, 2.4vw, 10.5px);
         letter-spacing: -0.04em;
+        white-space: nowrap;
       }
       .tab-count {
         font-size: 9px;
-        padding: 1px 4px;
+        padding: 0 4px;
+        line-height: 1.4;
       }
       .app-main { padding: 12px 10px 36px; }
       .modal-backdrop { padding: 8px; }
@@ -906,7 +925,7 @@
   </style>
 </head>
 <body>
-  <!-- 最上部固定ヘッダー＆3タブメニュー -->
+  <!-- 最上部固定ヘッダー＆4タブメニュー -->
   <header class="app-header">
     <div class="header-top">
       <div class="brand-title">🏛️ 保守党 活動可視化ダッシュボード</div>
@@ -915,19 +934,26 @@
     <div class="tab-nav-wrap">
       <nav class="tab-nav" role="tablist">
         <button type="button" class="tab-btn active" id="tab-btn-timeline" onclick="switchTab('timeline', true)">
-          📰 タイムライン <span class="tab-count" id="tc-timeline">0</span>
+          <span class="tab-btn-head"><span>📰</span><span class="tab-count" id="tc-timeline">0</span></span>
+          <span class="tab-btn-label">タイムライン</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-speeches" onclick="switchTab('speeches', true)">
+          <span class="tab-btn-head"><span>🎤</span><span class="tab-count" id="tc-speeches">0</span></span>
+          <span class="tab-btn-label">街頭演説</span>
         </button>
         <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members', true)">
-          👤 人物プロフィール <span class="tab-count" id="tc-members">0</span>
+          <span class="tab-btn-head"><span>👤</span><span class="tab-count" id="tc-members">0</span></span>
+          <span class="tab-btn-label">人物プロフィール</span>
         </button>
         <button type="button" class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats', true)">
-          📊 統計・日本地図
+          <span class="tab-btn-head"><span>📊</span></span>
+          <span class="tab-btn-label">統計・日本地図</span>
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- メインコンテンツ（一般閲覧向け3タブ） -->
+  <!-- メインコンテンツ（一般閲覧向け4タブ） -->
   <main class="app-main">
     <!-- 1. タイムライン -->
     <section id="panel-timeline" class="tab-panel active">
@@ -966,7 +992,36 @@
       </div>
     </section>
 
-    <!-- 2. 人物プロフィール -->
+    <!-- 2. 街頭演説 -->
+    <section id="panel-speeches" class="tab-panel">
+      <div class="stack-md">
+        <!-- セクション1：開催予定（告知） -->
+        <div class="card stack-sm">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">📣 開催予定（告知）</h2>
+              <p class="section-desc">今後開催予定の街頭演説・辻立ち等の告知を、日程の近い順に表示しています。</p>
+            </div>
+            <span class="badge badge-blue" id="sp-upcoming-count">0件</span>
+          </div>
+          <div id="sp-upcoming-list" class="grid-2"></div>
+        </div>
+
+        <!-- セクション2：演説要約 -->
+        <div class="card stack-sm">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">📝 演説要約</h2>
+              <p class="section-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
+            </div>
+            <span class="badge badge-blue" id="sp-summary-count">0件</span>
+          </div>
+          <div id="sp-summary-list" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 人物プロフィール -->
     <section id="panel-members" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
@@ -1009,7 +1064,7 @@
       </div>
     </section>
 
-    <!-- 3. 統計・日本地図（日本地図が一番上） -->
+    <!-- 4. 統計・日本地図（日本地図が一番上） -->
     <section id="panel-stats" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
@@ -1522,6 +1577,20 @@
       if (el) copyTextToClipboard(el.value, msg);
     }
 
+    function getTodayYmd() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizeYmd(dateStr) {
+      const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!m) return "";
+      return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    }
+
     function isWithinDays(dateStr, days) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return false;
       const d = new Date(dateStr + "T00:00:00");
@@ -1709,7 +1778,7 @@
       try {
         const p = new URLSearchParams(window.location.search);
         const tab = p.get("tab");
-        if (tab && ["timeline", "members", "stats"].includes(tab)) {
+        if (tab && ["timeline", "speeches", "members", "stats"].includes(tab)) {
           currentTab = tab;
         } else if (tab && ["watch", "area", "qc"].includes(tab)) {
           // 旧URL（監視・エリア・データチェック）はエラーにせず管理用モーダルで開く
@@ -1910,11 +1979,11 @@
     // 7. タブ切り替え＆初期化
     // =========================================================
     function switchTab(tab, scrollToTop = false) {
-      if (!["timeline", "members", "stats"].includes(tab)) {
+      if (!["timeline", "speeches", "members", "stats"].includes(tab)) {
         tab = "timeline";
       }
       currentTab = tab;
-      ["timeline", "members", "stats"].forEach(t => {
+      ["timeline", "speeches", "members", "stats"].forEach(t => {
         document.getElementById("tab-btn-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("active", t === tab);
       });
@@ -1948,7 +2017,7 @@
         document.getElementById(id).innerHTML = roleHtml;
       });
       document.getElementById("am-theme").innerHTML = THEMES.map(t => `<option value="${t}">${t}</option>`).join("");
-      document.getElementById("am-date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("am-date").value = getTodayYmd();
     }
 
     function populateActivityMemberSelect() {
@@ -2111,7 +2180,71 @@
     }
 
     // =========================================================
-    // 10. タブ2：人物プロフィール＆管理用（90日停滞検知）
+    // 9.5. タブ2：街頭演説（開催予定・演説要約）
+    // =========================================================
+    function renderSpeeches() {
+      const todayYmd = getTodayYmd();
+
+      // セクション1：開催予定（告知）
+      // テーマ「組織・選挙・街宣」かつ日付が今日以降（昇順）
+      const upcoming = posts
+        .filter(p => {
+          if (p.theme !== "組織・選挙・街宣") return false;
+          const ymd = normalizeYmd(p.date);
+          return ymd && ymd >= todayYmd;
+        })
+        .sort((a, b) => normalizeYmd(a.date).localeCompare(normalizeYmd(b.date)));
+
+      document.getElementById("sp-upcoming-count").textContent = `${upcoming.length}件`;
+      document.getElementById("sp-upcoming-list").innerHTML = upcoming.length
+        ? upcoming.map(p => `
+            <article class="post-card">
+              <div class="chip-row" style="align-items:center;">
+                <span class="badge badge-green">${escapeHtml(p.date)}</span>
+                ${p.city ? `<span class="badge badge-blue">📍 ${escapeHtml(p.city)}</span>` : ""}
+              </div>
+              <div class="post-title">${escapeHtml(p.title)}</div>
+              <div style="font-size:12px; color:var(--muted); font-weight:700;">
+                👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
+              </div>
+              ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
+              <div class="post-footer" style="justify-content:flex-end;">
+                ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+              </div>
+            </article>
+          `).join("")
+        : '<div class="empty-box" style="grid-column:1/-1;">現在、開催予定の告知はありません</div>';
+
+      // セクション2：演説要約
+      // 詳細要約（M列）が入っている活動すべて（テーマは問わず、日付の新しい順）
+      const summaries = posts
+        .filter(p => !!p.detailSummary)
+        .sort((a, b) => (normalizeYmd(b.date) || b.date || "").localeCompare(normalizeYmd(a.date) || a.date || ""));
+
+      document.getElementById("tc-speeches").textContent = summaries.length;
+      document.getElementById("sp-summary-count").textContent = `${summaries.length}件`;
+      document.getElementById("sp-summary-list").innerHTML = summaries.length
+        ? summaries.map(p => `
+            <article class="post-card">
+              <div class="chip-row" style="align-items:center;">
+                <span class="badge badge-gray">${escapeHtml(p.date || "日付未設定")}</span>
+                ${p.city ? `<span class="badge badge-blue">📍 ${escapeHtml(p.city)}</span>` : ""}
+              </div>
+              <div class="post-title">${escapeHtml(p.title)}</div>
+              <div style="font-size:12px; color:var(--muted); font-weight:700;">
+                👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
+              </div>
+              <div class="post-footer">
+                <button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 要約を読む</button>
+                ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポスト／動画を見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+              </div>
+            </article>
+          `).join("")
+        : '<div class="empty-box" style="grid-column:1/-1;">まだ要約はありません</div>';
+    }
+
+    // =========================================================
+    // 10. タブ3：人物プロフィール＆管理用（90日停滞検知）
     // =========================================================
     function renderStagnantSection() {
       const roleFilter = document.getElementById("stagnant-role").value;
@@ -2333,7 +2466,7 @@
     }
 
     // =========================================================
-    // 11. タブ3：統計・日本地図
+    // 11. タブ4：統計・日本地図
     // =========================================================
     function setHeatmapMode(mode) {
       heatmapMode = mode;
@@ -2608,7 +2741,7 @@
     function downloadInstagramCard() {
       const canvas = document.getElementById("ig-canvas");
       const a = document.createElement("a");
-      a.download = `hoshuto-digest-${new Date().toISOString().slice(0, 10)}.png`;
+      a.download = `hoshuto-digest-${getTodayYmd()}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
       showToast("Instagram用PNG画像を保存しました");
@@ -2915,6 +3048,7 @@
       document.getElementById("tc-members").textContent = members.length;
       updateClearButtons();
       renderTimeline();
+      renderSpeeches();
       renderMembers();
       renderStats();
       renderWatchTab();
