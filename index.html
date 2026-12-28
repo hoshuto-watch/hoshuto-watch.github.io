@@ -139,6 +139,52 @@
     }
     .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
 
+    /* 街頭演説サブタブ */
+    .speech-subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .speech-subtab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 8px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .speech-subtab-btn:hover {
+      color: var(--navy);
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .speech-subtab-btn.active {
+      background: #ffffff;
+      color: var(--blue);
+      border-color: var(--blue-border);
+      box-shadow: 0 1px 4px rgba(15, 35, 66, 0.08);
+    }
+    .speech-subtab-btn .tab-count {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .speech-subtab-btn.active .tab-count {
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
     /* ボタン */
     .btn {
       display: inline-flex;
@@ -888,6 +934,11 @@
         padding: 0 4px;
         line-height: 1.4;
       }
+      .speech-subtab-btn {
+        font-size: 12.5px;
+        padding: 8px 4px;
+        gap: 4px;
+      }
       .app-main { padding: 12px 10px 36px; }
       .modal-backdrop { padding: 8px; }
       .modal-box,
@@ -992,32 +1043,47 @@
       </div>
     </section>
 
-    <!-- 2. 街頭演説 -->
+    <!-- 2. 街頭演説（サブタブ切り替え式＋検索・絞り込み） -->
     <section id="panel-speeches" class="tab-panel">
       <div class="stack-md">
-        <!-- セクション1：開催予定（告知） -->
         <div class="card stack-sm">
+          <!-- サブタブ：告知 / 演説要約 -->
+          <div class="speech-subtabs" role="tablist">
+            <button type="button" class="speech-subtab-btn" id="sp-subtab-notice" onclick="switchSpeechesSubTab('notice')">
+              <span>📣 告知</span>
+              <span class="tab-count" id="sp-badge-notice">0</span>
+            </button>
+            <button type="button" class="speech-subtab-btn active" id="sp-subtab-summary" onclick="switchSpeechesSubTab('summary')">
+              <span>📝 演説要約</span>
+              <span class="tab-count" id="sp-badge-summary">0</span>
+            </button>
+          </div>
+
           <div class="section-head">
             <div>
-              <h2 class="section-title">📣 開催予定（告知）</h2>
-              <p class="section-desc">今後開催予定の街頭演説・辻立ち等の告知を、日程の近い順に表示しています。</p>
+              <h2 class="section-title" id="sp-view-title">📝 演説要約</h2>
+              <p class="section-desc" id="sp-view-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
             </div>
-            <span class="badge badge-blue" id="sp-upcoming-count">0件</span>
+            <span class="badge badge-blue" id="sp-count-badge">0件</span>
           </div>
-          <div id="sp-upcoming-list" class="grid-2"></div>
+
+          <!-- 検索・絞り込み窓（人物プロフィールとデザイン統一） -->
+          <div class="controls-row">
+            <div class="search-box-wrap">
+              <input type="text" id="sp-search" class="input" placeholder="氏名・自治体・タイトル・要約・詳細要約で検索..." oninput="onSpeechesFilterChange()" />
+              <button type="button" id="sp-search-clear" class="search-clear-btn" onclick="clearSpeechesSearch()" title="クリア">×</button>
+            </div>
+            <select id="sp-region" class="select" onchange="onSpeechesFilterChange()">
+              <option value="all">地域：すべて</option>
+            </select>
+            <select id="sp-role" class="select" onchange="onSpeechesFilterChange()">
+              <option value="all">区分：すべて</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="sp-reset-btn" onclick="resetSpeechesFilters()">↺ リセット</button>
+          </div>
         </div>
 
-        <!-- セクション2：演説要約 -->
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">📝 演説要約</h2>
-              <p class="section-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
-            </div>
-            <span class="badge badge-blue" id="sp-summary-count">0件</span>
-          </div>
-          <div id="sp-summary-list" class="grid-2"></div>
-        </div>
+        <div id="sp-list" class="grid-2"></div>
       </div>
     </section>
 
@@ -1715,6 +1781,8 @@
     let members = [];
     let posts = [];
     let currentTab = "timeline";
+    let speechesSubTab = "summary";
+    let speechesSubTabExplicit = false;
     let pendingAdminPane = "";
     let selectedTheme = "all";
     let selectedTimelinePref = "";
@@ -1755,6 +1823,14 @@
           if (selectedTheme && selectedTheme !== "all") p.set("theme", selectedTheme);
           if (selectedTimelinePref) p.set("pref", selectedTimelinePref);
           if (q) p.set("q", q);
+        } else if (currentTab === "speeches") {
+          p.set("sub", speechesSubTab);
+          const reg = document.getElementById("sp-region").value;
+          const role = document.getElementById("sp-role").value;
+          const q = document.getElementById("sp-search").value.trim();
+          if (reg && reg !== "all") p.set("region", reg);
+          if (role && role !== "all") p.set("role", role);
+          if (q) p.set("q", q);
         } else if (currentTab === "members") {
           const reg = document.getElementById("mb-region").value;
           const role = document.getElementById("mb-role").value;
@@ -1785,21 +1861,34 @@
           currentTab = "timeline";
           pendingAdminPane = tab;
         }
+        const sub = p.get("sub");
+        if (sub && ["notice", "summary"].includes(sub)) {
+          speechesSubTab = sub;
+          speechesSubTabExplicit = true;
+        }
         const regRaw = p.get("region");
         const reg = regRaw ? normalizeRegion(regRaw) : "";
         if (reg) {
           pendingUrlRegion = reg;
           if (getRegionBlocks().includes(reg)) {
-            document.getElementById("tl-region").value = reg;
-            document.getElementById("mb-region").value = reg;
+            if (currentTab === "speeches") {
+              document.getElementById("sp-region").value = reg;
+            } else {
+              document.getElementById("tl-region").value = reg;
+              document.getElementById("mb-region").value = reg;
+            }
           }
           selectedAreaBlock = reg;
         }
         const roleRaw = p.get("role");
         const role = roleRaw ? normalizeRole(roleRaw) : "";
         if (role && ROLE_OPTIONS.includes(role)) {
-          document.getElementById("tl-role").value = role;
-          document.getElementById("mb-role").value = role;
+          if (currentTab === "speeches") {
+            document.getElementById("sp-role").value = role;
+          } else {
+            document.getElementById("tl-role").value = role;
+            document.getElementById("mb-role").value = role;
+          }
         }
         const theme = p.get("theme");
         if (theme && THEMES.includes(theme)) selectedTheme = theme;
@@ -1814,6 +1903,7 @@
         const q = p.get("q") || "";
         if (q) {
           if (currentTab === "members") document.getElementById("mb-search").value = q;
+          else if (currentTab === "speeches") document.getElementById("sp-search").value = q;
           else document.getElementById("tl-search").value = q;
         }
         const sort = p.get("sort");
@@ -1875,11 +1965,29 @@
       if (pendingUrlRegion) {
         const blocks = getRegionBlocks();
         if (blocks.includes(pendingUrlRegion)) {
-          document.getElementById("tl-region").value = pendingUrlRegion;
-          document.getElementById("mb-region").value = pendingUrlRegion;
+          if (currentTab === "speeches") {
+            document.getElementById("sp-region").value = pendingUrlRegion;
+          } else {
+            document.getElementById("tl-region").value = pendingUrlRegion;
+            document.getElementById("mb-region").value = pendingUrlRegion;
+          }
         }
         pendingUrlRegion = "";
       }
+
+      // 街頭演説の初期サブタブ決定（URL未指定＆未操作の場合：告知0件なら要約、それ以外は件数の多い方）
+      if (!speechesSubTabExplicit) {
+        const todayYmd = getTodayYmd();
+        const noticeCnt = posts.filter(p => p.theme === "組織・選挙・街宣" && normalizeYmd(p.date) >= todayYmd).length;
+        const summaryCnt = posts.filter(p => !!p.detailSummary).length;
+        if (noticeCnt === 0) {
+          speechesSubTab = "summary";
+        } else {
+          speechesSubTab = noticeCnt >= summaryCnt ? "notice" : "summary";
+        }
+        if (currentTab === "speeches") syncUrlParams();
+      }
+
       populateActivityMemberSelect();
       renderAll();
       if (activeCaseId) openCaseModal(activeCaseId);
@@ -1998,7 +2106,7 @@
       const blocks = getRegionBlocks();
       const regHtml = '<option value="all">地域：すべて</option>' +
         blocks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
-      ["tl-region", "mb-region", "dg-region"].forEach(id => {
+      ["tl-region", "sp-region", "mb-region", "dg-region"].forEach(id => {
         const sel = document.getElementById(id);
         const prev = sel.value || "all";
         sel.innerHTML = regHtml;
@@ -2013,7 +2121,7 @@
       const roleHtml = '<option value="all">区分：すべて</option>' +
         ROLE_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join("");
 
-      ["tl-role", "mb-role", "stagnant-role"].forEach(id => {
+      ["tl-role", "sp-role", "mb-role", "stagnant-role"].forEach(id => {
         document.getElementById(id).innerHTML = roleHtml;
       });
       document.getElementById("am-theme").innerHTML = THEMES.map(t => `<option value="${t}">${t}</option>`).join("");
@@ -2027,8 +2135,10 @@
 
     function updateClearButtons() {
       const tlQ = document.getElementById("tl-search").value.trim();
+      const spQ = document.getElementById("sp-search").value.trim();
       const mbQ = document.getElementById("mb-search").value.trim();
       document.getElementById("tl-search-clear").classList.toggle("show", !!tlQ);
+      document.getElementById("sp-search-clear").classList.toggle("show", !!spQ);
       document.getElementById("mb-search-clear").classList.toggle("show", !!mbQ);
     }
 
@@ -2180,14 +2290,53 @@
     }
 
     // =========================================================
-    // 9.5. タブ2：街頭演説（開催予定・演説要約）
+    // 9.5. タブ2：街頭演説（サブタブ切り替え＋検索・絞り込み）
     // =========================================================
+    function switchSpeechesSubTab(sub) {
+      speechesSubTab = sub === "notice" ? "notice" : "summary";
+      speechesSubTabExplicit = true;
+      syncUrlParams();
+      renderSpeeches();
+    }
+
+    function onSpeechesFilterChange() {
+      updateClearButtons();
+      syncUrlParams();
+      renderSpeeches();
+    }
+
+    function clearSpeechesSearch() {
+      document.getElementById("sp-search").value = "";
+      onSpeechesFilterChange();
+    }
+
+    function resetSpeechesFilters() {
+      document.getElementById("sp-search").value = "";
+      document.getElementById("sp-region").value = "all";
+      document.getElementById("sp-role").value = "all";
+      onSpeechesFilterChange();
+    }
+
+    function matchesSpeechesFilter(p, reg, role, qNoSpace) {
+      if (reg !== "all" && p.region !== reg) return false;
+      if (role !== "all" && p.role !== role) return false;
+      if (qNoSpace) {
+        const hayNoSpace = stripSpaces(`${p.memberName} ${p.city} ${p.title} ${p.summary} ${p.detailSummary}`);
+        if (!hayNoSpace.includes(qNoSpace)) return false;
+      }
+      return true;
+    }
+
     function renderSpeeches() {
       const todayYmd = getTodayYmd();
+      const reg = document.getElementById("sp-region").value;
+      const role = document.getElementById("sp-role").value;
+      const qRaw = document.getElementById("sp-search").value.trim();
+      const qNoSpace = stripSpaces(qRaw);
+      const hasFilter = reg !== "all" || role !== "all" || !!qNoSpace;
 
-      // セクション1：開催予定（告知）
-      // テーマ「組織・選挙・街宣」かつ日付が今日以降（昇順）
-      const upcoming = posts
+      // 告知（テーマ「組織・選挙・街宣」かつ日付が今日以降・昇順）
+      const allNotices = posts
         .filter(p => {
           if (p.theme !== "組織・選挙・街宣") return false;
           const ymd = normalizeYmd(p.date);
@@ -2195,52 +2344,84 @@
         })
         .sort((a, b) => normalizeYmd(a.date).localeCompare(normalizeYmd(b.date)));
 
-      document.getElementById("sp-upcoming-count").textContent = `${upcoming.length}件`;
-      document.getElementById("sp-upcoming-list").innerHTML = upcoming.length
-        ? upcoming.map(p => `
-            <article class="post-card">
-              <div class="chip-row" style="align-items:center;">
-                <span class="badge badge-green">${escapeHtml(p.date)}</span>
-                ${p.city ? `<span class="badge badge-blue">📍 ${escapeHtml(p.city)}</span>` : ""}
-              </div>
-              <div class="post-title">${escapeHtml(p.title)}</div>
-              <div style="font-size:12px; color:var(--muted); font-weight:700;">
-                👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
-              </div>
-              ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
-              <div class="post-footer" style="justify-content:flex-end;">
-                ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
-              </div>
-            </article>
-          `).join("")
-        : '<div class="empty-box" style="grid-column:1/-1;">現在、開催予定の告知はありません</div>';
-
-      // セクション2：演説要約
-      // 詳細要約（M列）が入っている活動すべて（テーマは問わず、日付の新しい順）
-      const summaries = posts
+      // 演説要約（詳細要約 M列あり・テーマ不問・降順）
+      const allSummaries = posts
         .filter(p => !!p.detailSummary)
         .sort((a, b) => (normalizeYmd(b.date) || b.date || "").localeCompare(normalizeYmd(a.date) || a.date || ""));
 
-      document.getElementById("tc-speeches").textContent = summaries.length;
-      document.getElementById("sp-summary-count").textContent = `${summaries.length}件`;
-      document.getElementById("sp-summary-list").innerHTML = summaries.length
-        ? summaries.map(p => `
-            <article class="post-card">
-              <div class="chip-row" style="align-items:center;">
-                <span class="badge badge-gray">${escapeHtml(p.date || "日付未設定")}</span>
-                ${p.city ? `<span class="badge badge-blue">📍 ${escapeHtml(p.city)}</span>` : ""}
-              </div>
-              <div class="post-title">${escapeHtml(p.title)}</div>
-              <div style="font-size:12px; color:var(--muted); font-weight:700;">
-                👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
-              </div>
-              <div class="post-footer">
-                <button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 要約を読む</button>
-                ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポスト／動画を見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
-              </div>
-            </article>
-          `).join("")
-        : '<div class="empty-box" style="grid-column:1/-1;">まだ要約はありません</div>';
+      const filteredNotices = allNotices.filter(p => matchesSpeechesFilter(p, reg, role, qNoSpace));
+      const filteredSummaries = allSummaries.filter(p => matchesSpeechesFilter(p, reg, role, qNoSpace));
+
+      // 件数バッジ更新
+      document.getElementById("tc-speeches").textContent = allSummaries.length;
+      document.getElementById("sp-badge-notice").textContent = filteredNotices.length;
+      document.getElementById("sp-badge-summary").textContent = filteredSummaries.length;
+
+      // サブタブ選択状態
+      document.getElementById("sp-subtab-notice").classList.toggle("active", speechesSubTab === "notice");
+      document.getElementById("sp-subtab-summary").classList.toggle("active", speechesSubTab === "summary");
+
+      const listEl = document.getElementById("sp-list");
+
+      if (speechesSubTab === "notice") {
+        document.getElementById("sp-view-title").textContent = "📣 告知（開催予定）";
+        document.getElementById("sp-view-desc").textContent = "今後開催予定の街頭演説・辻立ち等の告知を、日程の近い順に表示しています。";
+        document.getElementById("sp-count-badge").textContent = `${filteredNotices.length}件`;
+
+        if (!filteredNotices.length) {
+          const emptyMsg = hasFilter ? "条件に合うものがありません" : "現在、開催予定の告知はありません";
+          listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filteredNotices.map(p => `
+          <article class="post-card">
+            <div class="chip-row" style="align-items:center;">
+              <span class="badge badge-green">${escapeHtml(p.date)}</span>
+              <span class="badge ${getRoleBadgeClass(p.role)}">${escapeHtml(p.role)}</span>
+              <span class="badge badge-blue">${escapeHtml(p.region)}</span>
+              ${p.city ? `<span class="badge badge-gray">📍 ${escapeHtml(p.city)}</span>` : ""}
+            </div>
+            <div class="post-title">${escapeHtml(p.title)}</div>
+            <div style="font-size:12px; color:var(--muted); font-weight:700;">
+              👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
+            </div>
+            ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
+            <div class="post-footer" style="justify-content:flex-end;">
+              ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+            </div>
+          </article>
+        `).join("");
+      } else {
+        document.getElementById("sp-view-title").textContent = "📝 演説要約";
+        document.getElementById("sp-view-desc").textContent = "街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。";
+        document.getElementById("sp-count-badge").textContent = `${filteredSummaries.length}件`;
+
+        if (!filteredSummaries.length) {
+          const emptyMsg = hasFilter ? "条件に合うものがありません" : "まだ要約はありません";
+          listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filteredSummaries.map(p => `
+          <article class="post-card">
+            <div class="chip-row" style="align-items:center;">
+              <span class="badge badge-gray">${escapeHtml(p.date || "日付未設定")}</span>
+              <span class="badge ${getRoleBadgeClass(p.role)}">${escapeHtml(p.role)}</span>
+              <span class="badge badge-blue">${escapeHtml(p.region)}</span>
+              ${p.city ? `<span class="badge badge-gray">📍 ${escapeHtml(p.city)}</span>` : ""}
+            </div>
+            <div class="post-title">${escapeHtml(p.title)}</div>
+            <div style="font-size:12px; color:var(--muted); font-weight:700;">
+              👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
+            </div>
+            <div class="post-footer">
+              <button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 要約を読む</button>
+              ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポスト／動画を見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+            </div>
+          </article>
+        `).join("");
+      }
     }
 
     // =========================================================
