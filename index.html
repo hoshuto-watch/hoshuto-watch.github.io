@@ -155,6 +155,15 @@
     .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--blue); color: #ffffff; border-color: var(--blue); }
     .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+    .btn-detail {
+      background: var(--blue-light);
+      color: var(--blue);
+      border-color: var(--blue-border);
+    }
+    .btn-detail:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
     .btn-sm { padding: 5px 9px; font-size: 11.5px; }
 
     /* メインコンテナ */
@@ -368,6 +377,12 @@
       justify-content: space-between;
       gap: 8px;
     }
+    .post-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
 
     /* メンバーカード */
     .member-card {
@@ -422,12 +437,19 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       font-size: 12px;
       word-break: break-word;
     }
     .recent-list a { color: var(--blue); text-decoration: none; font-weight: 600; }
     .recent-list a:hover { text-decoration: underline; }
+    .recent-detail-wrap {
+      margin-top: 4px;
+    }
+    .recent-detail-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
     .x-launcher {
       display: flex;
       flex-wrap: wrap;
@@ -636,6 +658,7 @@
       z-index: 100;
     }
     .modal-backdrop.top-layer { z-index: 120; }
+    .modal-backdrop.detail-layer { z-index: 140; }
     .modal-backdrop.open {
       display: flex;
       animation: modalFadeIn 0.16s ease-out;
@@ -662,14 +685,48 @@
       max-width: 580px;
       padding: 18px 20px;
     }
+    .modal-box.detail-modal-box {
+      max-width: 720px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
     .modal-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .detail-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .detail-body-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1 1 auto;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14.5px;
+      line-height: 1.8;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      overscroll-behavior: contain;
     }
     .modal-close-x {
       width: 32px;
@@ -796,10 +853,16 @@
       .app-main { padding: 12px 10px 36px; }
       .modal-backdrop { padding: 8px; }
       .modal-box,
-      .modal-box.profile-modal-box {
+      .modal-box.profile-modal-box,
+      .modal-box.detail-modal-box {
         padding: 14px;
         max-height: 92vh;
         border-radius: 12px;
+      }
+      .detail-body-scroll {
+        padding: 12px;
+        font-size: 14px;
+        line-height: 1.75;
       }
       .jp-map-wrap { padding: 6px; }
       .jp-tilemap { gap: 2px; }
@@ -979,6 +1042,20 @@
     <span>Hoshuto Watch</span>
     <button type="button" class="admin-trigger-btn" onclick="openAdminModal('stagnant')">管理用</button>
   </footer>
+
+  <!-- 詳細要約 ポップアップモーダル -->
+  <div id="detail-summary-modal" class="modal-backdrop detail-layer" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" onclick="if(event.target===this) closeDetailSummaryModal()">
+    <div class="modal-box detail-modal-box">
+      <div class="modal-head">
+        <div style="min-width:0; flex:1;">
+          <h3 class="section-title" id="detail-modal-title" style="word-break:break-word;">📝 詳細要約</h3>
+          <div class="detail-meta-row" id="detail-modal-meta"></div>
+        </div>
+        <button type="button" class="modal-close-x" onclick="closeDetailSummaryModal()" aria-label="閉じる">✕</button>
+      </div>
+      <div id="detail-modal-body" class="detail-body-scroll"></div>
+    </div>
+  </div>
 
   <!-- 人物プロフィール ポップアップモーダル -->
   <div id="profile-modal" class="modal-backdrop top-layer" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" onclick="if(event.target===this) closeProfileModal()">
@@ -1740,6 +1817,7 @@
       const iUrl = findColIndex(h, ["元URL", "URL"], 9);
       const iCase = findColIndex(h, ["案件ID", "案件"], 10);
       const iCaseName = findColIndex(h, ["案件名"], -1);
+      const iDetail = findColIndex(h, ["詳細要約"], -1);
 
       const list = [];
       rows.slice(1).forEach((r, idx) => {
@@ -1764,7 +1842,8 @@
           keywords: String(r[iKw] || "").trim(),
           url: String(r[iUrl] || "").trim(),
           caseId: String(r[iCase] || "").trim(),
-          caseName: iCaseName >= 0 ? String(r[iCaseName] || "").trim() : ""
+          caseName: iCaseName >= 0 ? String(r[iCaseName] || "").trim() : "",
+          detailSummary: iDetail >= 0 ? String(r[iDetail] || "").trim() : ""
         });
       });
       return list;
@@ -1913,7 +1992,10 @@
           ${kwHtml ? `<div class="chip-row">${kwHtml}</div>` : ""}
           <div class="post-footer">
             <button type="button" class="btn btn-sm" onclick="openProfileModal('${escapeHtml(p.memberName)}')">👤 プロフィールを見る</button>
-            ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを開く ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+            <div class="post-footer-actions">
+              ${p.detailSummary ? `<button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 詳細要約を読む</button>` : ""}
+              ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを開く ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+            </div>
           </div>
         </article>
       `;
@@ -2069,6 +2151,7 @@
               ${p.url
                 ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a>`
                 : `<span>${escapeHtml(p.title)}</span>`}
+              ${p.detailSummary ? `<div class="recent-detail-wrap"><button type="button" class="btn btn-detail recent-detail-btn" onclick="openDetailSummaryModal(${p.idx})">📝 詳細要約を読む</button></div>` : ""}
             </li>
           `).join("")}</ul>`
         : "";
@@ -2657,8 +2740,31 @@
     }
 
     // =========================================================
-    // 15. モーダル（案件経過 / 活動メモTSV / Escキー対応）
+    // 15. モーダル（詳細要約 / 案件経過 / 活動メモTSV / Escキー対応）
     // =========================================================
+    function openDetailSummaryModal(postIdx) {
+      const p = posts.find(x => x.idx === postIdx);
+      if (!p || !p.detailSummary) return;
+
+      document.getElementById("detail-modal-title").textContent = p.title || "詳細要約";
+      const metaParts = [];
+      if (p.date) metaParts.push(`<span class="badge badge-gray">${escapeHtml(p.date)}</span>`);
+      if (p.memberName) metaParts.push(`<span>👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}</span>`);
+      document.getElementById("detail-modal-meta").innerHTML = metaParts.join("");
+
+      const bodyEl = document.getElementById("detail-modal-body");
+      bodyEl.textContent = p.detailSummary;
+      bodyEl.scrollTop = 0;
+
+      document.getElementById("detail-summary-modal").classList.add("open");
+      updateBodyScrollLock();
+    }
+
+    function closeDetailSummaryModal() {
+      document.getElementById("detail-summary-modal").classList.remove("open");
+      updateBodyScrollLock();
+    }
+
     function openCaseModal(caseId) {
       activeCaseId = caseId;
       syncUrlParams();
@@ -2677,7 +2783,12 @@
               </div>
               <div class="post-title">${escapeHtml(p.title)}</div>
               ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
-              ${p.url ? `<div><a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを開く ↗</a></div>` : ""}
+              ${(p.detailSummary || p.url) ? `
+                <div class="controls-row">
+                  ${p.detailSummary ? `<button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 詳細要約を読む</button>` : ""}
+                  ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを開く ↗</a>` : ""}
+                </div>
+              ` : ""}
             </div>
           `).join("")
         : '<div class="empty-box">該当する案件ログがありません。</div>';
@@ -2726,7 +2837,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (document.getElementById("profile-modal").classList.contains("open")) {
+      if (document.getElementById("detail-summary-modal").classList.contains("open")) {
+        closeDetailSummaryModal();
+      } else if (document.getElementById("profile-modal").classList.contains("open")) {
         closeProfileModal();
       } else if (document.getElementById("case-modal").classList.contains("open")) {
         closeCaseModal();
