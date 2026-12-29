@@ -85,7 +85,7 @@
       color: #fecaca;
     }
 
-    /* 固定4タブメニュー */
+    /* 固定5タブメニュー */
     .tab-nav-wrap {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -93,16 +93,16 @@
     .tab-nav {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 0 8px;
+      padding: 0 6px;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 2px;
     }
     .tab-btn {
       border: none;
       background: transparent;
       padding: 9px 4px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
@@ -111,7 +111,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       transition: color 0.15s, border-color 0.15s, background 0.15s;
       min-width: 0;
       overflow: hidden;
@@ -138,52 +138,6 @@
       flex-shrink: 0;
     }
     .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
-
-    /* 街頭演説サブタブ */
-    .speech-subtabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .speech-subtab-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 8px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s, border-color 0.15s;
-      white-space: nowrap;
-      min-width: 0;
-    }
-    .speech-subtab-btn:hover {
-      color: var(--navy);
-      background: rgba(255, 255, 255, 0.65);
-    }
-    .speech-subtab-btn.active {
-      background: #ffffff;
-      color: var(--blue);
-      border-color: var(--blue-border);
-      box-shadow: 0 1px 4px rgba(15, 35, 66, 0.08);
-    }
-    .speech-subtab-btn .tab-count {
-      background: #e2e8f0;
-      color: #475569;
-    }
-    .speech-subtab-btn.active .tab-count {
-      background: var(--blue-light);
-      color: var(--blue);
-    }
 
     /* ボタン */
     .btn {
@@ -291,6 +245,7 @@
       background: #ffffff;
       color: var(--text);
       font-family: inherit;
+      max-width: 100%;
     }
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
@@ -299,8 +254,9 @@
     }
     .search-box-wrap {
       position: relative;
-      flex: 1 1 240px;
-      min-width: 200px;
+      flex: 1 1 220px;
+      min-width: 180px;
+      max-width: 100%;
     }
     .search-box-wrap .input { width: 100%; padding-right: 32px; }
     .search-clear-btn {
@@ -902,6 +858,18 @@
       font-size: 13px;
     }
 
+    @media (max-width: 900px) {
+      .tab-btn {
+        font-size: 11.5px;
+        padding: 8px 2px;
+        gap: 3px;
+      }
+      .tab-count {
+        font-size: 9.5px;
+        padding: 1px 4px;
+      }
+    }
+
     @media (max-width: 820px) {
       .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
     }
@@ -913,31 +881,36 @@
       .tab-nav { padding: 0 2px; gap: 0; }
       .tab-btn {
         flex-direction: column;
-        padding: 6px 2px 5px;
+        padding: 6px 1px 5px;
         gap: 2px;
-        line-height: 1.2;
+        line-height: 1.15;
       }
       .tab-btn-head {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        font-size: 12px;
+        gap: 2px;
+        font-size: 11.5px;
       }
       .tab-btn-label {
-        font-size: clamp(8.5px, 2.4vw, 10.5px);
-        letter-spacing: -0.04em;
+        font-size: clamp(7.5px, 2.05vw, 9.5px);
+        letter-spacing: -0.05em;
         white-space: nowrap;
       }
       .tab-count {
-        font-size: 9px;
+        font-size: 8.5px;
         padding: 0 4px;
-        line-height: 1.4;
+        line-height: 1.35;
       }
-      .speech-subtab-btn {
-        font-size: 12.5px;
-        padding: 8px 4px;
-        gap: 4px;
+      .search-box-wrap {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .controls-row .select {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 12px;
+        padding: 7px 8px;
       }
       .app-main { padding: 12px 10px 36px; }
       .modal-backdrop { padding: 8px; }
@@ -976,7 +949,7 @@
   </style>
 </head>
 <body>
-  <!-- 最上部固定ヘッダー＆4タブメニュー -->
+  <!-- 最上部固定ヘッダー＆5タブメニュー -->
   <header class="app-header">
     <div class="header-top">
       <div class="brand-title">🏛️ 保守党 活動可視化ダッシュボード</div>
@@ -992,6 +965,10 @@
           <span class="tab-btn-head"><span>🎤</span><span class="tab-count" id="tc-speeches">0</span></span>
           <span class="tab-btn-label">街頭演説</span>
         </button>
+        <button type="button" class="tab-btn" id="tab-btn-questions" onclick="switchTab('questions', true)">
+          <span class="tab-btn-head"><span>🏛️</span><span class="tab-count" id="tc-questions">0</span></span>
+          <span class="tab-btn-label">議会質問</span>
+        </button>
         <button type="button" class="tab-btn" id="tab-btn-members" onclick="switchTab('members', true)">
           <span class="tab-btn-head"><span>👤</span><span class="tab-count" id="tc-members">0</span></span>
           <span class="tab-btn-label">人物プロフィール</span>
@@ -1004,7 +981,7 @@
     </div>
   </header>
 
-  <!-- メインコンテンツ（一般閲覧向け4タブ） -->
+  <!-- メインコンテンツ（一般閲覧向け5タブ） -->
   <main class="app-main">
     <!-- 1. タイムライン -->
     <section id="panel-timeline" class="tab-panel active">
@@ -1013,7 +990,7 @@
           <div class="section-head">
             <div>
               <h2 class="section-title">テーマ別活動タイムライン</h2>
-              <p class="section-desc">スプレッドシートの活動ログを地域・区分・テーマ・キーワードで横断検索できます。続報のある案件は経過ビューで確認可能です。</p>
+              <p class="section-desc">スプレッドシートの活動ログを地域・区分・年月・テーマ・キーワードで横断検索できます。続報のある案件は経過ビューで確認可能です。</p>
             </div>
             <span class="badge badge-blue" id="tl-count-badge">0件</span>
           </div>
@@ -1024,10 +1001,14 @@
             <select id="tl-role" class="select" onchange="onTimelineFilterChange()">
               <option value="all">区分：すべて</option>
             </select>
+            <select id="tl-ym" class="select" onchange="onTimelineFilterChange()">
+              <option value="all">年月：すべて</option>
+            </select>
             <div class="search-box-wrap">
               <input type="text" id="tl-search" class="input" placeholder="キーワード・氏名・都道府県・自治体・案件名で検索..." oninput="onTimelineFilterChange()" />
               <button type="button" id="tl-search-clear" class="search-clear-btn" onclick="clearTimelineSearch()" title="クリア">×</button>
             </div>
+            <button type="button" class="btn btn-sm" onclick="resetTimelineFilters()">↺ リセット</button>
           </div>
           <div class="chip-row" id="tl-theme-chips"></div>
           <div class="pref-filter-bar" id="tl-pref-bar">
@@ -1043,31 +1024,18 @@
       </div>
     </section>
 
-    <!-- 2. 街頭演説（サブタブ切り替え式＋検索・絞り込み） -->
+    <!-- 2. 街頭演説（演説要約のみ） -->
     <section id="panel-speeches" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
-          <!-- サブタブ：告知 / 演説要約 -->
-          <div class="speech-subtabs" role="tablist">
-            <button type="button" class="speech-subtab-btn" id="sp-subtab-notice" onclick="switchSpeechesSubTab('notice')">
-              <span>📣 告知</span>
-              <span class="tab-count" id="sp-badge-notice">0</span>
-            </button>
-            <button type="button" class="speech-subtab-btn active" id="sp-subtab-summary" onclick="switchSpeechesSubTab('summary')">
-              <span>📝 演説要約</span>
-              <span class="tab-count" id="sp-badge-summary">0</span>
-            </button>
-          </div>
-
           <div class="section-head">
             <div>
-              <h2 class="section-title" id="sp-view-title">📝 演説要約</h2>
-              <p class="section-desc" id="sp-view-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
+              <h2 class="section-title">🎤 演説要約</h2>
+              <p class="section-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
             </div>
             <span class="badge badge-blue" id="sp-count-badge">0件</span>
           </div>
 
-          <!-- 検索・絞り込み窓（人物プロフィールとデザイン統一） -->
           <div class="controls-row">
             <div class="search-box-wrap">
               <input type="text" id="sp-search" class="input" placeholder="氏名・自治体・タイトル・要約・詳細要約で検索..." oninput="onSpeechesFilterChange()" />
@@ -1079,6 +1047,9 @@
             <select id="sp-role" class="select" onchange="onSpeechesFilterChange()">
               <option value="all">区分：すべて</option>
             </select>
+            <select id="sp-ym" class="select" onchange="onSpeechesFilterChange()">
+              <option value="all">年月：すべて</option>
+            </select>
             <button type="button" class="btn btn-sm" id="sp-reset-btn" onclick="resetSpeechesFilters()">↺ リセット</button>
           </div>
         </div>
@@ -1087,7 +1058,41 @@
       </div>
     </section>
 
-    <!-- 3. 人物プロフィール -->
+    <!-- 3. 議会質問（詳細要約がある議会・行政・質問・委員会関連の活動） -->
+    <section id="panel-questions" class="tab-panel">
+      <div class="stack-md">
+        <div class="card stack-sm">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">🏛️ 議会質問</h2>
+              <p class="section-desc">国会・地方議会での質問や委員会質疑などのうち、詳細要約が登録されている活動を新しい順に表示しています。</p>
+            </div>
+            <span class="badge badge-blue" id="qs-count-badge">0件</span>
+          </div>
+
+          <div class="controls-row">
+            <div class="search-box-wrap">
+              <input type="text" id="qs-search" class="input" placeholder="氏名・自治体・タイトル・要約・詳細要約で検索..." oninput="onQuestionsFilterChange()" />
+              <button type="button" id="qs-search-clear" class="search-clear-btn" onclick="clearQuestionsSearch()" title="クリア">×</button>
+            </div>
+            <select id="qs-region" class="select" onchange="onQuestionsFilterChange()">
+              <option value="all">地域：すべて</option>
+            </select>
+            <select id="qs-role" class="select" onchange="onQuestionsFilterChange()">
+              <option value="all">区分：すべて</option>
+            </select>
+            <select id="qs-ym" class="select" onchange="onQuestionsFilterChange()">
+              <option value="all">年月：すべて</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="qs-reset-btn" onclick="resetQuestionsFilters()">↺ リセット</button>
+          </div>
+        </div>
+
+        <div id="qs-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- 4. 人物プロフィール -->
     <section id="panel-members" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
@@ -1130,7 +1135,7 @@
       </div>
     </section>
 
-    <!-- 4. 統計・日本地図（日本地図が一番上） -->
+    <!-- 5. 統計・日本地図（日本地図が一番上） -->
     <section id="panel-stats" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
@@ -1657,6 +1662,35 @@
       return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
     }
 
+    function getPostYearMonth(dateStr) {
+      const ymd = normalizeYmd(dateStr);
+      if (ymd) return ymd.slice(0, 7);
+      const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{1,2})/);
+      if (!m) return "";
+      return `${m[1]}-${m[2].padStart(2, "0")}`;
+    }
+
+    function formatYearMonthLabel(ym) {
+      const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ym;
+      return `${m[1]}年${parseInt(m[2], 10)}月`;
+    }
+
+    function getAvailableYearMonths() {
+      const set = new Set();
+      posts.forEach(p => {
+        const ym = getPostYearMonth(p.date);
+        if (ym) set.add(ym);
+      });
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function isQuestionPost(p) {
+      if (!p || !p.detailSummary) return false;
+      if (p.theme === "議会・行政への働きかけ") return true;
+      return /質問|委員会|議会/.test(p.title || "");
+    }
+
     function isWithinDays(dateStr, days) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return false;
       const d = new Date(dateStr + "T00:00:00");
@@ -1781,8 +1815,6 @@
     let members = [];
     let posts = [];
     let currentTab = "timeline";
-    let speechesSubTab = "summary";
-    let speechesSubTabExplicit = false;
     let pendingAdminPane = "";
     let selectedTheme = "all";
     let selectedTimelinePref = "";
@@ -1792,6 +1824,7 @@
     let activeCaseId = "";
     let activeProfileName = "";
     let pendingUrlRegion = "";
+    let pendingUrlYm = "";
     let watchKeywords = loadWatchKeywords();
 
     function loadWatchKeywords() {
@@ -1817,19 +1850,31 @@
         if (currentTab === "timeline") {
           const reg = document.getElementById("tl-region").value;
           const role = document.getElementById("tl-role").value;
+          const ym = document.getElementById("tl-ym").value;
           const q = document.getElementById("tl-search").value.trim();
           if (reg && reg !== "all") p.set("region", reg);
           if (role && role !== "all") p.set("role", role);
+          if (ym && ym !== "all") p.set("ym", ym);
           if (selectedTheme && selectedTheme !== "all") p.set("theme", selectedTheme);
           if (selectedTimelinePref) p.set("pref", selectedTimelinePref);
           if (q) p.set("q", q);
         } else if (currentTab === "speeches") {
-          p.set("sub", speechesSubTab);
           const reg = document.getElementById("sp-region").value;
           const role = document.getElementById("sp-role").value;
+          const ym = document.getElementById("sp-ym").value;
           const q = document.getElementById("sp-search").value.trim();
           if (reg && reg !== "all") p.set("region", reg);
           if (role && role !== "all") p.set("role", role);
+          if (ym && ym !== "all") p.set("ym", ym);
+          if (q) p.set("q", q);
+        } else if (currentTab === "questions") {
+          const reg = document.getElementById("qs-region").value;
+          const role = document.getElementById("qs-role").value;
+          const ym = document.getElementById("qs-ym").value;
+          const q = document.getElementById("qs-search").value.trim();
+          if (reg && reg !== "all") p.set("region", reg);
+          if (role && role !== "all") p.set("role", role);
+          if (ym && ym !== "all") p.set("ym", ym);
           if (q) p.set("q", q);
         } else if (currentTab === "members") {
           const reg = document.getElementById("mb-region").value;
@@ -1854,26 +1899,23 @@
       try {
         const p = new URLSearchParams(window.location.search);
         const tab = p.get("tab");
-        if (tab && ["timeline", "speeches", "members", "stats"].includes(tab)) {
+        if (tab && ["timeline", "speeches", "questions", "members", "stats"].includes(tab)) {
           currentTab = tab;
         } else if (tab && ["watch", "area", "qc"].includes(tab)) {
           // 旧URL（監視・エリア・データチェック）はエラーにせず管理用モーダルで開く
           currentTab = "timeline";
           pendingAdminPane = tab;
         }
-        const sub = p.get("sub");
-        if (sub && ["notice", "summary"].includes(sub)) {
-          speechesSubTab = sub;
-          speechesSubTabExplicit = true;
-        }
+        // &sub= が付いていてもエラーにせずそのまま要約一覧を表示
+
         const regRaw = p.get("region");
         const reg = regRaw ? normalizeRegion(regRaw) : "";
         if (reg) {
           pendingUrlRegion = reg;
           if (getRegionBlocks().includes(reg)) {
-            if (currentTab === "speeches") {
-              document.getElementById("sp-region").value = reg;
-            } else {
+            if (currentTab === "speeches") document.getElementById("sp-region").value = reg;
+            else if (currentTab === "questions") document.getElementById("qs-region").value = reg;
+            else {
               document.getElementById("tl-region").value = reg;
               document.getElementById("mb-region").value = reg;
             }
@@ -1883,12 +1925,16 @@
         const roleRaw = p.get("role");
         const role = roleRaw ? normalizeRole(roleRaw) : "";
         if (role && ROLE_OPTIONS.includes(role)) {
-          if (currentTab === "speeches") {
-            document.getElementById("sp-role").value = role;
-          } else {
+          if (currentTab === "speeches") document.getElementById("sp-role").value = role;
+          else if (currentTab === "questions") document.getElementById("qs-role").value = role;
+          else {
             document.getElementById("tl-role").value = role;
             document.getElementById("mb-role").value = role;
           }
+        }
+        const ymRaw = (p.get("ym") || "").trim();
+        if (/^\d{4}-\d{2}$/.test(ymRaw)) {
+          pendingUrlYm = ymRaw;
         }
         const theme = p.get("theme");
         if (theme && THEMES.includes(theme)) selectedTheme = theme;
@@ -1904,6 +1950,7 @@
         if (q) {
           if (currentTab === "members") document.getElementById("mb-search").value = q;
           else if (currentTab === "speeches") document.getElementById("sp-search").value = q;
+          else if (currentTab === "questions") document.getElementById("qs-search").value = q;
           else document.getElementById("tl-search").value = q;
         }
         const sort = p.get("sort");
@@ -1962,12 +2009,14 @@
       }
 
       refreshRegionSelectOptions();
+      refreshYearMonthOptions();
+
       if (pendingUrlRegion) {
         const blocks = getRegionBlocks();
         if (blocks.includes(pendingUrlRegion)) {
-          if (currentTab === "speeches") {
-            document.getElementById("sp-region").value = pendingUrlRegion;
-          } else {
+          if (currentTab === "speeches") document.getElementById("sp-region").value = pendingUrlRegion;
+          else if (currentTab === "questions") document.getElementById("qs-region").value = pendingUrlRegion;
+          else {
             document.getElementById("tl-region").value = pendingUrlRegion;
             document.getElementById("mb-region").value = pendingUrlRegion;
           }
@@ -1975,17 +2024,14 @@
         pendingUrlRegion = "";
       }
 
-      // 街頭演説の初期サブタブ決定（URL未指定＆未操作の場合：告知0件なら要約、それ以外は件数の多い方）
-      if (!speechesSubTabExplicit) {
-        const todayYmd = getTodayYmd();
-        const noticeCnt = posts.filter(p => p.theme === "組織・選挙・街宣" && normalizeYmd(p.date) >= todayYmd).length;
-        const summaryCnt = posts.filter(p => !!p.detailSummary).length;
-        if (noticeCnt === 0) {
-          speechesSubTab = "summary";
-        } else {
-          speechesSubTab = noticeCnt >= summaryCnt ? "notice" : "summary";
+      if (pendingUrlYm) {
+        const yms = getAvailableYearMonths();
+        if (yms.includes(pendingUrlYm)) {
+          if (currentTab === "speeches") document.getElementById("sp-ym").value = pendingUrlYm;
+          else if (currentTab === "questions") document.getElementById("qs-ym").value = pendingUrlYm;
+          else if (currentTab === "timeline") document.getElementById("tl-ym").value = pendingUrlYm;
         }
-        if (currentTab === "speeches") syncUrlParams();
+        pendingUrlYm = "";
       }
 
       populateActivityMemberSelect();
@@ -2087,11 +2133,11 @@
     // 7. タブ切り替え＆初期化
     // =========================================================
     function switchTab(tab, scrollToTop = false) {
-      if (!["timeline", "speeches", "members", "stats"].includes(tab)) {
+      if (!["timeline", "speeches", "questions", "members", "stats"].includes(tab)) {
         tab = "timeline";
       }
       currentTab = tab;
-      ["timeline", "speeches", "members", "stats"].forEach(t => {
+      ["timeline", "speeches", "questions", "members", "stats"].forEach(t => {
         document.getElementById("tab-btn-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("active", t === tab);
       });
@@ -2106,7 +2152,7 @@
       const blocks = getRegionBlocks();
       const regHtml = '<option value="all">地域：すべて</option>' +
         blocks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
-      ["tl-region", "sp-region", "mb-region", "dg-region"].forEach(id => {
+      ["tl-region", "sp-region", "qs-region", "mb-region", "dg-region"].forEach(id => {
         const sel = document.getElementById(id);
         const prev = sel.value || "all";
         sel.innerHTML = regHtml;
@@ -2116,12 +2162,28 @@
       });
     }
 
+    function refreshYearMonthOptions() {
+      const yms = getAvailableYearMonths();
+      const ymHtml = '<option value="all">年月：すべて</option>' +
+        yms.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatYearMonthLabel(ym))}</option>`).join("");
+      ["tl-ym", "sp-ym", "qs-ym"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value || "all";
+        sel.innerHTML = ymHtml;
+        if (prev === "all" || yms.includes(prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
     function initSelectOptions() {
       refreshRegionSelectOptions();
+      refreshYearMonthOptions();
       const roleHtml = '<option value="all">区分：すべて</option>' +
         ROLE_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join("");
 
-      ["tl-role", "sp-role", "mb-role", "stagnant-role"].forEach(id => {
+      ["tl-role", "sp-role", "qs-role", "mb-role", "stagnant-role"].forEach(id => {
         document.getElementById(id).innerHTML = roleHtml;
       });
       document.getElementById("am-theme").innerHTML = THEMES.map(t => `<option value="${t}">${t}</option>`).join("");
@@ -2136,9 +2198,11 @@
     function updateClearButtons() {
       const tlQ = document.getElementById("tl-search").value.trim();
       const spQ = document.getElementById("sp-search").value.trim();
+      const qsQ = document.getElementById("qs-search").value.trim();
       const mbQ = document.getElementById("mb-search").value.trim();
       document.getElementById("tl-search-clear").classList.toggle("show", !!tlQ);
       document.getElementById("sp-search-clear").classList.toggle("show", !!spQ);
+      document.getElementById("qs-search-clear").classList.toggle("show", !!qsQ);
       document.getElementById("mb-search-clear").classList.toggle("show", !!mbQ);
     }
 
@@ -2184,6 +2248,38 @@
       return `<img class="avatar-img" src="${escapeHtml(src)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.outerHTML='<div class=avatar-fallback>${initial}</div>'" />`;
     }
 
+    function renderSummaryCardHtml(p) {
+      return `
+        <article class="post-card">
+          <div class="chip-row" style="align-items:center;">
+            <span class="badge badge-gray">${escapeHtml(p.date || "日付未設定")}</span>
+            <span class="badge ${getRoleBadgeClass(p.role)}">${escapeHtml(p.role)}</span>
+            <span class="badge badge-blue">${escapeHtml(p.region)}</span>
+            ${p.city ? `<span class="badge badge-gray">📍 ${escapeHtml(p.city)}</span>` : ""}
+          </div>
+          <div class="post-title">${escapeHtml(p.title)}</div>
+          <div style="font-size:12px; color:var(--muted); font-weight:700;">
+            👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
+          </div>
+          <div class="post-footer">
+            <button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 要約を読む</button>
+            ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポスト／動画を見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+          </div>
+        </article>
+      `;
+    }
+
+    function matchesSummaryTabFilter(p, reg, role, ym, qNoSpace) {
+      if (reg !== "all" && p.region !== reg) return false;
+      if (role !== "all" && p.role !== role) return false;
+      if (ym !== "all" && getPostYearMonth(p.date) !== ym) return false;
+      if (qNoSpace) {
+        const hayNoSpace = stripSpaces(`${p.memberName} ${p.city} ${p.title} ${p.summary} ${p.detailSummary}`);
+        if (!hayNoSpace.includes(qNoSpace)) return false;
+      }
+      return true;
+    }
+
     // =========================================================
     // 9. タブ1：タイムライン
     // =========================================================
@@ -2199,6 +2295,16 @@
     }
 
     function clearTimelinePref() {
+      selectedTimelinePref = "";
+      onTimelineFilterChange();
+    }
+
+    function resetTimelineFilters() {
+      document.getElementById("tl-search").value = "";
+      document.getElementById("tl-region").value = "all";
+      document.getElementById("tl-role").value = "all";
+      document.getElementById("tl-ym").value = "all";
+      selectedTheme = "all";
       selectedTimelinePref = "";
       onTimelineFilterChange();
     }
@@ -2246,6 +2352,7 @@
 
       const reg = document.getElementById("tl-region").value;
       const role = document.getElementById("tl-role").value;
+      const ym = document.getElementById("tl-ym").value;
       const qRaw = document.getElementById("tl-search").value.trim();
       const qNoSpace = stripSpaces(qRaw);
       const caseMap = getCaseCountMap();
@@ -2253,6 +2360,7 @@
       const filtered = posts.filter(p => {
         if (reg !== "all" && p.region !== reg) return false;
         if (role !== "all" && p.role !== role) return false;
+        if (ym !== "all" && getPostYearMonth(p.date) !== ym) return false;
         if (selectedTheme !== "all" && p.theme !== selectedTheme) return false;
         if (selectedTimelinePref) {
           if (getPostMemberPref(p) !== selectedTimelinePref) return false;
@@ -2290,15 +2398,8 @@
     }
 
     // =========================================================
-    // 9.5. タブ2：街頭演説（サブタブ切り替え＋検索・絞り込み）
+    // 9.5. タブ2：街頭演説（演説要約のみ）
     // =========================================================
-    function switchSpeechesSubTab(sub) {
-      speechesSubTab = sub === "notice" ? "notice" : "summary";
-      speechesSubTabExplicit = true;
-      syncUrlParams();
-      renderSpeeches();
-    }
-
     function onSpeechesFilterChange() {
       updateClearButtons();
       syncUrlParams();
@@ -2314,118 +2415,88 @@
       document.getElementById("sp-search").value = "";
       document.getElementById("sp-region").value = "all";
       document.getElementById("sp-role").value = "all";
+      document.getElementById("sp-ym").value = "all";
       onSpeechesFilterChange();
     }
 
-    function matchesSpeechesFilter(p, reg, role, qNoSpace) {
-      if (reg !== "all" && p.region !== reg) return false;
-      if (role !== "all" && p.role !== role) return false;
-      if (qNoSpace) {
-        const hayNoSpace = stripSpaces(`${p.memberName} ${p.city} ${p.title} ${p.summary} ${p.detailSummary}`);
-        if (!hayNoSpace.includes(qNoSpace)) return false;
-      }
-      return true;
-    }
-
     function renderSpeeches() {
-      const todayYmd = getTodayYmd();
       const reg = document.getElementById("sp-region").value;
       const role = document.getElementById("sp-role").value;
+      const ym = document.getElementById("sp-ym").value;
       const qRaw = document.getElementById("sp-search").value.trim();
       const qNoSpace = stripSpaces(qRaw);
-      const hasFilter = reg !== "all" || role !== "all" || !!qNoSpace;
+      const hasFilter = reg !== "all" || role !== "all" || ym !== "all" || !!qNoSpace;
 
-      // 告知（テーマ「組織・選挙・街宣」かつ日付が今日以降・昇順）
-      const allNotices = posts
-        .filter(p => {
-          if (p.theme !== "組織・選挙・街宣") return false;
-          const ymd = normalizeYmd(p.date);
-          return ymd && ymd >= todayYmd;
-        })
-        .sort((a, b) => normalizeYmd(a.date).localeCompare(normalizeYmd(b.date)));
-
-      // 演説要約（詳細要約 M列あり・テーマ不問・降順）
       const allSummaries = posts
         .filter(p => !!p.detailSummary)
         .sort((a, b) => (normalizeYmd(b.date) || b.date || "").localeCompare(normalizeYmd(a.date) || a.date || ""));
 
-      const filteredNotices = allNotices.filter(p => matchesSpeechesFilter(p, reg, role, qNoSpace));
-      const filteredSummaries = allSummaries.filter(p => matchesSpeechesFilter(p, reg, role, qNoSpace));
+      const filteredSummaries = allSummaries.filter(p => matchesSummaryTabFilter(p, reg, role, ym, qNoSpace));
 
-      // 件数バッジ更新
       document.getElementById("tc-speeches").textContent = allSummaries.length;
-      document.getElementById("sp-badge-notice").textContent = filteredNotices.length;
-      document.getElementById("sp-badge-summary").textContent = filteredSummaries.length;
-
-      // サブタブ選択状態
-      document.getElementById("sp-subtab-notice").classList.toggle("active", speechesSubTab === "notice");
-      document.getElementById("sp-subtab-summary").classList.toggle("active", speechesSubTab === "summary");
+      document.getElementById("sp-count-badge").textContent = `${filteredSummaries.length}件`;
 
       const listEl = document.getElementById("sp-list");
-
-      if (speechesSubTab === "notice") {
-        document.getElementById("sp-view-title").textContent = "📣 告知（開催予定）";
-        document.getElementById("sp-view-desc").textContent = "今後開催予定の街頭演説・辻立ち等の告知を、日程の近い順に表示しています。";
-        document.getElementById("sp-count-badge").textContent = `${filteredNotices.length}件`;
-
-        if (!filteredNotices.length) {
-          const emptyMsg = hasFilter ? "条件に合うものがありません" : "現在、開催予定の告知はありません";
-          listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
-          return;
-        }
-
-        listEl.innerHTML = filteredNotices.map(p => `
-          <article class="post-card">
-            <div class="chip-row" style="align-items:center;">
-              <span class="badge badge-green">${escapeHtml(p.date)}</span>
-              <span class="badge ${getRoleBadgeClass(p.role)}">${escapeHtml(p.role)}</span>
-              <span class="badge badge-blue">${escapeHtml(p.region)}</span>
-              ${p.city ? `<span class="badge badge-gray">📍 ${escapeHtml(p.city)}</span>` : ""}
-            </div>
-            <div class="post-title">${escapeHtml(p.title)}</div>
-            <div style="font-size:12px; color:var(--muted); font-weight:700;">
-              👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
-            </div>
-            ${p.summary ? `<div class="post-summary">${escapeHtml(p.summary)}</div>` : ""}
-            <div class="post-footer" style="justify-content:flex-end;">
-              ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポストを見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
-            </div>
-          </article>
-        `).join("");
-      } else {
-        document.getElementById("sp-view-title").textContent = "📝 演説要約";
-        document.getElementById("sp-view-desc").textContent = "街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。";
-        document.getElementById("sp-count-badge").textContent = `${filteredSummaries.length}件`;
-
-        if (!filteredSummaries.length) {
-          const emptyMsg = hasFilter ? "条件に合うものがありません" : "まだ要約はありません";
-          listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
-          return;
-        }
-
-        listEl.innerHTML = filteredSummaries.map(p => `
-          <article class="post-card">
-            <div class="chip-row" style="align-items:center;">
-              <span class="badge badge-gray">${escapeHtml(p.date || "日付未設定")}</span>
-              <span class="badge ${getRoleBadgeClass(p.role)}">${escapeHtml(p.role)}</span>
-              <span class="badge badge-blue">${escapeHtml(p.region)}</span>
-              ${p.city ? `<span class="badge badge-gray">📍 ${escapeHtml(p.city)}</span>` : ""}
-            </div>
-            <div class="post-title">${escapeHtml(p.title)}</div>
-            <div style="font-size:12px; color:var(--muted); font-weight:700;">
-              👤 ${escapeHtml(p.memberName)}${p.city ? `（${escapeHtml(p.city)}）` : ""}
-            </div>
-            <div class="post-footer">
-              <button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryModal(${p.idx})">📝 要約を読む</button>
-              ${p.url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">元ポスト／動画を見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
-            </div>
-          </article>
-        `).join("");
+      if (!filteredSummaries.length) {
+        const emptyMsg = hasFilter ? "条件に合うものがありません" : "まだ要約はありません";
+        listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
+        return;
       }
+
+      listEl.innerHTML = filteredSummaries.map(p => renderSummaryCardHtml(p)).join("");
     }
 
     // =========================================================
-    // 10. タブ3：人物プロフィール＆管理用（90日停滞検知）
+    // 9.6. タブ3：議会質問（詳細要約がある議会・行政・質問・委員会関連）
+    // =========================================================
+    function onQuestionsFilterChange() {
+      updateClearButtons();
+      syncUrlParams();
+      renderQuestions();
+    }
+
+    function clearQuestionsSearch() {
+      document.getElementById("qs-search").value = "";
+      onQuestionsFilterChange();
+    }
+
+    function resetQuestionsFilters() {
+      document.getElementById("qs-search").value = "";
+      document.getElementById("qs-region").value = "all";
+      document.getElementById("qs-role").value = "all";
+      document.getElementById("qs-ym").value = "all";
+      onQuestionsFilterChange();
+    }
+
+    function renderQuestions() {
+      const reg = document.getElementById("qs-region").value;
+      const role = document.getElementById("qs-role").value;
+      const ym = document.getElementById("qs-ym").value;
+      const qRaw = document.getElementById("qs-search").value.trim();
+      const qNoSpace = stripSpaces(qRaw);
+      const hasFilter = reg !== "all" || role !== "all" || ym !== "all" || !!qNoSpace;
+
+      const allQuestions = posts
+        .filter(p => isQuestionPost(p))
+        .sort((a, b) => (normalizeYmd(b.date) || b.date || "").localeCompare(normalizeYmd(a.date) || a.date || ""));
+
+      const filteredQuestions = allQuestions.filter(p => matchesSummaryTabFilter(p, reg, role, ym, qNoSpace));
+
+      document.getElementById("tc-questions").textContent = allQuestions.length;
+      document.getElementById("qs-count-badge").textContent = `${filteredQuestions.length}件`;
+
+      const listEl = document.getElementById("qs-list");
+      if (!filteredQuestions.length) {
+        const emptyMsg = hasFilter ? "条件に合うものがありません" : "条件に合うものがありません";
+        listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filteredQuestions.map(p => renderSummaryCardHtml(p)).join("");
+    }
+
+    // =========================================================
+    // 10. タブ4：人物プロフィール＆管理用（90日停滞検知）
     // =========================================================
     function renderStagnantSection() {
       const roleFilter = document.getElementById("stagnant-role").value;
@@ -2647,7 +2718,7 @@
     }
 
     // =========================================================
-    // 11. タブ4：統計・日本地図
+    // 11. タブ5：統計・日本地図
     // =========================================================
     function setHeatmapMode(mode) {
       heatmapMode = mode;
@@ -2756,6 +2827,7 @@
         document.getElementById("tl-search").value = "";
         document.getElementById("tl-region").value = "all";
         document.getElementById("tl-role").value = "all";
+        document.getElementById("tl-ym").value = "all";
         selectedTheme = "all";
         updateClearButtons();
         switchTab("timeline", true);
@@ -3230,6 +3302,7 @@
       updateClearButtons();
       renderTimeline();
       renderSpeeches();
+      renderQuestions();
       renderMembers();
       renderStats();
       renderWatchTab();
