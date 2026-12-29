@@ -139,7 +139,7 @@
     }
     .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
 
-    /* 議会質問 表示切り替え（質問ごと／項目ごと） */
+    /* 表示切り替え（演説ごと／項目ごと・質問ごと／項目ごと） */
     .mode-switch-bar {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1076,16 +1076,28 @@
       </div>
     </section>
 
-    <!-- 2. 街頭演説（演説要約のみ・議会質問は除外） -->
+    <!-- 2. 街頭演説（演説ごと／項目ごと 表示切り替え対応） -->
     <section id="panel-speeches" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
+          <!-- 表示切り替え：演説ごと / 項目ごと -->
+          <div class="mode-switch-bar" role="tablist">
+            <button type="button" class="mode-switch-btn active" id="sp-mode-btn-speeches" onclick="switchSpeechesViewMode('speeches')">
+              <span>📋 演説ごと</span>
+              <span class="tab-count" id="sp-mode-count-speeches">0</span>
+            </button>
+            <button type="button" class="mode-switch-btn" id="sp-mode-btn-items" onclick="switchSpeechesViewMode('items')">
+              <span>🏷️ 項目ごと</span>
+              <span class="tab-count" id="sp-mode-count-items">0</span>
+            </button>
+          </div>
+
           <div class="section-head">
             <div>
-              <h2 class="section-title">🎤 演説要約</h2>
-              <p class="section-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
+              <h2 class="section-title" id="sp-view-title">🎤 演説要約</h2>
+              <p class="section-desc" id="sp-view-desc">街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。</p>
             </div>
-            <span class="badge badge-blue" id="sp-count-badge">0件</span>
+            <span class="badge badge-blue" id="sp-count-badge">演説 0件</span>
           </div>
 
           <div class="controls-row">
@@ -1093,6 +1105,9 @@
               <input type="text" id="sp-search" class="input" placeholder="氏名・自治体・タイトル・要約・詳細要約で検索..." oninput="onSpeechesFilterChange()" />
               <button type="button" id="sp-search-clear" class="search-clear-btn" onclick="clearSpeechesSearch()" title="クリア">×</button>
             </div>
+            <select id="sp-theme" class="select" style="display:none;" onchange="onSpeechesFilterChange()">
+              <option value="all">テーマ：すべて</option>
+            </select>
             <select id="sp-region" class="select" onchange="onSpeechesFilterChange()">
               <option value="all">地域：すべて</option>
             </select>
@@ -1543,11 +1558,27 @@
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=0&single=true&output=csv";
     const ACTIVITY_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=629533020&single=true&output=csv";
     const QUESTION_ITEMS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=1671898259&single=true&output=csv";
+    const SPEECH_ITEMS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGLmKVrhti34JX_LNFZQuQV03ueAJFi-daSX-QGcjhX4lOMLQPt0xc2IQ07-7HMNBkHDOi4fECsBMR/pub?gid=669979842&single=true&output=csv";
 
     const REGION_BLOCK_ORDER = ["全国", "北海道", "東北", "北関東", "東京", "南関東", "中部", "近畿", "中国・四国", "九州"];
     const ROLE_OPTIONS = ["党公式", "国会議員・党幹部", "支部長・組織運動部長", "地方議員", "公認予定者", "政策委員"];
     const THEMES = ["外国人・移民問題", "モスク・宗教施設関連", "議会・行政への働きかけ", "組織・選挙・街宣", "その他"];
     const QUESTION_ITEM_THEME_ORDER = ["外国人・移民", "民泊", "税・財政", "教育", "福祉・医療", "防災", "その他"];
+    const SPEECH_ITEM_THEME_ORDER = [
+      "消費税減税",
+      "外国人・国保／生活保護",
+      "移民政策・多文化共生",
+      "生活ルール・文化",
+      "モスク・宗教施設",
+      "民泊",
+      "太陽光・再エネ",
+      "教育・教科書",
+      "防犯・防災",
+      "福祉・医療",
+      "経済・産業・農業",
+      "地域課題・行政改革",
+      "選挙・組織"
+    ];
     const THEME_COLORS = {
       "外国人・移民問題": "#dc2626",
       "モスク・宗教施設関連": "#7c3aed",
@@ -1755,6 +1786,10 @@
         const ym = getPostYearMonth(item.date || item.actDate);
         if (ym) set.add(ym);
       });
+      speechItems.forEach(item => {
+        const ym = getPostYearMonth(item.date || item.actDate);
+        if (ym) set.add(ym);
+      });
       return Array.from(set).sort((a, b) => b.localeCompare(a));
     }
 
@@ -1769,6 +1804,25 @@
         if (b === "その他" && a !== "その他") return -1;
         const ia = QUESTION_ITEM_THEME_ORDER.indexOf(a);
         const ib = QUESTION_ITEM_THEME_ORDER.indexOf(b);
+        const wa = ia === -1 ? 999 : ia;
+        const wb = ib === -1 ? 999 : ib;
+        if (wa !== wb) return wa - wb;
+        return a.localeCompare(b, "ja");
+      });
+      return list;
+    }
+
+    function getAvailableSpeechItemThemes() {
+      const set = new Set();
+      speechItems.forEach(item => {
+        if (item.theme) set.add(item.theme);
+      });
+      const list = Array.from(set);
+      list.sort((a, b) => {
+        if (a === "その他" && b !== "その他") return 1;
+        if (b === "その他" && a !== "その他") return -1;
+        const ia = SPEECH_ITEM_THEME_ORDER.indexOf(a);
+        const ib = SPEECH_ITEM_THEME_ORDER.indexOf(b);
         const wa = ia === -1 ? 999 : ia;
         const wb = ib === -1 ? 999 : ib;
         if (wa !== wb) return wa - wb;
@@ -1816,6 +1870,17 @@
       if (t.includes("教育")) return "badge-blue";
       if (t.includes("福祉") || t.includes("医療")) return "badge-green";
       if (t.includes("防災")) return "badge-purple";
+      return "badge-gray";
+    }
+
+    function getSpeechItemThemeBadgeClass(theme) {
+      const t = String(theme || "").trim();
+      if (t.includes("消費税") || t.includes("減税") || t.includes("行政改革") || t.includes("地域課題")) return "badge-navy";
+      if (t.includes("外国人") || t.includes("国保") || t.includes("生活保護") || t.includes("移民") || t.includes("多文化")) return "badge-red";
+      if (t.includes("民泊") || t.includes("生活ルール") || t.includes("文化")) return "badge-amber";
+      if (t.includes("モスク") || t.includes("宗教") || t.includes("防犯") || t.includes("防災")) return "badge-purple";
+      if (t.includes("太陽光") || t.includes("再エネ") || t.includes("福祉") || t.includes("医療")) return "badge-green";
+      if (t.includes("教育") || t.includes("教科書") || t.includes("経済") || t.includes("産業") || t.includes("農業")) return "badge-blue";
       return "badge-gray";
     }
 
@@ -1923,7 +1988,9 @@
     let members = [];
     let posts = [];
     let questionItems = [];
+    let speechItems = [];
     let currentTab = "timeline";
+    let speechesViewMode = "speeches";
     let questionsViewMode = "questions";
     let pendingAdminPane = "";
     let selectedTheme = "all";
@@ -1935,6 +2002,7 @@
     let activeProfileName = "";
     let pendingUrlRegion = "";
     let pendingUrlYm = "";
+    let pendingUrlSpTheme = "";
     let pendingUrlQsTheme = "";
     let watchKeywords = loadWatchKeywords();
 
@@ -1970,13 +2038,16 @@
           if (selectedTimelinePref) p.set("pref", selectedTimelinePref);
           if (q) p.set("q", q);
         } else if (currentTab === "speeches") {
+          if (speechesViewMode === "items") p.set("mode", "items");
           const reg = document.getElementById("sp-region").value;
           const role = document.getElementById("sp-role").value;
           const ym = document.getElementById("sp-ym").value;
+          const theme = document.getElementById("sp-theme").value;
           const q = document.getElementById("sp-search").value.trim();
           if (reg && reg !== "all") p.set("region", reg);
           if (role && role !== "all") p.set("role", role);
           if (ym && ym !== "all") p.set("ym", ym);
+          if (speechesViewMode === "items" && theme && theme !== "all") p.set("theme", theme);
           if (q) p.set("q", q);
         } else if (currentTab === "questions") {
           if (questionsViewMode === "items") p.set("mode", "items");
@@ -2022,6 +2093,9 @@
         }
 
         const mode = p.get("mode");
+        if (currentTab === "speeches" && (mode === "items" || mode === "speeches")) {
+          speechesViewMode = mode;
+        }
         if (currentTab === "questions" && (mode === "items" || mode === "questions")) {
           questionsViewMode = mode;
         }
@@ -2056,7 +2130,9 @@
         }
         const theme = p.get("theme");
         if (theme) {
-          if (currentTab === "questions") {
+          if (currentTab === "speeches") {
+            pendingUrlSpTheme = theme;
+          } else if (currentTab === "questions") {
             pendingUrlQsTheme = theme;
           } else if (THEMES.includes(theme)) {
             selectedTheme = theme;
@@ -2104,6 +2180,19 @@
       }
     }
 
+    async function fetchSpeechItemsCsvText(bust) {
+      try {
+        const res = await fetch(SPEECH_ITEMS_CSV_URL + bust);
+        if (!res.ok) return "";
+        const text = await res.text();
+        const trimmed = String(text || "").trim();
+        if (!trimmed || /^<!doctype|^<html/i.test(trimmed)) return "";
+        return text;
+      } catch (e) {
+        return "";
+      }
+    }
+
     async function syncAll(force = false) {
       const subEl = document.getElementById("header-sub");
       const adminSyncEl = document.getElementById("admin-sync-status");
@@ -2116,10 +2205,11 @@
       const bust = force ? `&_t=${Date.now()}` : "";
 
       try {
-        const [mRes, aRes, qiText] = await Promise.all([
+        const [mRes, aRes, qiText, siText] = await Promise.all([
           fetch(SHEET_CSV_URL + bust),
           fetch(ACTIVITY_CSV_URL + bust),
-          fetchQuestionItemsCsvText(bust)
+          fetchQuestionItemsCsvText(bust),
+          fetchSpeechItemsCsvText(bust)
         ]);
         if (!mRes.ok || !aRes.ok) throw new Error("CSV取得エラー");
         const [mText, aText] = await Promise.all([mRes.text(), aRes.text()]);
@@ -2127,6 +2217,7 @@
         members = parseMembersCsv(mText);
         posts = parseActivitiesCsv(aText);
         questionItems = qiText ? parseQuestionItemsCsv(qiText) : [];
+        speechItems = siText ? parseSpeechItemsCsv(siText) : [];
 
         const latestDate = posts.map(p => p.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || "—";
         const statusText = `名簿${members.length}名 ／ 活動${posts.length}件 ／ 最終更新 ${latestDate}`;
@@ -2149,6 +2240,7 @@
 
       refreshRegionSelectOptions();
       refreshYearMonthOptions();
+      refreshSpeechItemThemeOptions();
       refreshQuestionItemThemeOptions();
 
       if (pendingUrlRegion) {
@@ -2172,6 +2264,14 @@
           else if (currentTab === "timeline") document.getElementById("tl-ym").value = pendingUrlYm;
         }
         pendingUrlYm = "";
+      }
+
+      if (pendingUrlSpTheme) {
+        const sThemes = getAvailableSpeechItemThemes();
+        if (sThemes.includes(pendingUrlSpTheme)) {
+          document.getElementById("sp-theme").value = pendingUrlSpTheme;
+        }
+        pendingUrlSpTheme = "";
       }
 
       if (pendingUrlQsTheme) {
@@ -2322,6 +2422,51 @@
       return list;
     }
 
+    function parseSpeechItemsCsv(text) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) return [];
+      const h = rows[0];
+      const iDate = findColIndex(h, ["日付", "演説日"], 0);
+      const iName = findColIndex(h, ["氏名", "メンバー"], 1);
+      const iPlace = findColIndex(h, ["場所", "自治体"], 2);
+      const iTheme = findColIndex(h, ["テーマ", "分類"], 3);
+      const iItemTitle = findColIndex(h, ["項目タイトル", "項目"], 4);
+      const iExcerpt = findColIndex(h, ["抜粋", "要点"], 5);
+      const iUrl = findColIndex(h, ["元URL", "URL"], 6);
+      const iActDate = findColIndex(h, ["活動日付"], 7);
+      const iActTitle = findColIndex(h, ["活動タイトル"], 8);
+
+      const list = [];
+      rows.slice(1).forEach((r, idx) => {
+        const date = String(r[iDate] || "").trim().replace(/\//g, "-");
+        const memberName = String(r[iName] || "").trim();
+        const place = String(r[iPlace] || "").trim();
+        const theme = String(r[iTheme] || "").trim() || "その他";
+        const itemTitle = String(r[iItemTitle] || "").trim();
+        const excerpt = String(r[iExcerpt] || "").trim();
+        const url = String(r[iUrl] || "").trim();
+        const actDate = String(r[iActDate] || "").trim().replace(/\//g, "-");
+        const actTitle = String(r[iActTitle] || "").trim();
+
+        if (!date && !memberName && !itemTitle && !excerpt) return;
+        if (!itemTitle && !excerpt) return;
+
+        list.push({
+          idx,
+          date,
+          memberName,
+          place,
+          theme,
+          itemTitle: itemTitle || "演説項目",
+          excerpt,
+          url,
+          actDate,
+          actTitle
+        });
+      });
+      return list;
+    }
+
     // =========================================================
     // 7. タブ切り替え＆初期化
     // =========================================================
@@ -2370,6 +2515,18 @@
       });
     }
 
+    function refreshSpeechItemThemeOptions() {
+      const sel = document.getElementById("sp-theme");
+      if (!sel) return;
+      const themes = getAvailableSpeechItemThemes();
+      const prev = sel.value || "all";
+      sel.innerHTML = '<option value="all">テーマ：すべて</option>' +
+        themes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+      if (prev === "all" || themes.includes(prev)) {
+        sel.value = prev;
+      }
+    }
+
     function refreshQuestionItemThemeOptions() {
       const sel = document.getElementById("qs-theme");
       if (!sel) return;
@@ -2385,6 +2542,7 @@
     function initSelectOptions() {
       refreshRegionSelectOptions();
       refreshYearMonthOptions();
+      refreshSpeechItemThemeOptions();
       refreshQuestionItemThemeOptions();
       const roleHtml = '<option value="all">区分：すべて</option>' +
         ROLE_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join("");
@@ -2413,7 +2571,7 @@
     }
 
     // =========================================================
-    // 8. ヘルパー：案件マップ・メンバー統計・質問項目紐付け
+    // 8. ヘルパー：案件マップ・メンバー統計・項目ログ紐付け
     // =========================================================
     function getCaseCountMap() {
       const map = {};
@@ -2475,7 +2633,7 @@
         if (byUrl) return byUrl;
       }
 
-      // 5. 日付＋氏名一致（議会質問かつ詳細要約あり）
+      // 5. 日付＋氏名一致（詳細要約あり）
       if (targetDate && item.memberName) {
         const normName = stripSpaces(item.memberName);
         const byDateMember = posts.find(p => normalizeYmd(p.date) === targetDate && stripSpaces(p.memberName) === normName && p.detailSummary);
@@ -2485,8 +2643,59 @@
       return null;
     }
 
+    function findLinkedPostForSpeechItem(item) {
+      if (!item) return null;
+      const targetDate = normalizeYmd(item.actDate || item.date);
+      const targetTitle = String(item.actTitle || "").trim();
+      const targetTitleNoSpace = stripSpaces(targetTitle);
+
+      // 1. 活動日付＋活動タイトルの厳密一致
+      if (targetDate && targetTitle) {
+        const exact = posts.find(p => normalizeYmd(p.date) === targetDate && String(p.title || "").trim() === targetTitle);
+        if (exact) return exact;
+        // 2. 空白差を吸収した一致
+        const loose = posts.find(p => normalizeYmd(p.date) === targetDate && stripSpaces(p.title) === targetTitleNoSpace);
+        if (loose) return loose;
+      }
+
+      // 3. タイトルのみ一致（詳細要約あり優先）
+      if (targetTitleNoSpace) {
+        const byTitle = posts.find(p => stripSpaces(p.title) === targetTitleNoSpace && p.detailSummary)
+          || posts.find(p => stripSpaces(p.title) === targetTitleNoSpace);
+        if (byTitle) return byTitle;
+      }
+
+      // 4. 元URL一致（詳細要約あり）
+      if (item.url) {
+        const byUrl = posts.find(p => p.url && p.url === item.url && p.detailSummary);
+        if (byUrl) return byUrl;
+      }
+
+      // 5. 日付＋氏名一致（演説要約優先・詳細要約あり）
+      if (targetDate && item.memberName) {
+        const normName = stripSpaces(item.memberName);
+        const byDateMember = posts.find(p => normalizeYmd(p.date) === targetDate && stripSpaces(p.memberName) === normName && p.detailSummary && !isQuestionPost(p))
+          || posts.find(p => normalizeYmd(p.date) === targetDate && stripSpaces(p.memberName) === normName && p.detailSummary);
+        if (byDateMember) return byDateMember;
+      }
+
+      return null;
+    }
+
     function getQuestionItemMeta(item) {
       const linkedPost = findLinkedPostForQuestionItem(item);
+      const mem = findMemberByName(item.memberName);
+      const regions = [];
+      if (linkedPost && linkedPost.region) regions.push(linkedPost.region);
+      if (mem && Array.isArray(mem.regions)) {
+        mem.regions.forEach(r => { if (r && !regions.includes(r)) regions.push(r); });
+      }
+      const role = (linkedPost && linkedPost.role) || (mem && mem.role) || "";
+      return { linkedPost, mem, regions, role };
+    }
+
+    function getSpeechItemMeta(item) {
+      const linkedPost = findLinkedPostForSpeechItem(item);
       const mem = findMemberByName(item.memberName);
       const regions = [];
       if (linkedPost && linkedPost.region) regions.push(linkedPost.region);
@@ -2525,6 +2734,30 @@
       `;
     }
 
+    function renderSpeechItemCardHtml(item) {
+      const { linkedPost } = getSpeechItemMeta(item);
+      const url = item.url || (linkedPost ? linkedPost.url : "");
+      const themeBadgeClass = getSpeechItemThemeBadgeClass(item.theme);
+      return `
+        <article class="post-card">
+          <div class="chip-row" style="align-items:center;">
+            <span class="badge badge-gray">${escapeHtml(item.date || item.actDate || "日付未設定")}</span>
+            ${item.place ? `<span class="badge badge-blue">📍 ${escapeHtml(item.place)}</span>` : ""}
+            <span class="badge ${themeBadgeClass}">${escapeHtml(item.theme)}</span>
+          </div>
+          <div class="post-title">${escapeHtml(item.itemTitle)}</div>
+          <div style="font-size:12px; color:var(--muted); font-weight:700;">
+            👤 ${escapeHtml(item.memberName)}${item.place ? `（${escapeHtml(item.place)}）` : ""}
+          </div>
+          ${item.excerpt ? `<div class="post-summary">${escapeHtml(item.excerpt)}</div>` : ""}
+          <div class="post-footer">
+            <button type="button" class="btn btn-sm btn-detail" onclick="openDetailSummaryBySpeechItem(${item.idx})">📝 要約を読む</button>
+            ${url ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(url)}" target="_blank" rel="noopener">元ポスト／動画を見る ↗</a>` : '<span style="font-size:11.5px;color:var(--muted);">URLなし</span>'}
+          </div>
+        </article>
+      `;
+    }
+
     function renderQuestionItemCardHtml(item) {
       const { linkedPost } = getQuestionItemMeta(item);
       const url = item.url || (linkedPost ? linkedPost.url : "");
@@ -2555,6 +2788,19 @@
       if (ym !== "all" && getPostYearMonth(p.date) !== ym) return false;
       if (qNoSpace) {
         const hayNoSpace = stripSpaces(`${p.memberName} ${p.city} ${p.title} ${p.summary} ${p.detailSummary}`);
+        if (!hayNoSpace.includes(qNoSpace)) return false;
+      }
+      return true;
+    }
+
+    function matchesSpeechItemFilter(item, reg, role, ym, theme, qNoSpace) {
+      const meta = getSpeechItemMeta(item);
+      if (reg !== "all" && !meta.regions.includes(reg)) return false;
+      if (role !== "all" && meta.role !== role) return false;
+      if (ym !== "all" && getPostYearMonth(item.date || item.actDate) !== ym) return false;
+      if (theme !== "all" && item.theme !== theme) return false;
+      if (qNoSpace) {
+        const hayNoSpace = stripSpaces(`${item.memberName} ${item.place} ${item.itemTitle} ${item.excerpt} ${item.theme}`);
         if (!hayNoSpace.includes(qNoSpace)) return false;
       }
       return true;
@@ -2691,8 +2937,14 @@
     }
 
     // =========================================================
-    // 9.5. タブ2：街頭演説（演説要約のみ・議会質問は除外）
+    // 9.5. タブ2：街頭演説（演説ごと／項目ごと 表示切り替え）
     // =========================================================
+    function switchSpeechesViewMode(mode) {
+      speechesViewMode = mode === "items" ? "items" : "speeches";
+      syncUrlParams();
+      renderSpeeches();
+    }
+
     function onSpeechesFilterChange() {
       updateClearButtons();
       syncUrlParams();
@@ -2706,6 +2958,7 @@
 
     function resetSpeechesFilters() {
       document.getElementById("sp-search").value = "";
+      document.getElementById("sp-theme").value = "all";
       document.getElementById("sp-region").value = "all";
       document.getElementById("sp-role").value = "all";
       document.getElementById("sp-ym").value = "all";
@@ -2716,27 +2969,66 @@
       const reg = document.getElementById("sp-region").value;
       const role = document.getElementById("sp-role").value;
       const ym = document.getElementById("sp-ym").value;
+      const theme = document.getElementById("sp-theme").value;
       const qRaw = document.getElementById("sp-search").value.trim();
       const qNoSpace = stripSpaces(qRaw);
-      const hasFilter = reg !== "all" || role !== "all" || ym !== "all" || !!qNoSpace;
+      const hasSpeechFilter = reg !== "all" || role !== "all" || ym !== "all" || !!qNoSpace;
 
+      // 演説ごと一覧（議会質問は除外）
       const allSummaries = posts
         .filter(p => !!p.detailSummary && !isQuestionPost(p))
         .sort((a, b) => (normalizeYmd(b.date) || b.date || "").localeCompare(normalizeYmd(a.date) || a.date || ""));
-
       const filteredSummaries = allSummaries.filter(p => matchesSummaryTabFilter(p, reg, role, ym, qNoSpace));
 
+      // 項目ごと一覧
+      const allItems = [...speechItems].sort((a, b) => {
+        const da = normalizeYmd(a.date || a.actDate) || a.date || "";
+        const db = normalizeYmd(b.date || b.actDate) || b.date || "";
+        const cmp = db.localeCompare(da);
+        return cmp !== 0 ? cmp : a.idx - b.idx;
+      });
+      const filteredItems = allItems.filter(item => matchesSpeechItemFilter(item, reg, role, ym, theme, qNoSpace));
+
+      // タブの件数バッジ（演説件数のまま維持）
       document.getElementById("tc-speeches").textContent = allSummaries.length;
-      document.getElementById("sp-count-badge").textContent = `${filteredSummaries.length}件`;
+
+      // モード切替ボタン状態＆件数
+      document.getElementById("sp-mode-btn-speeches").classList.toggle("active", speechesViewMode === "speeches");
+      document.getElementById("sp-mode-btn-items").classList.toggle("active", speechesViewMode === "items");
+      document.getElementById("sp-mode-count-speeches").textContent = filteredSummaries.length;
+      document.getElementById("sp-mode-count-items").textContent = filteredItems.length;
+
+      // テーマドロップダウン・検索窓プレースホルダー切り替え
+      const themeSel = document.getElementById("sp-theme");
+      const searchInput = document.getElementById("sp-search");
+      themeSel.style.display = speechesViewMode === "items" ? "" : "none";
 
       const listEl = document.getElementById("sp-list");
-      if (!filteredSummaries.length) {
-        const emptyMsg = hasFilter ? "条件に合うものがありません" : "まだ要約はありません";
-        listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
-        return;
-      }
 
-      listEl.innerHTML = filteredSummaries.map(p => renderSummaryCardHtml(p)).join("");
+      if (speechesViewMode === "items") {
+        document.getElementById("sp-view-title").textContent = "🏷️ 街頭演説（項目ごと）";
+        document.getElementById("sp-view-desc").textContent = "街頭演説の内容をテーマ別の項目ごとに切り分けて新しい順に表示しています。「📝 要約を読む」で元の演説全体の要約を開けます。";
+        document.getElementById("sp-count-badge").textContent = `項目 ${filteredItems.length}件`;
+        searchInput.placeholder = "氏名・場所・項目タイトル・抜粋で検索...";
+
+        if (!filteredItems.length) {
+          listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">条件に合うものがありません</div>`;
+          return;
+        }
+        listEl.innerHTML = filteredItems.map(item => renderSpeechItemCardHtml(item)).join("");
+      } else {
+        document.getElementById("sp-view-title").textContent = "🎤 演説要約";
+        document.getElementById("sp-view-desc").textContent = "街宣や演説などの詳細要約が記録されている活動を、新しい順に表示しています。";
+        document.getElementById("sp-count-badge").textContent = `演説 ${filteredSummaries.length}件`;
+        searchInput.placeholder = "氏名・自治体・タイトル・要約・詳細要約で検索...";
+
+        if (!filteredSummaries.length) {
+          const emptyMsg = hasSpeechFilter ? "条件に合うものがありません" : "まだ要約はありません";
+          listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
+          return;
+        }
+        listEl.innerHTML = filteredSummaries.map(p => renderSummaryCardHtml(p)).join("");
+      }
     }
 
     // =========================================================
@@ -3538,6 +3830,17 @@
 
       document.getElementById("detail-summary-modal").classList.add("open");
       updateBodyScrollLock();
+    }
+
+    function openDetailSummaryBySpeechItem(itemIdx) {
+      const item = speechItems.find(x => x.idx === itemIdx);
+      if (!item) return;
+      const linkedPost = findLinkedPostForSpeechItem(item);
+      if (linkedPost && linkedPost.detailSummary) {
+        openDetailSummaryModal(linkedPost.idx);
+      } else {
+        showToast("元の活動の詳細要約が見つかりませんでした");
+      }
     }
 
     function openDetailSummaryByQuestionItem(itemIdx) {
