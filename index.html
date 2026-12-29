@@ -258,6 +258,7 @@
     .stack-md { display: flex; flex-direction: column; gap: 16px; }
     .stack-sm { display: flex; flex-direction: column; gap: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-2.items-grid { align-items: start; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .card {
       background: var(--card);
@@ -411,6 +412,9 @@
       gap: 10px;
       box-shadow: var(--shadow);
     }
+    .post-card.item-card {
+      height: auto;
+    }
     .post-title { font-size: 15px; font-weight: 800; color: var(--navy); line-height: 1.4; word-break: break-word; }
     .post-summary {
       background: #f8fafc;
@@ -421,6 +425,16 @@
       color: #1e293b;
       white-space: pre-line;
       word-break: break-word;
+    }
+    .post-card.item-card .post-summary {
+      padding: 10px 12px;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+      overflow-wrap: anywhere;
     }
     .post-footer {
       margin-top: auto;
@@ -2739,7 +2753,7 @@
       const url = item.url || (linkedPost ? linkedPost.url : "");
       const themeBadgeClass = getSpeechItemThemeBadgeClass(item.theme);
       return `
-        <article class="post-card">
+        <article class="post-card item-card">
           <div class="chip-row" style="align-items:center;">
             <span class="badge badge-gray">${escapeHtml(item.date || item.actDate || "日付未設定")}</span>
             ${item.place ? `<span class="badge badge-blue">📍 ${escapeHtml(item.place)}</span>` : ""}
@@ -2763,7 +2777,7 @@
       const url = item.url || (linkedPost ? linkedPost.url : "");
       const themeBadgeClass = getQuestionItemThemeBadgeClass(item.theme);
       return `
-        <article class="post-card">
+        <article class="post-card item-card">
           <div class="chip-row" style="align-items:center;">
             <span class="badge badge-gray">${escapeHtml(item.date || item.actDate || "日付未設定")}</span>
             ${item.assembly ? `<span class="badge badge-blue">🏛️ ${escapeHtml(item.assembly)}</span>` : ""}
@@ -3004,6 +3018,7 @@
       themeSel.style.display = speechesViewMode === "items" ? "" : "none";
 
       const listEl = document.getElementById("sp-list");
+      listEl.classList.toggle("items-grid", speechesViewMode === "items");
 
       if (speechesViewMode === "items") {
         document.getElementById("sp-view-title").textContent = "🏷️ 街頭演説（項目ごと）";
@@ -3098,6 +3113,7 @@
       themeSel.style.display = questionsViewMode === "items" ? "" : "none";
 
       const listEl = document.getElementById("qs-list");
+      listEl.classList.toggle("items-grid", questionsViewMode === "items");
 
       if (questionsViewMode === "items") {
         document.getElementById("qs-view-title").textContent = "🏷️ 議会質問（項目ごと）";
