@@ -1024,7 +1024,7 @@
       </div>
     </section>
 
-    <!-- 2. 街頭演説（演説要約のみ） -->
+    <!-- 2. 街頭演説（演説要約のみ・議会質問は除外） -->
     <section id="panel-speeches" class="tab-panel">
       <div class="stack-md">
         <div class="card stack-sm">
@@ -2398,7 +2398,7 @@
     }
 
     // =========================================================
-    // 9.5. タブ2：街頭演説（演説要約のみ）
+    // 9.5. タブ2：街頭演説（演説要約のみ・議会質問は除外）
     // =========================================================
     function onSpeechesFilterChange() {
       updateClearButtons();
@@ -2428,7 +2428,7 @@
       const hasFilter = reg !== "all" || role !== "all" || ym !== "all" || !!qNoSpace;
 
       const allSummaries = posts
-        .filter(p => !!p.detailSummary)
+        .filter(p => !!p.detailSummary && !isQuestionPost(p))
         .sort((a, b) => (normalizeYmd(b.date) || b.date || "").localeCompare(normalizeYmd(a.date) || a.date || ""));
 
       const filteredSummaries = allSummaries.filter(p => matchesSummaryTabFilter(p, reg, role, ym, qNoSpace));
@@ -2474,7 +2474,6 @@
       const ym = document.getElementById("qs-ym").value;
       const qRaw = document.getElementById("qs-search").value.trim();
       const qNoSpace = stripSpaces(qRaw);
-      const hasFilter = reg !== "all" || role !== "all" || ym !== "all" || !!qNoSpace;
 
       const allQuestions = posts
         .filter(p => isQuestionPost(p))
@@ -2487,8 +2486,7 @@
 
       const listEl = document.getElementById("qs-list");
       if (!filteredQuestions.length) {
-        const emptyMsg = hasFilter ? "条件に合うものがありません" : "条件に合うものがありません";
-        listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${emptyMsg}</div>`;
+        listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">条件に合うものがありません</div>`;
         return;
       }
 
