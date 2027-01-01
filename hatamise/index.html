@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -21,7 +20,9 @@
       --blue-light: #eff6ff;
       --blue-border: #bfdbfe;
       --orange: #c2410c;
+      --orange-accent: #ea580c;
       --orange-bg: #ffedd5;
+      --orange-light: #fff7ed;
       --orange-border: #fdba74;
       --bg: #f4f7fb;
       --card: #ffffff;
@@ -35,8 +36,6 @@
       --danger-border: #fca5a5;
       --purple: #6d28d9;
       --purple-bg: #ede9fe;
-      --teal: #0f766e;
-      --teal-bg: #ccfbf1;
       --radius: 12px;
       --shadow: 0 2px 8px rgba(15, 35, 66, 0.06);
     }
@@ -52,19 +51,16 @@
       overflow-x: hidden;
     }
 
-    /* 固定ヘッダー＆タブ */
+    /* ヘッダー */
     .app-header {
       background: linear-gradient(135deg, var(--navy) 0%, #153c78 58%, var(--blue) 100%);
       color: #ffffff;
-      position: sticky;
-      top: 0;
-      z-index: 40;
       box-shadow: 0 2px 10px rgba(15, 35, 66, 0.18);
     }
     .header-top {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 10px 16px 8px;
+      padding: 10px 16px 9px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -94,7 +90,7 @@
     .last-updated {
       font-size: 10.5px;
       color: #bfdbfe;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       padding: 1px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -137,10 +133,121 @@
       gap: 8px;
     }
 
+    /* ヘッダーKPI（大きな数字4つ） */
+    .kpi-strip {
+      max-width: 1200px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.k2 { border-left-color: #0284c7; }
+    .kpi-card.k3 { border-left-color: #16a34a; }
+    .kpi-card.k4 { border-left-color: var(--purple); }
+    body.mode-announce .kpi-card { border-left-color: var(--orange-accent); }
+    body.mode-announce .kpi-card.k2 { border-left-color: #f59e0b; }
+    body.mode-announce .kpi-card.k3 { border-left-color: #d97706; }
+    body.mode-announce .kpi-card.k4 { border-left-color: var(--purple); }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .kpi-num {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.2;
+      margin-top: 2px;
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+    .kpi-unit { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 上部固定ナビ領域（大タブ＋5タブ） */
+    .sticky-nav-shell {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      margin-top: 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 35, 66, 0.08);
+    }
+
+    /* 大タブ（実施済み／告知） */
+    .mode-switch-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 12px 6px;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .mode-btn:hover {
+      color: var(--navy);
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .mode-btn.active-done {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue-hover);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.24);
+    }
+    .mode-btn.active-announce {
+      background: var(--orange-accent);
+      color: #ffffff;
+      border-color: var(--orange);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.24);
+    }
+    .mode-count {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .mode-btn.active-done .mode-count,
+    .mode-btn.active-announce .mode-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
     /* 5タブナビゲーション */
     .tab-nav-wrap {
+      border-top: 1px solid #f1f5f9;
       background: #ffffff;
-      border-bottom: 1px solid var(--border);
     }
     .tab-nav {
       max-width: 1200px;
@@ -153,7 +260,7 @@
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 10px 4px;
+      padding: 9px 4px;
       font-size: 12.5px;
       font-weight: 700;
       color: var(--muted);
@@ -174,6 +281,11 @@
       border-bottom-color: var(--blue);
       background: var(--blue-light);
     }
+    body.mode-announce .tab-btn.active {
+      color: var(--orange);
+      border-bottom-color: var(--orange-accent);
+      background: var(--orange-light);
+    }
     .tab-btn-head { display: contents; }
     .tab-count {
       font-size: 10.5px;
@@ -185,40 +297,7 @@
       flex-shrink: 0;
     }
     .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
-
-    /* ヘッダーKPI（大きな数字4つ） */
-    .kpi-strip {
-      max-width: 1200px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--blue);
-      border-radius: var(--radius);
-      padding: 11px 14px;
-      box-shadow: var(--shadow);
-    }
-    .kpi-card.k2 { border-left-color: #0284c7; }
-    .kpi-card.k3 { border-left-color: #16a34a; }
-    .kpi-card.k4 { border-left-color: var(--purple); }
-    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-    .kpi-num {
-      font-size: 25px;
-      font-weight: 900;
-      color: var(--navy);
-      line-height: 1.2;
-      margin-top: 2px;
-      display: flex;
-      align-items: baseline;
-      gap: 3px;
-    }
-    .kpi-unit { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    body.mode-announce .tab-btn.active .tab-count { color: var(--orange); }
 
     /* メイン */
     .app-main {
@@ -346,12 +425,10 @@
       white-space: nowrap;
     }
     .badge-navy { background: var(--navy); color: #ffffff; }
-    .badge-blue-solid { background: var(--blue); color: #ffffff; }
     .badge-blue { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-border); }
     .badge-orange { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
     .badge-green { background: var(--ok-bg); color: var(--ok); }
     .badge-purple { background: var(--purple-bg); color: var(--purple); }
-    .badge-teal { background: var(--teal-bg); color: var(--teal); }
     .badge-red { background: var(--danger-bg); color: var(--danger); }
     .badge-gray { background: #f1f5f9; color: #334155; }
 
@@ -400,13 +477,13 @@
       border: 1px solid var(--border);
       border-left: 4px solid var(--blue);
       border-radius: var(--radius);
-      padding: 14px 15px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       box-shadow: var(--shadow);
     }
-    .post-card.is-notice { border-left-color: #f97316; }
+    .post-card.is-notice { border-left-color: var(--orange-accent); }
     .post-place {
       font-size: 15px;
       font-weight: 800;
@@ -415,6 +492,7 @@
       word-break: break-word;
     }
     .post-loc { color: var(--blue); margin-right: 6px; }
+    .post-card.is-notice .post-loc { color: var(--orange); }
     .post-meta {
       font-size: 12px;
       color: var(--muted);
@@ -427,21 +505,32 @@
     .post-summary {
       background: #f8fafc;
       border-left: 3px solid var(--blue);
-      padding: 8px 11px;
-      border-radius: 6px;
-      font-size: 12.5px;
+      padding: 11px 13px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      line-height: 1.8;
       color: #1e293b;
       white-space: pre-line;
       word-break: break-word;
+      overflow-wrap: anywhere;
+      overflow: visible;
+      max-height: none;
+      display: block;
+    }
+    .post-card.is-notice .post-summary {
+      border-left-color: var(--orange-accent);
+      background: #fffaf5;
     }
     .reaction-box {
       background: #f0fdf4;
       border: 1px solid #bbf7d0;
-      padding: 7px 10px;
-      border-radius: 6px;
-      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      line-height: 1.65;
       color: #166534;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .post-footer {
       margin-top: auto;
@@ -557,6 +646,7 @@
     .rank-pill.r2 { background: #e2e8f0; color: #334155; }
     .rank-pill.r3 { background: #fed7aa; color: #9a3412; }
     .spot-count { font-size: 18px; font-weight: 900; color: var(--blue); white-space: nowrap; }
+    body.mode-announce .spot-count { color: var(--orange); }
     .spot-title { font-size: 15px; font-weight: 800; color: var(--navy); word-break: break-word; }
 
     /* 統計グラフ */
@@ -590,14 +680,6 @@
     .hbar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 8px; }
     .hbar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .hbar-fill { height: 100%; background: var(--blue); border-radius: 999px; }
-    .ratio-bar {
-      display: flex;
-      height: 20px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: #e2e8f0;
-      margin: 4px 0 8px;
-    }
 
     /* 下部：注記＆管理用（小さく） */
     .footer-area {
@@ -691,10 +773,17 @@
       .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
-      .header-top { padding: 8px 12px 6px; }
+      .header-top { padding: 8px 12px 7px; }
       .brand-title { font-size: 15px; }
       .brand-sub { font-size: 10.5px; }
       .sister-link { font-size: 10.5px; padding: 4px 9px; }
+      .kpi-strip { padding: 0 10px; gap: 8px; margin-top: 10px; }
+      .kpi-card { padding: 9px 11px; }
+      .kpi-num { font-size: 21px; }
+      .mode-switch-wrap { padding: 6px 8px 5px; }
+      .mode-switch { gap: 5px; padding: 3px; }
+      .mode-btn { padding: 8px 6px; font-size: 13px; gap: 5px; }
+      .mode-count { font-size: 11px; padding: 1px 6px; }
       .tab-nav { padding: 0 2px; gap: 0; }
       .tab-btn {
         flex-direction: column;
@@ -714,13 +803,11 @@
         letter-spacing: -0.04em;
       }
       .tab-count { font-size: 8.5px; padding: 0 4px; }
-      .kpi-strip { padding: 0 10px; gap: 8px; margin-top: 10px; }
-      .kpi-card { padding: 9px 11px; }
-      .kpi-num { font-size: 21px; }
       .app-main { padding: 12px 10px 22px; }
       .footer-area { padding: 0 10px; }
       .search-wrap { flex: 1 1 100%; min-width: 0; }
       .controls-row .select { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 7px 8px; }
+      .post-summary { font-size: 13px; line-height: 1.78; padding: 10px 11px; }
       .jp-map-wrap { padding: 6px; }
       .jp-tilemap { gap: 2px; }
       .pref-tile { padding: 3px 1px; min-height: 34px; border-radius: 4px; }
@@ -748,6 +835,46 @@
         <button type="button" class="btn btn-sm" onclick="syncData(true)">🔄 再読み込み</button>
       </div>
     </div>
+  </header>
+
+  <!-- 大きな数字4つ（選択中の大タブのデータのみ集計） -->
+  <section class="kpi-strip" aria-label="活動サマリー">
+    <div class="kpi-card">
+      <div class="kpi-label" id="kpi-total-label">累計（実施済み）</div>
+      <div class="kpi-num"><span id="kpi-total">0</span><span class="kpi-unit">件</span></div>
+      <div class="kpi-sub" id="kpi-total-sub">2026年12月からの記録</div>
+    </div>
+    <div class="kpi-card k2">
+      <div class="kpi-label" id="kpi-week-label">直近7日</div>
+      <div class="kpi-num"><span id="kpi-week">0</span><span class="kpi-unit">件</span></div>
+      <div class="kpi-sub" id="kpi-week-sub">最新日から7日間</div>
+    </div>
+    <div class="kpi-card k3">
+      <div class="kpi-label" id="kpi-prefs-label">活動した都道府県</div>
+      <div class="kpi-num"><span id="kpi-prefs">0</span><span class="kpi-unit">/ 47</span></div>
+      <div class="kpi-sub" id="kpi-prefs-sub">未記録 47県</div>
+    </div>
+    <div class="kpi-card k4">
+      <div class="kpi-label" id="kpi-fixed-label">定点（2回以上実施）</div>
+      <div class="kpi-num"><span id="kpi-fixed">0</span><span class="kpi-unit">か所</span></div>
+      <div class="kpi-sub" id="kpi-fixed-sub">スポット計 0か所</div>
+    </div>
+  </section>
+
+  <!-- 上部固定ナビ：大タブ（実施済み／告知）＋ 5タブ -->
+  <div class="sticky-nav-shell">
+    <div class="mode-switch-wrap">
+      <div class="mode-switch" role="tablist" aria-label="表示区分（実施済み・告知）">
+        <button type="button" class="mode-btn active-done" id="mode-btn-done" onclick="switchMode('done', true)">
+          <span>🚩 実施済み</span>
+          <span class="mode-count" id="mode-count-done">0件</span>
+        </button>
+        <button type="button" class="mode-btn" id="mode-btn-announce" onclick="switchMode('announce', true)">
+          <span>📣 告知</span>
+          <span class="mode-count" id="mode-count-announce">0件</span>
+        </button>
+      </div>
+    </div>
 
     <div class="tab-nav-wrap">
       <nav class="tab-nav" role="tablist">
@@ -773,31 +900,7 @@
         </button>
       </nav>
     </div>
-  </header>
-
-  <!-- 大きな数字4つ -->
-  <section class="kpi-strip" aria-label="活動サマリー">
-    <div class="kpi-card">
-      <div class="kpi-label">累計</div>
-      <div class="kpi-num"><span id="kpi-total">0</span><span class="kpi-unit">件</span></div>
-      <div class="kpi-sub" id="kpi-total-sub">実施 0件 ／ 告知のみ 0件</div>
-    </div>
-    <div class="kpi-card k2">
-      <div class="kpi-label">直近7日</div>
-      <div class="kpi-num"><span id="kpi-week">0</span><span class="kpi-unit">件</span></div>
-      <div class="kpi-sub" id="kpi-week-sub">最新日から7日間</div>
-    </div>
-    <div class="kpi-card k3">
-      <div class="kpi-label">活動した都道府県</div>
-      <div class="kpi-num"><span id="kpi-prefs">0</span><span class="kpi-unit">/ 47</span></div>
-      <div class="kpi-sub" id="kpi-prefs-sub">未記録 47県</div>
-    </div>
-    <div class="kpi-card k4">
-      <div class="kpi-label">定点（2回以上実施）</div>
-      <div class="kpi-num"><span id="kpi-fixed">0</span><span class="kpi-unit">か所</span></div>
-      <div class="kpi-sub" id="kpi-fixed-sub">実施スポット計 0か所</div>
-    </div>
-  </section>
+  </div>
 
   <main class="app-main">
     <!-- タブ1：タイムライン -->
@@ -806,8 +909,8 @@
         <div class="card stack-sm">
           <div class="section-head">
             <div>
-              <h2 class="section-title">🚩 旗見せ活動タイムライン</h2>
-              <p class="section-desc">2026年12月からの一般党員・支部有志・ボランティアチームの活動を新しい順に表示します。</p>
+              <h2 class="section-title" id="tl-section-title">🚩 旗見せ活動タイムライン（実施済み）</h2>
+              <p class="section-desc" id="tl-section-desc">2026年12月からの一般党員・支部有志・ボランティアチームの実施記録を新しい順に表示します。</p>
             </div>
             <span class="badge badge-blue" id="tl-count-badge">0件</span>
           </div>
@@ -821,14 +924,6 @@
             </select>
             <select id="tl-pref" class="select" onchange="onTimelineFilterChange()">
               <option value="all">都道府県：すべて</option>
-            </select>
-            <select id="tl-category" class="select" onchange="onTimelineFilterChange()">
-              <option value="all">区分：すべて</option>
-            </select>
-            <select id="tl-status" class="select" onchange="onTimelineFilterChange()">
-              <option value="all">状態：すべて</option>
-              <option value="実施">状態：実施</option>
-              <option value="告知のみ">状態：告知のみ</option>
             </select>
             <button type="button" class="btn btn-sm" onclick="resetTimelineFilters()">↺ リセット</button>
           </div>
@@ -847,18 +942,18 @@
         <div class="card stack-sm">
           <div class="section-head">
             <div>
-              <h2 class="section-title">🗾 47都道府県ヒートマップ</h2>
-              <p class="section-desc">都道府県をクリックすると、その県で絞り込んだタイムラインへ移動します（完全一致）。破線・淡色は未記録の県です。</p>
+              <h2 class="section-title" id="map-section-title">🗾 47都道府県ヒートマップ（実施済み）</h2>
+              <p class="section-desc" id="map-section-desc">都道府県をクリックすると、その県で絞り込んだタイムラインへ移動します（完全一致）。破線・淡色は未記録の県です。</p>
             </div>
             <span class="badge badge-blue" id="map-summary-badge">0 / 47都道府県</span>
           </div>
           <div class="jp-map-wrap">
             <div id="jp-heatmap" class="jp-tilemap"></div>
-            <div class="jp-legend">
+            <div class="jp-legend" id="jp-legend">
               <span class="legend-item"><span class="legend-swatch" style="background:#f8fafc;border:1px dashed #cbd5e1;"></span>記録なし</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:rgba(29,78,216,0.22);"></span>少ない</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:rgba(29,78,216,0.54);"></span>中程度</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:rgba(29,78,216,0.88);"></span>多い</span>
+              <span class="legend-item"><span class="legend-swatch" id="lg-low" style="background:rgba(29,78,216,0.22);"></span>少ない</span>
+              <span class="legend-item"><span class="legend-swatch" id="lg-mid" style="background:rgba(29,78,216,0.54);"></span>中程度</span>
+              <span class="legend-item"><span class="legend-swatch" id="lg-high" style="background:rgba(29,78,216,0.88);"></span>多い</span>
             </div>
           </div>
           <div id="jp-blank-box" class="blank-prefs-box"></div>
@@ -872,8 +967,8 @@
         <div class="card stack-sm">
           <div class="section-head">
             <div>
-              <h2 class="section-title">📍 場所・定点ランキング（実施回数）</h2>
-              <p class="section-desc">都道府県＋市区町村＋場所ごとに「実施」回数を集計し、2回以上を定点として表示します。タップすると履歴一覧へ移動します。</p>
+              <h2 class="section-title" id="spots-section-title">📍 場所・定点ランキング（実施回数）</h2>
+              <p class="section-desc" id="spots-section-desc">都道府県＋市区町村＋場所ごとに実施回数を集計し、2回以上を定点として表示します。タップすると履歴一覧へ移動します。</p>
             </div>
             <span class="badge badge-purple" id="spots-badge">0か所（定点 0か所）</span>
           </div>
@@ -902,8 +997,8 @@
           <div class="card stack-sm">
             <div class="section-head">
               <div>
-                <h2 class="section-title">📈 月別件数</h2>
-                <p class="section-desc">月ごとの活動記録数です。</p>
+                <h2 class="section-title" id="st-month-title">📈 月別件数（実施済み）</h2>
+                <p class="section-desc" id="st-month-desc">月ごとの実施件数です。</p>
               </div>
               <span class="badge badge-blue" id="st-total-badge">累計 0件</span>
             </div>
@@ -913,27 +1008,20 @@
           <div class="card stack-sm">
             <div class="section-head">
               <div>
-                <h2 class="section-title">✅ 実施 ／ 告知のみ の内訳</h2>
-                <p class="section-desc">実施報告と告知のみの割合です。</p>
+                <h2 class="section-title" id="st-wd-title">📅 曜日別件数（実施済み）</h2>
+                <p class="section-desc" id="st-wd-desc">曜日ごとの傾向です。</p>
               </div>
             </div>
-            <div id="st-status-box"></div>
-            <div style="margin-top:6px;">
-              <h3 class="section-title" style="font-size:14.5px; margin-bottom:4px;">📅 曜日別件数</h3>
-              <div id="st-weekday-chart" class="bar-chart" style="height:135px; padding-top:10px;"></div>
-            </div>
+            <div id="st-weekday-chart" class="bar-chart"></div>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="card stack-sm">
-            <h3 class="section-title">🗾 都道府県別件数</h3>
-            <div id="st-pref-bars"></div>
+        <div class="card stack-sm">
+          <div class="section-head">
+            <h3 class="section-title" id="st-pref-title">🗾 都道府県別件数（実施済み）</h3>
+            <span class="badge badge-gray" id="st-pref-count-badge">0都道府県</span>
           </div>
-          <div class="card stack-sm">
-            <h3 class="section-title">🚩 区分別件数</h3>
-            <div id="st-cat-bars"></div>
-          </div>
+          <div id="st-pref-bars"></div>
         </div>
       </div>
     </section>
@@ -944,8 +1032,8 @@
         <div class="card stack-sm">
           <div class="section-head">
             <div>
-              <h2 class="section-title">📝 週次まとめ（最新日から7日間）</h2>
-              <p class="section-desc">データの最新日から7日間の活動を事実のみで文章化しています。X・Instagram投稿用テキストをコピーできます。</p>
+              <h2 class="section-title" id="wk-section-title">📝 週次まとめ（実施済み・最新日から7日間）</h2>
+              <p class="section-desc" id="wk-section-desc">データの最新日から7日間の活動を事実のみで文章化しています。X・Instagram投稿用テキストをコピーできます。</p>
             </div>
             <span class="badge badge-blue" id="wk-range-badge">期間集計中</span>
           </div>
@@ -970,7 +1058,7 @@
 
         <div class="card stack-sm">
           <div class="section-head">
-            <h3 class="section-title">直近7日間の活動一覧</h3>
+            <h3 class="section-title" id="wk-list-title">直近7日間の実施一覧</h3>
             <span class="badge badge-blue" id="wk-list-badge">0件</span>
           </div>
           <div id="wk-list" class="grid-2"></div>
@@ -1021,7 +1109,6 @@
       "福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"
     ];
     const VALID_STATUSES = ["実施", "告知のみ"];
-    const CATEGORY_ORDER = ["旗見せ", "旗見せ・お手振り", "旗見せ・辻立ち", "旗見せ・チラシ配布"];
     const WEEKDAYS_JP = ["日", "月", "火", "水", "木", "金", "土"];
     const WEEKDAYS_MON_FIRST = ["月", "火", "水", "木", "金", "土", "日"];
 
@@ -1202,26 +1289,35 @@
     // 4. 状態管理・URLパラメータ同期
     // =========================================================
     let records = [];
+    let currentMode = "done"; // "done"（実施済み） | "announce"（告知）
     let currentTab = "timeline";
     let selectedSpotKey = "";
     let spotMode = "all"; // "all" | "fixed"
-    let pendingUrl = { ym: "", pref: "", category: "", status: "", spot: "", spPref: "" };
+    let pendingUrl = { ym: "", pref: "", spot: "", spPref: "" };
+
+    function isAnnounceMode() {
+      return currentMode === "announce";
+    }
+
+    function getActiveRecords() {
+      if (isAnnounceMode()) {
+        return records.filter(r => r.status === "告知のみ");
+      }
+      return records.filter(r => r.status === "実施");
+    }
 
     function syncUrlParams() {
       try {
         const p = new URLSearchParams();
+        if (isAnnounceMode()) p.set("mode", "announce");
         if (currentTab !== "timeline") p.set("tab", currentTab);
         if (currentTab === "timeline") {
           const q = document.getElementById("tl-search").value.trim();
           const ym = document.getElementById("tl-ym").value;
           const pref = document.getElementById("tl-pref").value;
-          const cat = document.getElementById("tl-category").value;
-          const st = document.getElementById("tl-status").value;
           if (q) p.set("q", q);
           if (ym && ym !== "all") p.set("ym", ym);
           if (pref && pref !== "all") p.set("pref", pref);
-          if (cat && cat !== "all") p.set("category", cat);
-          if (st && st !== "all") p.set("status", st);
           if (selectedSpotKey) p.set("spot", selectedSpotKey);
         } else if (currentTab === "spots") {
           const spPref = document.getElementById("sp-pref").value;
@@ -1236,14 +1332,17 @@
     function applyUrlOnLoad() {
       try {
         const p = new URLSearchParams(window.location.search);
+        const mode = (p.get("mode") || "").trim();
+        if (mode === "announce") currentMode = "announce";
+        else currentMode = "done";
+
         const tab = p.get("tab");
         if (tab && ["timeline", "map", "spots", "stats", "weekly"].includes(tab)) currentTab = tab;
+
         const q = p.get("q") || "";
         if (q) document.getElementById("tl-search").value = q;
         pendingUrl.ym = (p.get("ym") || "").trim();
         pendingUrl.pref = (p.get("pref") || "").trim();
-        pendingUrl.category = (p.get("category") || "").trim();
-        pendingUrl.status = (p.get("status") || "").trim();
         pendingUrl.spot = (p.get("spot") || "").trim();
         if (currentTab === "spots") pendingUrl.spPref = pendingUrl.pref;
         if (p.get("spotMode") === "fixed") spotMode = "fixed";
@@ -1277,7 +1376,6 @@
       const idxPref = findCol(h, ["都道府県"]);
       const idxCity = findCol(h, ["市区町村"]);
       const idxPlace = findCol(h, ["場所"]);
-      const idxCat = findCol(h, ["区分"]);
       const idxHost = findCol(h, ["主催表示", "主催"]);
       const idxScale = findCol(h, ["参加規模"]);
       const idxSum = findCol(h, ["要約"]);
@@ -1300,7 +1398,6 @@
         const pref = get(idxPref);
         const city = get(idxCity);
         const place = get(idxPlace);
-        const category = get(idxCat) || "旗見せ";
         const host = get(idxHost);
         const scale = get(idxScale);
         const summary = get(idxSum);
@@ -1321,7 +1418,6 @@
           pref,
           city,
           place,
-          category,
           host,
           scale,
           summary,
@@ -1351,11 +1447,11 @@
           throw new Error("CSVではなくHTMLが返されました（公開設定をご確認ください）");
         }
         records = parseRecords(text);
-        const latest = getLatestDate() || "—";
-        document.getElementById("last-updated-badge").textContent = `最終更新：${latest}`;
+        const latestAll = getLatestDate(records) || "—";
+        document.getElementById("last-updated-badge").textContent = `最終更新：${latestAll}`;
         syncEl.className = "badge badge-green";
-        syncEl.textContent = `同期済（${records.length}件 ／ 最新 ${latest}）`;
-        if (isManual) showToast(`データを再同期しました（${records.length}件）`);
+        syncEl.textContent = `同期済（全${records.length}件 ／ 最新 ${latestAll}）`;
+        if (isManual) showToast(`データを再同期しました（全${records.length}件）`);
       } catch (err) {
         const reason = (err && err.message) ? err.message : String(err);
         showErrorBanner(reason);
@@ -1378,28 +1474,24 @@
       if (currentTab === "timeline") {
         setIfValid("tl-ym", pendingUrl.ym);
         setIfValid("tl-pref", pendingUrl.pref);
-        setIfValid("tl-category", pendingUrl.category);
-        setIfValid("tl-status", pendingUrl.status);
         if (pendingUrl.spot) selectedSpotKey = pendingUrl.spot;
       } else if (currentTab === "spots") {
         setIfValid("sp-pref", pendingUrl.spPref);
       }
-      pendingUrl = { ym: "", pref: "", category: "", status: "", spot: "", spPref: "" };
+      pendingUrl = { ym: "", pref: "", spot: "", spPref: "" };
     }
 
     // =========================================================
-    // 6. 集計ヘルパー
+    // 6. 集計ヘルパー（選択中の大タブのレコードのみ対象）
     // =========================================================
-    function getLatestDate() {
-      const dates = records.map(r => normalizeYmd(r.date)).filter(Boolean).sort();
+    function getLatestDate(list) {
+      const dates = list.map(r => normalizeYmd(r.date)).filter(Boolean).sort();
       return dates.length ? dates[dates.length - 1] : "";
     }
 
-    // 場所・定点集計（実施のみ数える）
-    function buildImplementedSpots() {
+    function buildSpots(list) {
       const map = new Map();
-      records.forEach(r => {
-        if (r.status !== "実施") return;
+      list.forEach(r => {
         if (!r.pref && !r.city && !r.place) return;
         const key = r.spotKey;
         if (!map.has(key)) {
@@ -1431,27 +1523,29 @@
       });
     }
 
-    function getRecent7DaysInfo() {
-      const endYmd = getLatestDate();
+    function getRecent7DaysInfo(list) {
+      const endYmd = getLatestDate(list);
       if (!endYmd) return { startYmd: "", endYmd: "", list: [] };
       const startYmd = shiftYmd(endYmd, -6);
-      const list = records
+      const sub = list
         .filter(r => {
           const ymd = normalizeYmd(r.date);
           return ymd && ymd >= startYmd && ymd <= endYmd;
         })
         .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.idx - a.idx);
-      return { startYmd, endYmd, list };
+      return { startYmd, endYmd, list: sub };
     }
 
     function refreshSelectOptions() {
-      // 年月
-      const yms = Array.from(new Set(records.map(r => getYm(r.date)).filter(Boolean))).sort((a, b) => b.localeCompare(a));
+      const active = getActiveRecords();
+
+      // 年月（選択中の大タブ内の年月）
+      const yms = Array.from(new Set(active.map(r => getYm(r.date)).filter(Boolean))).sort((a, b) => b.localeCompare(a));
       const ymSel = document.getElementById("tl-ym");
       const prevYm = ymSel.value || "all";
       ymSel.innerHTML = '<option value="all">年月：すべて</option>' +
         yms.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatYmLabel(ym))}</option>`).join("");
-      if (prevYm === "all" || yms.includes(prevYm)) ymSel.value = prevYm;
+      ymSel.value = (prevYm === "all" || yms.includes(prevYm)) ? prevYm : "all";
 
       // 都道府県（47都道府県＋データ上の表記があれば追加）
       const extraPrefs = Array.from(new Set(records.map(r => r.pref).filter(pf => pf && !PREFECTURES.includes(pf))));
@@ -1462,26 +1556,23 @@
         const sel = document.getElementById(id);
         const prev = sel.value || "all";
         sel.innerHTML = prefHtml;
-        if (prev === "all" || allPrefs.includes(prev)) sel.value = prev;
+        sel.value = (prev === "all" || allPrefs.includes(prev)) ? prev : "all";
       });
-
-      // 区分
-      const catSet = new Set(CATEGORY_ORDER);
-      records.forEach(r => { if (r.category) catSet.add(r.category); });
-      const cats = Array.from(catSet).sort((a, b) => {
-        const ia = CATEGORY_ORDER.indexOf(a), ib = CATEGORY_ORDER.indexOf(b);
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b, "ja");
-      });
-      const catSel = document.getElementById("tl-category");
-      const prevCat = catSel.value || "all";
-      catSel.innerHTML = '<option value="all">区分：すべて</option>' +
-        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      if (prevCat === "all" || cats.includes(prevCat)) catSel.value = prevCat;
     }
 
     // =========================================================
-    // 7. タブ切替
+    // 7. 大タブ・5タブ切替
     // =========================================================
+    function switchMode(mode, scrollToTop = false) {
+      currentMode = mode === "announce" ? "announce" : "done";
+      // 別の大タブに存在しない場所絞り込みが残らないよう解除
+      selectedSpotKey = "";
+      refreshSelectOptions();
+      syncUrlParams();
+      renderAll();
+      if (scrollToTop) window.scrollTo(0, 0);
+    }
+
     function switchTab(tab, scrollToTop = false) {
       if (!["timeline", "map", "spots", "stats", "weekly"].includes(tab)) tab = "timeline";
       currentTab = tab;
@@ -1494,30 +1585,53 @@
       if (scrollToTop) window.scrollTo(0, 0);
     }
 
+    function updateModeUi() {
+      const announce = isAnnounceMode();
+      document.body.classList.toggle("mode-announce", announce);
+
+      const doneCnt = records.filter(r => r.status === "実施").length;
+      const annCnt = records.filter(r => r.status === "告知のみ").length;
+      document.getElementById("mode-count-done").textContent = `${doneCnt}件`;
+      document.getElementById("mode-count-announce").textContent = `${annCnt}件`;
+
+      const btnDone = document.getElementById("mode-btn-done");
+      const btnAnn = document.getElementById("mode-btn-announce");
+      btnDone.classList.toggle("active-done", !announce);
+      btnAnn.classList.toggle("active-announce", announce);
+    }
+
     // =========================================================
-    // 8. KPI描画
+    // 8. KPI描画（選択中の大タブのデータのみ）
     // =========================================================
     function renderKpi() {
-      const total = records.length;
-      const doneCnt = records.filter(r => r.status === "実施").length;
-      const noticeCnt = records.filter(r => r.status === "告知のみ").length;
-      const recent = getRecent7DaysInfo();
-      const activePrefs = new Set(records.map(r => r.pref).filter(pf => PREFECTURES.includes(pf)));
-      const implSpots = buildImplementedSpots();
-      const fixedSpots = implSpots.filter(s => s.count >= 2);
+      const announce = isAnnounceMode();
+      const active = getActiveRecords();
+      const recent = getRecent7DaysInfo(active);
+      const activePrefs = new Set(active.map(r => r.pref).filter(pf => PREFECTURES.includes(pf)));
+      const spots = buildSpots(active);
+      const fixedSpots = spots.filter(s => s.count >= 2);
 
-      document.getElementById("kpi-total").textContent = total;
-      document.getElementById("kpi-total-sub").textContent = `実施 ${doneCnt}件 ／ 告知のみ ${noticeCnt}件`;
+      document.getElementById("kpi-total-label").textContent = announce ? "累計（告知）" : "累計（実施済み）";
+      document.getElementById("kpi-total").textContent = active.length;
+      document.getElementById("kpi-total-sub").textContent = announce ? "告知のみの記録件数" : "実施確認済みの記録件数";
+
+      document.getElementById("kpi-week-label").textContent = announce ? "直近7日（告知）" : "直近7日";
       document.getElementById("kpi-week").textContent = recent.list.length;
       document.getElementById("kpi-week-sub").textContent = recent.endYmd
         ? `${formatShortMd(recent.startYmd)}〜${formatShortMd(recent.endYmd)}`
         : "最新日から7日間";
+
+      document.getElementById("kpi-prefs-label").textContent = announce ? "告知のあった都道府県" : "活動した都道府県";
       document.getElementById("kpi-prefs").textContent = activePrefs.size;
       document.getElementById("kpi-prefs-sub").textContent = `未記録 ${47 - activePrefs.size}県`;
-      document.getElementById("kpi-fixed").textContent = fixedSpots.length;
-      document.getElementById("kpi-fixed-sub").textContent = `実施スポット計 ${implSpots.length}か所`;
 
-      document.getElementById("tc-timeline").textContent = total;
+      document.getElementById("kpi-fixed-label").textContent = announce ? "定点（2回以上告知）" : "定点（2回以上実施）";
+      document.getElementById("kpi-fixed").textContent = fixedSpots.length;
+      document.getElementById("kpi-fixed-sub").textContent = announce
+        ? `告知スポット計 ${spots.length}か所`
+        : `実施スポット計 ${spots.length}か所`;
+
+      document.getElementById("tc-timeline").textContent = active.length;
       document.getElementById("tc-map").textContent = activePrefs.size;
       document.getElementById("tc-spots").textContent = fixedSpots.length;
     }
@@ -1534,8 +1648,6 @@
       if (field === "q") document.getElementById("tl-search").value = "";
       else if (field === "ym") document.getElementById("tl-ym").value = "all";
       else if (field === "pref") document.getElementById("tl-pref").value = "all";
-      else if (field === "category") document.getElementById("tl-category").value = "all";
-      else if (field === "status") document.getElementById("tl-status").value = "all";
       else if (field === "spot") selectedSpotKey = "";
       onTimelineFilterChange();
     }
@@ -1544,37 +1656,23 @@
       document.getElementById("tl-search").value = "";
       document.getElementById("tl-ym").value = "all";
       document.getElementById("tl-pref").value = "all";
-      document.getElementById("tl-category").value = "all";
-      document.getElementById("tl-status").value = "all";
       selectedSpotKey = "";
       onTimelineFilterChange();
     }
 
-    function getCategoryBadgeCls(cat) {
-      if (cat.includes("チラシ")) return "badge-teal";
-      if (cat.includes("辻立ち")) return "badge-purple";
-      if (cat.includes("お手振り")) return "badge-blue";
-      return "badge-navy";
-    }
-
-    function renderActivityCard(r, implSpotMap) {
-      const isNotice = r.status === "告知のみ";
-      const statusBadge = isNotice
-        ? '<span class="badge badge-orange">告知のみ</span>'
-        : `<span class="badge badge-blue-solid">${escapeHtml(r.status || "実施")}</span>`;
-      const implCount = implSpotMap ? (implSpotMap.get(r.spotKey) || 0) : 0;
+    function renderActivityCard(r, spotCountMap) {
+      const announce = isAnnounceMode();
+      const spotCnt = spotCountMap ? (spotCountMap.get(r.spotKey) || 0) : 0;
       const loc = [r.pref, r.city].filter(Boolean).join(" ");
       const showScale = r.scale && r.scale !== "不明";
       const linkLabel = r.media ? `${r.media}で見る ↗` : "元投稿を見る ↗";
       const tagsHtml = r.tags.map(t => `<span class="badge badge-gray">#${escapeHtml(t)}</span>`).join("");
 
       return `
-        <article class="post-card ${isNotice ? "is-notice" : ""}">
+        <article class="post-card ${announce ? "is-notice" : ""}">
           <div class="chip-row">
             <span class="badge badge-gray">${escapeHtml(formatDateWithWeekday(r.date))}${r.timeRange ? ` ${escapeHtml(r.timeRange)}` : ""}</span>
-            ${statusBadge}
-            <span class="badge ${getCategoryBadgeCls(r.category)}">${escapeHtml(r.category)}</span>
-            ${implCount >= 2 ? `<span class="badge badge-purple">📍 定点（実施${implCount}回）</span>` : ""}
+            ${spotCnt >= 2 ? `<span class="badge badge-purple">📍 定点（${announce ? `告知${spotCnt}回` : `実施${spotCnt}回`}）</span>` : ""}
           </div>
           <div class="post-place">
             ${loc ? `<span class="post-loc">${escapeHtml(loc)}</span>` : ""}${escapeHtml(r.place || "場所未設定")}
@@ -1595,22 +1693,27 @@
     }
 
     function renderTimeline() {
+      const announce = isAnnounceMode();
+      const active = getActiveRecords();
       const qRaw = document.getElementById("tl-search").value.trim();
       const qNorm = stripSpaces(qRaw);
       const ym = document.getElementById("tl-ym").value;
       const pref = document.getElementById("tl-pref").value;
-      const cat = document.getElementById("tl-category").value;
-      const st = document.getElementById("tl-status").value;
+
+      document.getElementById("tl-section-title").textContent = announce
+        ? "📣 旗見せ告知タイムライン"
+        : "🚩 旗見せ活動タイムライン（実施済み）";
+      document.getElementById("tl-section-desc").textContent = announce
+        ? "実施報告がまだ確認されていない告知投稿を新しい順に表示しています。"
+        : "2026年12月からの一般党員・支部有志・ボランティアチームの実施記録を新しい順に表示します。";
 
       document.getElementById("tl-search-clear").classList.toggle("show", !!qRaw);
 
-      const implSpotMap = new Map(buildImplementedSpots().map(s => [s.key, s.count]));
-      const filtered = records.filter(r => {
+      const spotCountMap = new Map(buildSpots(active).map(s => [s.key, s.count]));
+      const filtered = active.filter(r => {
         if (ym !== "all" && getYm(r.date) !== ym) return false;
         if (pref !== "all" && r.pref !== pref) return false;
         if (selectedSpotKey && r.spotKey !== selectedSpotKey) return false;
-        if (cat !== "all" && r.category !== cat) return false;
-        if (st !== "all" && r.status !== st) return false;
         if (qNorm) {
           const hay = stripSpaces(`${r.place} ${r.city} ${r.host} ${r.summary} ${r.tagsRaw}`);
           if (!hay.includes(qNorm)) return false;
@@ -1622,16 +1725,16 @@
       if (qRaw) activePills.push({ label: `検索：${qRaw}`, key: "q" });
       if (ym !== "all") activePills.push({ label: `年月：${formatYmLabel(ym)}`, key: "ym" });
       if (pref !== "all") activePills.push({ label: `都道府県：${pref}`, key: "pref" });
-      if (cat !== "all") activePills.push({ label: `区分：${cat}`, key: "category" });
-      if (st !== "all") activePills.push({ label: `状態：${st}`, key: "status" });
       if (selectedSpotKey) {
         const [pf, ct, pl] = selectedSpotKey.split("|");
         activePills.push({ label: `場所：${formatSpotLabel(pf, ct, pl)}`, key: "spot" });
       }
 
       const isFiltered = activePills.length > 0;
-      document.getElementById("tl-count-badge").textContent = isFiltered
-        ? `全${records.length}件中${filtered.length}件`
+      const badgeEl = document.getElementById("tl-count-badge");
+      badgeEl.className = `badge ${announce ? "badge-orange" : "badge-blue"}`;
+      badgeEl.textContent = isFiltered
+        ? `全${active.length}件中${filtered.length}件`
         : `${filtered.length}件`;
 
       const bar = document.getElementById("tl-active-bar");
@@ -1646,22 +1749,38 @@
 
       const listEl = document.getElementById("tl-list");
       listEl.innerHTML = filtered.length
-        ? filtered.map(r => renderActivityCard(r, implSpotMap)).join("")
-        : '<div class="empty-box" style="grid-column:1/-1;">該当する活動記録がありません。</div>';
+        ? filtered.map(r => renderActivityCard(r, spotCountMap)).join("")
+        : `<div class="empty-box" style="grid-column:1/-1;">該当する${announce ? "告知" : "実施記録"}がありません。</div>`;
     }
 
     // =========================================================
     // 10. タブ2：日本地図
     // =========================================================
     function renderMap() {
+      const announce = isAnnounceMode();
+      const active = getActiveRecords();
       const counts = {};
       PREFECTURES.forEach(pf => { counts[pf] = 0; });
-      records.forEach(r => {
+      active.forEach(r => {
         if (Object.prototype.hasOwnProperty.call(counts, r.pref)) counts[r.pref]++;
       });
 
       const activeCnt = PREFECTURES.filter(pf => counts[pf] > 0).length;
-      document.getElementById("map-summary-badge").textContent = `${activeCnt} / 47都道府県`;
+      document.getElementById("map-section-title").textContent = announce
+        ? "🗾 47都道府県ヒートマップ（告知）"
+        : "🗾 47都道府県ヒートマップ（実施済み）";
+      document.getElementById("map-section-desc").textContent = announce
+        ? "告知のあった都道府県に色が付きます。県をクリックすると、その県の告知タイムラインへ移動します（完全一致）。"
+        : "都道府県をクリックすると、その県で絞り込んだ実施済みタイムラインへ移動します（完全一致）。破線・淡色は未記録の県です。";
+
+      const sumBadge = document.getElementById("map-summary-badge");
+      sumBadge.className = `badge ${announce ? "badge-orange" : "badge-blue"}`;
+      sumBadge.textContent = `${activeCnt} / 47都道府県`;
+
+      const rgb = announce ? "234,88,12" : "29,78,216";
+      document.getElementById("lg-low").style.background = `rgba(${rgb},0.22)`;
+      document.getElementById("lg-mid").style.background = `rgba(${rgb},0.54)`;
+      document.getElementById("lg-high").style.background = `rgba(${rgb},0.88)`;
 
       const maxV = Math.max(1, ...Object.values(counts));
       document.getElementById("jp-heatmap").innerHTML = JP_TILEMAP_LAYOUT.map(cell => {
@@ -1669,7 +1788,7 @@
         const v = counts[pf] || 0;
         const alpha = v > 0 ? (0.16 + (v / maxV) * 0.72) : 0;
         const stylePos = `grid-row:${cell.row};grid-column:${cell.col}${cell.span ? ` / span ${cell.span}` : ""};`;
-        const styleColor = v > 0 ? `background:rgba(29,78,216,${alpha.toFixed(2)});color:${alpha > 0.5 ? "#ffffff" : "#0f172a"};` : "";
+        const styleColor = v > 0 ? `background:rgba(${rgb},${alpha.toFixed(2)});color:${alpha > 0.5 ? "#ffffff" : "#0f172a"};` : "";
         return `
           <div class="pref-tile ${v === 0 ? "zero" : ""}" style="${stylePos}${styleColor}" title="${escapeHtml(pf)}：${v}件" data-pref="${escapeHtml(pf)}" onclick="jumpToPref(this.getAttribute('data-pref'))">
             <div class="pref-tile-name">${escapeHtml(pf.replace(/[都府県]$/, ""))}</div>
@@ -1679,22 +1798,21 @@
       }).join("");
 
       const blanks = PREFECTURES.filter(pf => counts[pf] === 0);
+      const blankTitle = announce ? "告知の記録がない県" : "まだ記録のない県";
       document.getElementById("jp-blank-box").innerHTML =
-        `<strong>まだ記録のない県（${blanks.length}都道府県）</strong><br>${blanks.join(" ／ ") || "全47都道府県に記録があります"}`;
+        `<strong>${blankTitle}（${blanks.length}都道府県）</strong><br>${blanks.join(" ／ ") || "全47都道府県に記録があります"}`;
     }
 
     function jumpToPref(pref) {
       document.getElementById("tl-search").value = "";
       document.getElementById("tl-ym").value = "all";
-      document.getElementById("tl-category").value = "all";
-      document.getElementById("tl-status").value = "all";
       selectedSpotKey = "";
       document.getElementById("tl-pref").value = pref;
       switchTab("timeline", true);
     }
 
     // =========================================================
-    // 11. タブ3：場所・定点（実施のみ集計）
+    // 11. タブ3：場所・定点
     // =========================================================
     function setSpotMode(mode) {
       spotMode = mode === "fixed" ? "fixed" : "all";
@@ -1706,21 +1824,29 @@
       document.getElementById("tl-search").value = "";
       document.getElementById("tl-ym").value = "all";
       document.getElementById("tl-pref").value = "all";
-      document.getElementById("tl-category").value = "all";
-      document.getElementById("tl-status").value = "all";
       selectedSpotKey = spotKey;
       switchTab("timeline", true);
     }
 
     function renderSpots() {
+      const announce = isAnnounceMode();
+      const active = getActiveRecords();
       const qRaw = document.getElementById("sp-search").value.trim();
       const qNorm = stripSpaces(qRaw);
       const prefVal = document.getElementById("sp-pref").value;
+
+      document.getElementById("spots-section-title").textContent = announce
+        ? "📍 告知の場所・定点ランキング"
+        : "📍 場所・定点ランキング（実施回数）";
+      document.getElementById("spots-section-desc").textContent = announce
+        ? "都道府県＋市区町村＋場所ごとに告知回数を集計し、2回以上を定点として表示します。タップすると告知履歴へ移動します。"
+        : "都道府県＋市区町村＋場所ごとに実施回数を集計し、2回以上を定点として表示します。タップすると実施履歴へ移動します。";
+
       document.getElementById("sp-search-clear").classList.toggle("show", !!qRaw);
       document.getElementById("sp-mode-all").classList.toggle("active", spotMode === "all");
       document.getElementById("sp-mode-fixed").classList.toggle("active", spotMode === "fixed");
 
-      const allSpots = buildImplementedSpots();
+      const allSpots = buildSpots(active);
       const fixedTotal = allSpots.filter(s => s.count >= 2).length;
 
       const filtered = allSpots.filter(s => {
@@ -1736,10 +1862,11 @@
       document.getElementById("spots-badge").textContent = `${filtered.length}か所（定点 ${fixedTotal}か所）`;
       const listEl = document.getElementById("spots-list");
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="empty-box" style="grid-column:1/-1;">該当する実施場所がありません。</div>';
+        listEl.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">該当する${announce ? "告知場所" : "実施場所"}がありません。</div>`;
         return;
       }
 
+      const datePrefix = announce ? "最新告知日" : "最終実施";
       listEl.innerHTML = filtered.map((s, i) => {
         const rank = i + 1;
         const rCls = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
@@ -1751,13 +1878,13 @@
               <div class="chip-row">
                 <span class="rank-pill ${rCls}">#${rank}</span>
                 ${isFixed ? '<span class="badge badge-purple">📍 定点</span>' : '<span class="badge badge-gray">1回</span>'}
-                ${s.pref ? `<span class="badge badge-blue">${escapeHtml(s.pref)}</span>` : ""}
+                ${s.pref ? `<span class="badge ${announce ? "badge-orange" : "badge-blue"}">${escapeHtml(s.pref)}</span>` : ""}
               </div>
               <span class="spot-count">${s.count}回</span>
             </div>
             <div class="spot-title">${escapeHtml([s.city, s.place].filter(Boolean).join(" ") || s.pref)}</div>
             <div class="post-meta">
-              <span>🗓️ 最終実施：${escapeHtml(s.latestDate ? formatDateWithWeekday(s.latestDate) : "未設定")}</span>
+              <span>🗓️ ${datePrefix}：${escapeHtml(s.latestDate ? formatDateWithWeekday(s.latestDate) : "未設定")}</span>
               ${hostsText ? `<span>🚩 ${escapeHtml(hostsText)}</span>` : ""}
             </div>
           </article>
@@ -1766,83 +1893,68 @@
     }
 
     // =========================================================
-    // 12. タブ4：統計
+    // 12. タブ4：統計（月別・曜日別・都道府県別）
     // =========================================================
     function renderStats() {
-      const total = records.length;
+      const announce = isAnnounceMode();
+      const active = getActiveRecords();
+      const total = active.length;
       const denom = Math.max(1, total);
-      document.getElementById("st-total-badge").textContent = `累計 ${total}件`;
+      const modeLabel = announce ? "告知" : "実施済み";
+      const barGrad = announce
+        ? "linear-gradient(180deg,#ea580c,#fb923c)"
+        : "linear-gradient(180deg,var(--blue),#3b82f6)";
+      const fillBg = announce ? "#ea580c" : "var(--blue)";
+
+      document.getElementById("st-month-title").textContent = `📈 月別件数（${modeLabel}）`;
+      document.getElementById("st-month-desc").textContent = announce ? "月ごとの告知件数です。" : "月ごとの実施件数です。";
+      document.getElementById("st-wd-title").textContent = `📅 曜日別件数（${modeLabel}）`;
+      document.getElementById("st-wd-desc").textContent = announce ? "告知された予定日の曜日別件数です。" : "実施された曜日ごとの傾向です。";
+      document.getElementById("st-pref-title").textContent = `🗾 都道府県別件数（${modeLabel}）`;
+
+      const totalBadge = document.getElementById("st-total-badge");
+      totalBadge.className = `badge ${announce ? "badge-orange" : "badge-blue"}`;
+      totalBadge.textContent = `累計 ${total}件`;
 
       // 月別
       const ymMap = {};
-      records.forEach(r => { const ym = getYm(r.date); if (ym) ymMap[ym] = (ymMap[ym] || 0) + 1; });
+      active.forEach(r => { const ym = getYm(r.date); if (ym) ymMap[ym] = (ymMap[ym] || 0) + 1; });
       const yms = Object.keys(ymMap).sort().slice(-12);
       const maxM = Math.max(1, ...yms.map(k => ymMap[k]));
       document.getElementById("st-monthly-chart").innerHTML = yms.length
         ? yms.map(ym => {
             const cnt = ymMap[ym];
-            const h = Math.round((cnt / maxM) * 110);
+            const h = Math.round((cnt / maxM) * 112);
             const [y, m] = ym.split("-");
-            return `<div class="bar-col"><div class="bar-val">${cnt}</div><div class="bar-rect" style="height:${Math.max(4, h)}px;"></div><div class="bar-lbl">${parseInt(m, 10)}月<br>${y.slice(2)}年</div></div>`;
+            return `<div class="bar-col"><div class="bar-val">${cnt}</div><div class="bar-rect" style="height:${Math.max(4, h)}px;background:${barGrad};"></div><div class="bar-lbl">${parseInt(m, 10)}月<br>${y.slice(2)}年</div></div>`;
           }).join("")
         : '<div class="empty-box" style="width:100%;">データがありません。</div>';
 
-      // 実施／告知のみ
-      const doneCnt = records.filter(r => r.status === "実施").length;
-      const noticeCnt = records.filter(r => r.status === "告知のみ").length;
-      const otherCnt = total - doneCnt - noticeCnt;
-      const donePct = total ? Math.round((doneCnt / total) * 100) : 0;
-      const noticePct = total ? Math.round((noticeCnt / total) * 100) : 0;
-      const otherPct = Math.max(0, 100 - donePct - noticePct);
-      document.getElementById("st-status-box").innerHTML = `
-        <div class="ratio-bar">
-          ${doneCnt ? `<div style="width:${donePct}%;background:var(--blue);"></div>` : ""}
-          ${noticeCnt ? `<div style="width:${noticePct}%;background:#f97316;"></div>` : ""}
-          ${otherCnt ? `<div style="width:${otherPct}%;background:#94a3b8;"></div>` : ""}
-        </div>
-        <div class="chip-row">
-          <span class="badge badge-blue-solid">実施：${doneCnt}件（${donePct}%）</span>
-          <span class="badge badge-orange">告知のみ：${noticeCnt}件（${noticePct}%）</span>
-          ${otherCnt ? `<span class="badge badge-gray">その他：${otherCnt}件</span>` : ""}
-        </div>
-      `;
-
       // 曜日別
       const wd = [0, 0, 0, 0, 0, 0, 0];
-      records.forEach(r => { const i = getWeekdayMon0(r.date); if (i >= 0) wd[i]++; });
+      active.forEach(r => { const i = getWeekdayMon0(r.date); if (i >= 0) wd[i]++; });
       const maxWd = Math.max(1, ...wd);
       document.getElementById("st-weekday-chart").innerHTML = WEEKDAYS_MON_FIRST.map((lbl, i) => {
-        const h = Math.round((wd[i] / maxWd) * 76);
-        const bg = i === 5 ? "linear-gradient(180deg,#0284c7,#38bdf8)" : i === 6 ? "linear-gradient(180deg,#dc2626,#f87171)" : "linear-gradient(180deg,var(--blue),#3b82f6)";
-        return `<div class="bar-col" style="flex:1 0 30px;"><div class="bar-val">${wd[i]}</div><div class="bar-rect" style="height:${Math.max(4, h)}px;background:${bg};"></div><div class="bar-lbl">${lbl}</div></div>`;
+        const h = Math.round((wd[i] / maxWd) * 112);
+        const bg = i === 5 ? "linear-gradient(180deg,#0284c7,#38bdf8)" : i === 6 ? "linear-gradient(180deg,#dc2626,#f87171)" : barGrad;
+        return `<div class="bar-col" style="flex:1 0 32px;"><div class="bar-val">${wd[i]}</div><div class="bar-rect" style="height:${Math.max(4, h)}px;background:${bg};"></div><div class="bar-lbl">${lbl}</div></div>`;
       }).join("");
 
       // 都道府県別
       const prefMap = {};
-      records.forEach(r => { const k = r.pref || "未設定"; prefMap[k] = (prefMap[k] || 0) + 1; });
+      active.forEach(r => { const k = r.pref || "未設定"; prefMap[k] = (prefMap[k] || 0) + 1; });
       const prefRows = Object.entries(prefMap).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"));
+      document.getElementById("st-pref-count-badge").textContent = `${prefRows.length}都道府県`;
       document.getElementById("st-pref-bars").innerHTML = prefRows.length
         ? prefRows.map(([k, v]) => {
             const pct = Math.round((v / denom) * 100);
-            return `<div class="hbar-row"><div class="hbar-meta"><span>${escapeHtml(k)}</span><span>${v}件（${pct}%）</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div></div>`;
-          }).join("")
-        : '<div class="empty-box">データがありません。</div>';
-
-      // 区分別
-      const catMap = {};
-      records.forEach(r => { const k = r.category || "旗見せ"; catMap[k] = (catMap[k] || 0) + 1; });
-      const catRows = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-      const catColors = { "旗見せ": "#0f2342", "旗見せ・お手振り": "#1d4ed8", "旗見せ・辻立ち": "#6d28d9", "旗見せ・チラシ配布": "#0f766e" };
-      document.getElementById("st-cat-bars").innerHTML = catRows.length
-        ? catRows.map(([k, v]) => {
-            const pct = Math.round((v / denom) * 100);
-            return `<div class="hbar-row"><div class="hbar-meta"><span>${escapeHtml(k)}</span><span>${v}件（${pct}%）</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${catColors[k] || '#475569'};"></div></div></div>`;
+            return `<div class="hbar-row"><div class="hbar-meta"><span>${escapeHtml(k)}</span><span>${v}件（${pct}%）</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${fillBg};"></div></div></div>`;
           }).join("")
         : '<div class="empty-box">データがありません。</div>';
     }
 
     // =========================================================
-    // 13. タブ5：週次まとめ（最新日から7日間）
+    // 13. タブ5：週次まとめ（選択中の大タブの最新日から7日間）
     // =========================================================
     function copyWeeklyText(id, msg) {
       const el = document.getElementById(id);
@@ -1850,18 +1962,35 @@
     }
 
     function renderWeekly() {
-      const { startYmd, endYmd, list } = getRecent7DaysInfo();
-      const implSpots = buildImplementedSpots();
-      const implMap = new Map(implSpots.map(s => [s.key, s]));
-      const implCountMap = new Map(implSpots.map(s => [s.key, s.count]));
+      const announce = isAnnounceMode();
+      const active = getActiveRecords();
+      const { startYmd, endYmd, list } = getRecent7DaysInfo(active);
+      const spots = buildSpots(active);
+      const spotMap = new Map(spots.map(s => [s.key, s]));
+      const spotCountMap = new Map(spots.map(s => [s.key, s.count]));
 
       const rangeLabel = endYmd ? `${formatShortMd(startYmd)}〜${formatShortMd(endYmd)}` : "対象データなし";
-      document.getElementById("wk-range-badge").textContent = rangeLabel;
-      document.getElementById("wk-list-badge").textContent = `${list.length}件`;
+      document.getElementById("wk-section-title").textContent = announce
+        ? "📝 週次まとめ・告知（最新日から7日間）"
+        : "📝 週次まとめ（実施済み・最新日から7日間）";
+      document.getElementById("wk-section-desc").textContent = announce
+        ? "告知データの最新日から7日間を事実のみで文章化しています。X・Instagram投稿用テキストをコピーできます。"
+        : "実施済みデータの最新日から7日間の活動を事実のみで文章化しています。X・Instagram投稿用テキストをコピーできます。";
+      document.getElementById("wk-list-title").textContent = announce ? "直近7日間の告知一覧" : "直近7日間の実施一覧";
+
+      const rangeBadge = document.getElementById("wk-range-badge");
+      const listBadge = document.getElementById("wk-list-badge");
+      rangeBadge.className = `badge ${announce ? "badge-orange" : "badge-blue"}`;
+      listBadge.className = `badge ${announce ? "badge-orange" : "badge-blue"}`;
+      rangeBadge.textContent = rangeLabel;
+      listBadge.textContent = `${list.length}件`;
+
+      const headingTag = announce ? "【今週の青い旗・告知】" : "【今週の青い旗】";
+      const shareUrl = announce ? `${PUBLIC_APP_URL}?mode=announce` : PUBLIC_APP_URL;
 
       let xText = "", igText = "";
       if (!list.length) {
-        xText = `【今週の青い旗】該当期間の記録はまだありません。\n${PUBLIC_APP_URL}`;
+        xText = `${headingTag}該当期間の${announce ? "告知" : "記録"}はまだありません。\n${shareUrl}`;
         igText = xText;
       } else {
         const prefCounts = {};
@@ -1869,11 +1998,10 @@
         const prefEntries = Object.entries(prefCounts).sort((a, b) => b[1] - a[1]);
         const prefText = prefEntries.map(([pf, c]) => `${pf.replace(/[都府県]$/, "")}${c}`).join("・");
 
-        // 新しい場所（初開催タグあり、または初実施日がこの7日間）
         const newPlaces = [];
         const seenNew = new Set();
         list.forEach(r => {
-          const sp = implMap.get(r.spotKey);
+          const sp = spotMap.get(r.spotKey);
           const isNew = r.tags.includes("初開催") || (sp && sp.firstDate >= startYmd && sp.firstDate <= endYmd);
           if (isNew && r.place && !seenNew.has(r.spotKey)) {
             seenNew.add(r.spotKey);
@@ -1881,11 +2009,10 @@
           }
         });
 
-        // この7日間に動きがあった定点（実施2回以上）
         const fixedActive = [];
         const seenFixed = new Set();
         list.forEach(r => {
-          const sp = implMap.get(r.spotKey);
+          const sp = spotMap.get(r.spotKey);
           if (sp && sp.count >= 2 && !seenFixed.has(r.spotKey)) {
             seenFixed.add(r.spotKey);
             fixedActive.push({ label: r.place || r.city, count: sp.count });
@@ -1893,10 +2020,8 @@
         });
         fixedActive.sort((a, b) => b.count - a.count);
 
-        const doneInWeek = list.filter(r => r.status === "実施").length;
-        const noticeInWeek = list.filter(r => r.status === "告知のみ").length;
         const newSentence = newPlaces.length
-          ? `新しい場所は${newPlaces.slice(0, 3).join("、")}${newPlaces.length > 3 ? `ほか${newPlaces.length}か所` : ""}。`
+          ? `${announce ? "新しい告知場所は" : "新しい場所は"}${newPlaces.slice(0, 3).join("、")}${newPlaces.length > 3 ? `ほか${newPlaces.length}か所` : ""}。`
           : "";
         const fixedSentence = fixedActive.length
           ? `定点は${fixedActive.slice(0, 3).map(f => `${f.label}${f.count}回目`).join("、")}。`
@@ -1904,32 +2029,31 @@
         const mainSpots = Array.from(new Set(list.map(r => r.place).filter(Boolean))).slice(0, 4);
 
         const xParts = [
-          `【今週の青い旗】${rangeLabel} 全国${list.length}件（${prefEntries.length}都道府県／実施${doneInWeek}・告知${noticeInWeek}）。`,
+          `${headingTag}${rangeLabel} 全国${list.length}件（${prefEntries.length}都道府県）。`,
           prefText ? `地域：${prefText}。` : "",
           newSentence,
           fixedSentence,
           (!newSentence && !fixedSentence && mainSpots.length) ? `主な場所：${mainSpots.join("、")}。` : "",
-          PUBLIC_APP_URL,
+          shareUrl,
           "#日本保守党 #青い旗ウォッチ"
         ].filter(Boolean);
         xText = xParts.join("\n");
 
         const igLines = [
-          `【今週の青い旗】${rangeLabel}`,
-          `全国${list.length}件（${prefEntries.length}都道府県／実施${doneInWeek}件・告知のみ${noticeInWeek}件）。`,
+          `${headingTag}${rangeLabel}`,
+          `全国${list.length}件（${prefEntries.length}都道府県）の${announce ? "旗見せ告知" : "旗見せ実施"}を記録しました。`,
           prefText ? `地域内訳：${prefText}` : "",
           newSentence,
           fixedSentence,
           "",
-          "▼ 直近7日間の記録"
+          announce ? "▼ 直近7日間の告知一覧" : "▼ 直近7日間の実施記録"
         ].filter(line => line !== "");
 
         list.forEach(r => {
-          const stMark = r.status === "告知のみ" ? "（告知のみ）" : "";
           const tagMark = r.tags.includes("初開催") ? "［初開催］" : "";
-          igLines.push(`・${formatShortMd(r.date)} ${r.pref} ${r.city} ${r.place}${tagMark}${stMark}`);
+          igLines.push(`・${formatShortMd(r.date)} ${r.pref} ${r.city} ${r.place}${tagMark}`);
         });
-        igLines.push("", PUBLIC_APP_URL, "#日本保守党 #青い旗ウォッチ #旗見せ");
+        igLines.push("", shareUrl, "#日本保守党 #青い旗ウォッチ #旗見せ");
         igText = igLines.join("\n");
       }
 
@@ -1938,12 +2062,12 @@
       document.getElementById("wk-char-count").textContent = `X用 ${xText.length}字 ／ 詳細版 ${igText.length}字`;
 
       document.getElementById("wk-list").innerHTML = list.length
-        ? list.map(r => renderActivityCard(r, implCountMap)).join("")
-        : '<div class="empty-box" style="grid-column:1/-1;">直近7日間の活動記録がありません。</div>';
+        ? list.map(r => renderActivityCard(r, spotCountMap)).join("")
+        : `<div class="empty-box" style="grid-column:1/-1;">直近7日間の${announce ? "告知" : "実施記録"}がありません。</div>`;
     }
 
     // =========================================================
-    // 14. 下部：管理用（データチェック）
+    // 14. 下部：管理用（データチェック：全行対象）
     // =========================================================
     function renderQualityCheck() {
       const noUrl = records
@@ -1981,6 +2105,7 @@
     // 15. 全体描画＆起動
     // =========================================================
     function renderAll() {
+      updateModeUi();
       renderKpi();
       renderTimeline();
       renderMap();
