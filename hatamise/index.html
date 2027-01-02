@@ -133,36 +133,17 @@
       gap: 8px;
     }
 
-    /* 2. 検索欄と都道府県フィルター */
-    .global-filter-wrap {
-      max-width: 1200px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-    }
-    .global-filter-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* 3＆4. 上部固定ナビ領域（サブタブ → 大きいタブ） */
+    /* 2＆3. 上部固定ナビ領域（サブタブ → 大きいタブ） */
     .sticky-nav-shell {
       position: sticky;
       top: 0;
       z-index: 40;
-      margin-top: 10px;
       background: #ffffff;
-      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(15, 35, 66, 0.08);
     }
 
-    /* 3. サブタブ（5タブナビゲーション） */
+    /* 2. サブタブ（5タブナビゲーション） */
     .tab-nav-wrap {
       background: #ffffff;
       border-bottom: 1px solid #f1f5f9;
@@ -217,7 +198,7 @@
     .tab-btn.active .tab-count { background: #ffffff; color: var(--blue); }
     body.mode-announce .tab-btn.active .tab-count { color: var(--orange); }
 
-    /* 4. 大きいタブ（実施済み／告知） */
+    /* 3. 大きいタブ（実施済み／告知） */
     .mode-switch-wrap {
       max-width: 1200px;
       margin: 0 auto;
@@ -278,11 +259,28 @@
       color: #ffffff;
     }
 
+    /* 4. 検索欄と都道府県フィルター */
+    .global-filter-wrap {
+      max-width: 1200px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+    .global-filter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* 5. メイン（各画面の中身） */
     .app-main {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 14px 16px 26px;
+      padding: 12px 16px 26px;
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -836,8 +834,6 @@
       .brand-title { font-size: 15px; }
       .brand-sub { font-size: 10.5px; }
       .sister-link { font-size: 10.5px; padding: 4px 9px; }
-      .global-filter-wrap { padding: 0 10px; margin-top: 10px; }
-      .global-filter-card { padding: 9px 10px; }
       .mode-switch-wrap { padding: 5px 8px 6px; }
       .mode-switch { gap: 5px; padding: 3px; }
       .mode-btn { padding: 8px 6px; font-size: 13px; gap: 5px; }
@@ -861,7 +857,9 @@
         letter-spacing: -0.04em;
       }
       .tab-count { font-size: 8.5px; padding: 0 4px; }
-      .app-main { padding: 12px 10px 22px; }
+      .global-filter-wrap { padding: 0 10px; margin-top: 10px; }
+      .global-filter-card { padding: 9px 10px; }
+      .app-main { padding: 10px 10px 22px; }
       .footer-area { padding: 0 10px; }
       .search-wrap { flex: 1 1 100%; min-width: 0; }
       .controls-row .select { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 7px 8px; }
@@ -897,30 +895,7 @@
     </div>
   </header>
 
-  <!-- 2. 検索欄と都道府県フィルター -->
-  <section class="global-filter-wrap" aria-label="検索と都道府県フィルター">
-    <div class="global-filter-card">
-      <div class="controls-row">
-        <div class="search-wrap">
-          <input type="text" id="tl-search" class="input" placeholder="場所・市区町村・主催・要約・タグで検索（空白無視）..." oninput="onGlobalFilterChange()" />
-          <button type="button" id="tl-search-clear" class="search-clear" onclick="clearTimelineField('q')" title="検索をクリア">×</button>
-        </div>
-        <select id="tl-pref" class="select" onchange="onGlobalFilterChange()">
-          <option value="all">都道府県：すべて</option>
-        </select>
-        <select id="tl-ym" class="select" onchange="onGlobalFilterChange()">
-          <option value="all">年月：すべて</option>
-        </select>
-        <button type="button" class="btn btn-sm" onclick="resetTimelineFilters()">↺ リセット</button>
-      </div>
-      <div class="filter-bar" id="tl-active-bar">
-        <div class="chip-row" id="tl-active-pills"></div>
-        <button type="button" class="btn btn-sm" onclick="resetTimelineFilters()">× すべて解除</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. サブタブ → 4. 大きいタブ（実施済み／告知） -->
+  <!-- 2. サブタブ → 3. 大きいタブ（実施済み／告知） -->
   <div class="sticky-nav-shell">
     <div class="tab-nav-wrap">
       <nav class="tab-nav" role="tablist">
@@ -961,21 +936,34 @@
     </div>
   </div>
 
+  <!-- 4. 検索欄と都道府県フィルター -->
+  <section class="global-filter-wrap" aria-label="検索と都道府県フィルター">
+    <div class="global-filter-card">
+      <div class="controls-row">
+        <div class="search-wrap">
+          <input type="text" id="tl-search" class="input" placeholder="場所・市区町村・主催・要約・タグで検索（空白無視）..." oninput="onGlobalFilterChange()" />
+          <button type="button" id="tl-search-clear" class="search-clear" onclick="clearTimelineField('q')" title="検索をクリア">×</button>
+        </div>
+        <select id="tl-pref" class="select" onchange="onGlobalFilterChange()">
+          <option value="all">都道府県：すべて</option>
+        </select>
+        <select id="tl-ym" class="select" onchange="onGlobalFilterChange()">
+          <option value="all">年月：すべて</option>
+        </select>
+        <button type="button" class="btn btn-sm" onclick="resetTimelineFilters()">↺ リセット</button>
+      </div>
+      <div class="filter-bar" id="tl-active-bar">
+        <div class="chip-row" id="tl-active-pills"></div>
+        <button type="button" class="btn btn-sm" onclick="resetTimelineFilters()">× すべて解除</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 5. 各画面の中身 -->
   <main class="app-main">
     <!-- タブ1：タイムライン -->
     <section id="panel-timeline" class="tab-panel active">
       <div class="stack-md">
-        <div class="card stack-sm">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title" id="tl-section-title">🚩 旗見せ活動タイムライン（実施済み）</h2>
-              <p class="section-desc" id="tl-section-desc">2026年12月からの一般党員・支部有志・ボランティアチームの実施記録を新しい順に表示します。</p>
-            </div>
-            <span class="badge badge-blue" id="tl-count-badge">0件</span>
-          </div>
-        </div>
-
         <div id="tl-list" class="grid-2"></div>
 
         <!-- 告知モードのみ表示：過去の告知（結果未確認）折りたたみ -->
@@ -1797,13 +1785,6 @@
       const ym = document.getElementById("tl-ym").value;
       const pref = document.getElementById("tl-pref").value;
 
-      document.getElementById("tl-section-title").textContent = announce
-        ? "📣 これからの告知タイムライン"
-        : "🚩 旗見せ活動タイムライン（実施済み）";
-      document.getElementById("tl-section-desc").textContent = announce
-        ? "今日以降に予定されている旗見せ告知を、日付の近い順に表示しています。過ぎた告知は下の折りたたみから確認できます。"
-        : "2026年12月からの一般党員・支部有志・ボランティアチームの実施記録を新しい順に表示します。";
-
       document.getElementById("tl-search-clear").classList.toggle("show", !!qRaw);
 
       const spotCountMap = new Map(buildSpots(active).map(s => [s.key, s.count]));
@@ -1825,17 +1806,13 @@
       }
 
       const isFiltered = activePills.length > 0;
-      const badgeEl = document.getElementById("tl-count-badge");
-      badgeEl.className = `badge ${announce ? "badge-orange" : "badge-blue"}`;
-      badgeEl.textContent = isFiltered
-        ? `全${active.length}件中${filtered.length}件`
-        : (announce ? `これから${filtered.length}件` : `${filtered.length}件`);
-
       const bar = document.getElementById("tl-active-bar");
       if (isFiltered) {
-        document.getElementById("tl-active-pills").innerHTML = activePills.map(item =>
-          `<span class="filter-pill">${escapeHtml(item.label)}<button type="button" onclick="clearTimelineField('${item.key}')" aria-label="解除">×</button></span>`
-        ).join("");
+        document.getElementById("tl-active-pills").innerHTML =
+          `<span class="badge ${announce ? "badge-orange" : "badge-blue"}">全${active.length}件中${filtered.length}件</span>` +
+          activePills.map(item =>
+            `<span class="filter-pill">${escapeHtml(item.label)}<button type="button" onclick="clearTimelineField('${item.key}')" aria-label="解除">×</button></span>`
+          ).join("");
         bar.classList.add("show");
       } else {
         bar.classList.remove("show");
